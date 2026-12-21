@@ -6,7 +6,8 @@ export type ClusterId =
   | "data-storage-pipelines"
   | "architecture-distributed"
   | "deployment-monitoring"
-  | "fde-sdlc-ai";
+  | "fde-sdlc"
+  | "ai-llm";
 
 export interface ClusterMeta {
   id: ClusterId;

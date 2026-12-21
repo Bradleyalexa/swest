@@ -415,7 +415,7 @@ export default function InterviewPlaybookPage() {
 
             <div className="flex flex-wrap gap-2 pt-1">
               <Link
-                href="/cards?cluster=fde-sdlc-ai"
+                href="/cards?cluster=fde-sdlc"
                 className="font-mono text-xs font-semibold text-[var(--accent)] hover:underline"
               >
                 Pelajari Kartu FDE &amp; SDLC →

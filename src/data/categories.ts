@@ -42,12 +42,20 @@ export const CLUSTERS: ClusterMeta[] = [
       "Docker/Kubernetes, CI/CD, verifikasi release staging/prod, observability, CSV/file streaming, dan production craft.",
   },
   {
-    id: "fde-sdlc-ai",
+    id: "fde-sdlc",
     order: 6,
-    title: "FDE, SDLC & AI Engineering",
-    shortTitle: "FDE & AI",
+    title: "FDE, SDLC & Client Engineering",
+    shortTitle: "FDE & SDLC",
     description:
-      "Forward Deployed Engineering, client interaction, SDLC decomposition, enterprise integration, dan AI/LLM Engineering.",
+      "Forward Deployed Engineering, client discovery, pushback scope creep, de-escalation, SDLC iteratif, dan integrasi enterprise.",
+  },
+  {
+    id: "ai-llm",
+    order: 7,
+    title: "AI & LLM Engineering",
+    shortTitle: "AI & LLM",
+    description:
+      "Tokens, embeddings, RAG, hybrid search, structured outputs, tool calling/agents, evals, guardrails, dan MCP.",
   },
 ];
 
@@ -226,19 +234,19 @@ export const CATEGORIES: CategoryMeta[] = [
   },
   {
     id: "ai-llm-engineering",
-    clusterId: "fde-sdlc-ai",
+    clusterId: "ai-llm",
     part: 14,
     title: "AI & LLM Engineering",
     shortTitle: "AI / LLM Eng",
     description:
       "Tokens, embeddings, RAG, structured outputs, tool calling/agents, evals, guardrails, dan MCP.",
     color: "stone",
-    accentHex: "#57534e",
+    accentHex: "#c2410c",
     iconName: "Sparkles",
   },
   {
     id: "fde-sdlc-client",
-    clusterId: "fde-sdlc-ai",
+    clusterId: "fde-sdlc",
     part: 16,
     title: "FDE, SDLC & Client Engineering",
     shortTitle: "FDE & SDLC",
