@@ -1,12 +1,28 @@
 export type EngineerLevel = "Junior" | "Mid" | "Senior" | "Staff" | "Advanced";
 
+export type ClusterId =
+  | "language-cs-web"
+  | "backend-api-security"
+  | "data-storage-pipelines"
+  | "architecture-distributed"
+  | "devops-prod-ai";
+
+export interface ClusterMeta {
+  id: ClusterId;
+  order: number;
+  title: string;
+  shortTitle: string;
+  description: string;
+}
+
 export interface CategoryMeta {
   id: string;
+  clusterId: ClusterId;
   part: number;
   title: string;
   shortTitle: string;
   description: string;
-  color: string; // Tailwind color family key
+  color: string;
   accentHex: string;
   iconName:
     | "Code2"
@@ -20,7 +36,9 @@ export interface CategoryMeta {
     | "Container"
     | "Activity"
     | "Compass"
-    | "GitBranch";
+    | "GitBranch"
+    | "Layout"
+    | "Sparkles";
 }
 
 export interface TriviaItem {

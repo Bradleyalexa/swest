@@ -54,7 +54,7 @@ export default function RootLayout({
             {children}
           </main>
           <footer className="hidden md:block border-t border-[var(--hairline)] py-6 text-center font-mono text-[11px] tracking-wide text-[var(--ink-muted)]">
-            SWEST • 235 CORE + 30 ADVANCED OPT-IN • JUNIOR → STAFF &amp; BEYOND • LOCAL-FIRST PROGRESS
+            SWEST • 265 CORE + 30 ADVANCED OPT-IN • 5 CLUSTERS • 14 TRACKS • LOCAL-FIRST PROGRESS
           </footer>
         </StudyProvider>
       </body>

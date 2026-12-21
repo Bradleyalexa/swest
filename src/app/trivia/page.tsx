@@ -16,6 +16,7 @@ import { useStudy } from "@/components/StudyContext";
 import {
   CATEGORIES,
   CATEGORY_MAP,
+  CLUSTERS,
   generateBalancedTriviaDeck,
   getLevelBadgeClasses,
 } from "@/lib/knowledge";
@@ -230,19 +231,34 @@ export default function TriviaPage() {
           <div className="grid sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <label className="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)] font-semibold block">
-                Topik
+                Cluster / Topik
               </label>
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
                 className="w-full h-11 px-3 rounded-lg border border-[var(--hairline)] bg-[var(--paper)] text-sm text-[var(--ink)]"
               >
-                <option value="all">Semua Topik</option>
-                {CATEGORIES.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {String(c.part).padStart(2, "0")} — {c.shortTitle}
-                  </option>
-                ))}
+                <option value="all">Semua Cluster</option>
+                {CLUSTERS.map((cluster) => {
+                  const cats = CATEGORIES.filter(
+                    (c) => c.clusterId === cluster.id
+                  );
+                  return (
+                    <optgroup
+                      key={cluster.id}
+                      label={`Cluster ${cluster.order}: ${cluster.title}`}
+                    >
+                      <option value={`cluster:${cluster.id}`}>
+                        Semua di {cluster.shortTitle}
+                      </option>
+                      {cats.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {String(c.part).padStart(2, "0")} — {c.shortTitle}
+                        </option>
+                      ))}
+                    </optgroup>
+                  );
+                })}
               </select>
             </div>
 

@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useState, useCallback, useRef } from "rea
 import { useSearchParams } from "next/navigation";
 import {
   Bookmark,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Code2,
@@ -22,6 +23,8 @@ import {
   ADVANCED_ITEMS,
   CATEGORIES,
   CATEGORY_MAP,
+  CLUSTERS,
+  CLUSTER_MAP,
   KNOWLEDGE_ITEMS,
   STANDARD_ITEMS,
   getLevelBadgeClasses,
@@ -35,6 +38,7 @@ type ViewMode = "deck" | "grid";
 
 function CardsContent() {
   const searchParams = useSearchParams();
+  const initialCluster = searchParams.get("cluster") || "all";
   const initialCategory = searchParams.get("category") || "all";
   const initialLevelParam = searchParams.get("level");
   const initialLevel: EngineerLevel | "All" =
@@ -54,12 +58,14 @@ function CardsContent() {
   } = useStudy();
 
   const [viewMode, setViewMode] = useState<ViewMode>("deck");
+  const [selectedCluster, setSelectedCluster] = useState<string>(initialCluster);
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [selectedLevel, setSelectedLevel] = useState<EngineerLevel | "All">(initialLevel);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [shuffledOrder, setShuffledOrder] = useState<number[] | null>(null);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -75,6 +81,12 @@ function CardsContent() {
       selectedLevel === "Advanced" ? ADVANCED_ITEMS : STANDARD_ITEMS;
 
     const list = sourcePool.filter((item) => {
+      if (
+        selectedCluster !== "all" &&
+        CATEGORY_MAP[item.categoryId]?.clusterId !== selectedCluster
+      ) {
+        return false;
+      }
       if (selectedCategory !== "all" && item.categoryId !== selectedCategory) {
         return false;
       }
@@ -115,6 +127,7 @@ function CardsContent() {
     }
     return list;
   }, [
+    selectedCluster,
     selectedCategory,
     selectedLevel,
     statusFilter,
@@ -125,6 +138,25 @@ function CardsContent() {
     shuffledOrder,
   ]);
 
+  // Group filtered items by topic category for clean Clustered Index view
+  const groupedSections = useMemo(() => {
+    const map = new Map<string, { item: KnowledgeItem; flatIndex: number }[]>();
+    filteredItems.forEach((item, flatIndex) => {
+      const arr = map.get(item.categoryId) ?? [];
+      arr.push({ item, flatIndex });
+      map.set(item.categoryId, arr);
+    });
+    return CATEGORIES.filter((cat) => map.has(cat.id)).map((cat) => ({
+      category: cat,
+      cluster: CLUSTER_MAP[cat.clusterId],
+      entries: map.get(cat.id)!,
+    }));
+  }, [filteredItems]);
+
+  const toggleGroupCollapse = (catId: string) => {
+    setCollapsedGroups((prev) => ({ ...prev, [catId]: !prev[catId] }));
+  };
+
   const safeIndex =
     filteredItems.length > 0
       ? Math.min(currentIndex, filteredItems.length - 1)
@@ -132,6 +164,7 @@ function CardsContent() {
   const activeCard = filteredItems[safeIndex] ?? null;
 
   const activeFilterCount =
+    (selectedCluster !== "all" ? 1 : 0) +
     (selectedCategory !== "all" ? 1 : 0) +
     (selectedLevel !== "All" ? 1 : 0) +
     (searchQuery.trim() ? 1 : 0);
@@ -301,6 +334,46 @@ function CardsContent() {
         </div>
       </div>
 
+      {/* Cluster Pill Strip — 1-tap domain grouping */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <button
+          onClick={() => {
+            setSelectedCluster("all");
+            setSelectedCategory("all");
+            setCurrentIndex(0);
+            setIsFlipped(false);
+          }}
+          className={`h-8 px-3 rounded-lg font-mono text-[11px] font-medium border transition-colors cursor-pointer shrink-0 ${
+            selectedCluster === "all" && selectedCategory === "all"
+              ? "bg-[var(--surface-muted)] text-[var(--ink)] border-[var(--ink)]"
+              : "bg-[var(--surface)] text-[var(--ink-muted)] border-[var(--hairline)] hover:text-[var(--ink)]"
+          }`}
+        >
+          Semua Cluster
+        </button>
+        {CLUSTERS.map((cluster) => {
+          const active = selectedCluster === cluster.id;
+          return (
+            <button
+              key={cluster.id}
+              onClick={() => {
+                setSelectedCluster(active ? "all" : cluster.id);
+                setSelectedCategory("all");
+                setCurrentIndex(0);
+                setIsFlipped(false);
+              }}
+              className={`h-8 px-3 rounded-lg font-mono text-[11px] font-medium border transition-colors cursor-pointer shrink-0 ${
+                active
+                  ? "bg-[var(--surface-muted)] text-[var(--ink)] border-[var(--ink)]"
+                  : "bg-[var(--surface)] text-[var(--ink-muted)] border-[var(--hairline)] hover:text-[var(--ink)]"
+              }`}
+            >
+              {String(cluster.order).padStart(2, "0")} {cluster.shortTitle}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Quick One-Thumb Status Pills + Explicit Advanced Opt-in Toggle */}
       <div className="flex items-center justify-between gap-3 overflow-x-auto no-scrollbar pb-0.5">
         <div className="flex items-center gap-1.5 shrink-0">
@@ -395,18 +468,33 @@ function CardsContent() {
           <select
             value={selectedCategory}
             onChange={(e) => {
-              setSelectedCategory(e.target.value);
+              const val = e.target.value;
+              setSelectedCategory(val);
+              if (val !== "all") {
+                const c = CATEGORY_MAP[val];
+                if (c) setSelectedCluster(c.clusterId);
+              }
               setCurrentIndex(0);
               setIsFlipped(false);
             }}
             className="w-full h-10 px-3 rounded-lg border border-[var(--hairline)] bg-[var(--paper)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
           >
-            <option value="all">Semua Topik (12 Jalur)</option>
-            {CATEGORIES.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {String(cat.part).padStart(2, "0")} — {cat.title}
-              </option>
-            ))}
+            <option value="all">Semua Topik ({CATEGORIES.length} Jalur)</option>
+            {CLUSTERS.map((cluster) => {
+              const cats = CATEGORIES.filter((c) => c.clusterId === cluster.id);
+              return (
+                <optgroup
+                  key={cluster.id}
+                  label={`Cluster ${cluster.order}: ${cluster.title}`}
+                >
+                  {cats.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {String(cat.part).padStart(2, "0")} — {cat.title}
+                    </option>
+                  ))}
+                </optgroup>
+              );
+            })}
           </select>
 
           <select
@@ -438,6 +526,7 @@ function CardsContent() {
           </p>
           <button
             onClick={() => {
+              setSelectedCluster("all");
               setSelectedCategory("all");
               setSelectedLevel("All");
               setStatusFilter("all");
@@ -664,72 +753,127 @@ function CardsContent() {
           </p>
         </div>
       ) : (
-        /* INDEX / GRID EXPLORER MODE */
-        <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] divide-y divide-[var(--hairline)] overflow-hidden">
-          {filteredItems.map((item, idx) => {
-            const seen = hydrated && isSeen(item.id);
-            const saved = hydrated && isBookmarked(item.id);
-            const cat = CATEGORY_MAP[item.categoryId];
+        /* GROUPED INDEX EXPLORER MODE (Clustered by Topic) */
+        <div className="space-y-4">
+          {groupedSections.map(({ category, cluster, entries }) => {
+            const isCollapsed = !!collapsedGroups[category.id];
+            const groupSeen = hydrated
+              ? entries.filter((e) => isSeen(e.item.id)).length
+              : 0;
 
             return (
-              <div
-                key={item.id}
-                onClick={() => openCardInDeck(idx)}
-                className="group p-4 sm:px-5 hover:bg-[var(--surface-muted)]/60 transition-colors cursor-pointer active:bg-[var(--surface-muted)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              <section
+                key={category.id}
+                className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] overflow-hidden"
               >
-                <div className="space-y-1.5 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[11px] text-[var(--ink-muted)] tabular-nums">
-                      #{String(item.id).padStart(3, "0")}
+                {/* Collapsible Group Header */}
+                <div className="px-4 sm:px-5 py-3 bg-[var(--paper)]/75 border-b border-[var(--hairline)] flex items-center justify-between gap-3">
+                  <button
+                    onClick={() => toggleGroupCollapse(category.id)}
+                    className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer flex-1"
+                  >
+                    <ChevronDown
+                      className={`w-4 h-4 text-[var(--ink-muted)] shrink-0 transition-transform ${
+                        isCollapsed ? "-rotate-90" : ""
+                      }`}
+                    />
+                    <div className="min-w-0">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)] truncate">
+                        {cluster?.title} • Part {String(category.part).padStart(2, "0")}
+                      </p>
+                      <h2 className="font-semibold text-sm sm:text-[15px] text-[var(--ink)] truncate">
+                        {category.title}
+                      </h2>
+                    </div>
+                  </button>
+
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <span className="font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
+                      {hydrated ? `${groupSeen}/${entries.length} seen` : `${entries.length}`}
                     </span>
-                    <span className="text-[11px] text-[var(--ink-muted)]">
-                      {cat?.shortTitle}
-                    </span>
-                    <span
-                      className={`font-mono text-[10px] uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded border ${getLevelBadgeClasses(
-                        item.level
-                      )}`}
+                    <button
+                      onClick={() => {
+                        setSelectedCluster(category.clusterId);
+                        setSelectedCategory(category.id);
+                        setCurrentIndex(0);
+                        setIsFlipped(false);
+                        setViewMode("deck");
+                      }}
+                      className="h-7 px-2.5 rounded-md border border-[var(--hairline)] bg-[var(--surface)] hover:border-[var(--ink)] font-mono text-[10px] uppercase tracking-wider font-semibold text-[var(--ink)] cursor-pointer"
                     >
-                      {item.level}
-                    </span>
-                    {saved && (
-                      <Bookmark className="w-3 h-3 text-[var(--accent)] fill-current" />
-                    )}
+                      Deck →
+                    </button>
                   </div>
-                  <h3 className="font-semibold text-sm sm:text-[15px] text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors leading-snug">
-                    {item.question}
-                  </h3>
-                  <p className="text-xs text-[var(--ink-muted)] line-clamp-1">
-                    {item.shortAnswer}
-                  </p>
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleSeen(item.id);
-                    }}
-                    title="Toggle Seen / Not Seen"
-                    className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-md border font-mono text-[10px] uppercase tracking-wider font-semibold cursor-pointer ${
-                      seen
-                        ? "bg-[#eef5f0] text-[#1f5e42] border-[#cde2d4] dark:bg-[#172820] dark:text-[#6cc49a] dark:border-[#244234]"
-                        : "bg-[var(--paper)] text-[var(--ink-muted)] border-[var(--hairline)]"
-                    }`}
-                  >
-                    {seen ? (
-                      <>
-                        <Eye className="w-3 h-3" /> Seen
-                      </>
-                    ) : (
-                      <>
-                        <EyeOff className="w-3 h-3" /> Not Seen
-                      </>
-                    )}
-                  </button>
-                  <ChevronRight className="w-4 h-4 text-[var(--ink-muted)] hidden sm:block" />
-                </div>
-              </div>
+                {/* Group Items */}
+                {!isCollapsed && (
+                  <div className="divide-y divide-[var(--hairline)]">
+                    {entries.map(({ item, flatIndex }) => {
+                      const seen = hydrated && isSeen(item.id);
+                      const saved = hydrated && isBookmarked(item.id);
+
+                      return (
+                        <div
+                          key={item.id}
+                          onClick={() => openCardInDeck(flatIndex)}
+                          className="group p-4 sm:px-5 hover:bg-[var(--surface-muted)]/60 transition-colors cursor-pointer active:bg-[var(--surface-muted)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
+                          <div className="space-y-1.5 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-mono text-[11px] text-[var(--ink-muted)] tabular-nums">
+                                #{String(item.id).padStart(3, "0")}
+                              </span>
+                              <span
+                                className={`font-mono text-[10px] uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded border ${getLevelBadgeClasses(
+                                  item.level
+                                )}`}
+                              >
+                                {item.level}
+                              </span>
+                              {saved && (
+                                <Bookmark className="w-3 h-3 text-[var(--accent)] fill-current" />
+                              )}
+                            </div>
+                            <h3 className="font-semibold text-sm sm:text-[15px] text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors leading-snug">
+                              {item.question}
+                            </h3>
+                            <p className="text-xs text-[var(--ink-muted)] line-clamp-1">
+                              {item.shortAnswer}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleSeen(item.id);
+                              }}
+                              title="Toggle Seen / Not Seen"
+                              className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-md border font-mono text-[10px] uppercase tracking-wider font-semibold cursor-pointer ${
+                                seen
+                                  ? "bg-[#eef5f0] text-[#1f5e42] border-[#cde2d4] dark:bg-[#172820] dark:text-[#6cc49a] dark:border-[#244234]"
+                                  : "bg-[var(--paper)] text-[var(--ink-muted)] border-[var(--hairline)]"
+                              }`}
+                            >
+                              {seen ? (
+                                <>
+                                  <Eye className="w-3 h-3" /> Seen
+                                </>
+                              ) : (
+                                <>
+                                  <EyeOff className="w-3 h-3" /> Not Seen
+                                </>
+                              )}
+                            </button>
+                            <ChevronRight className="w-4 h-4 text-[var(--ink-muted)] hidden sm:block" />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
             );
           })}
         </div>

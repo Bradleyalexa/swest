@@ -1,118 +1,80 @@
-import { CategoryMeta } from "./types";
+import { CategoryMeta, ClusterMeta } from "./types";
+
+export const CLUSTERS: ClusterMeta[] = [
+  {
+    id: "language-cs-web",
+    order: 1,
+    title: "Language, Core CS & Web",
+    shortTitle: "Lang & Web",
+    description:
+      "Python, algoritma & struktur data, engineering craft, serta Frontend & TypeScript modern.",
+  },
+  {
+    id: "backend-api-security",
+    order: 2,
+    title: "Backend, API & Security",
+    shortTitle: "Backend & Sec",
+    description:
+      "HTTP/Networking, desain REST API, autentikasi, keamanan aplikasi, dan reliability.",
+  },
+  {
+    id: "data-storage-pipelines",
+    order: 3,
+    title: "Data, Storage & Pipelines",
+    shortTitle: "Data & DB",
+    description:
+      "Database SQL/NoSQL, indexing, transaksi, ETL/ELT, CDC, lakehouse, dan data lifecycle.",
+  },
+  {
+    id: "architecture-distributed",
+    order: 4,
+    title: "Architecture & Distributed Systems",
+    shortTitle: "Arch & Dist.",
+    description:
+      "System design, microservices, caching, Kafka/RabbitMQ, konsensus, dan sistem terdistribusi.",
+  },
+  {
+    id: "devops-prod-ai",
+    order: 5,
+    title: "DevOps, Production & AI Engineering",
+    shortTitle: "DevOps & AI",
+    description:
+      "Docker/Kubernetes, CI/CD, observability, debugging produksi, dan AI/LLM Engineering.",
+  },
+];
+
+export const CLUSTER_MAP: Record<string, ClusterMeta> = Object.fromEntries(
+  CLUSTERS.map((c) => [c.id, c])
+);
 
 export const CATEGORIES: CategoryMeta[] = [
   {
     id: "python-fundamentals",
+    clusterId: "language-cs-web",
     part: 1,
     title: "Python Fundamentals",
     shortTitle: "Python Basics",
     description:
       "Syntax, struktur data, functions, OOP, memory, dan error handling dasar.",
-    color: "blue",
-    accentHex: "#3b82f6",
+    color: "stone",
+    accentHex: "#57534e",
     iconName: "Code2",
   },
   {
     id: "python-advanced",
+    clusterId: "language-cs-web",
     part: 2,
     title: "Python Advanced & SWE Craft",
     shortTitle: "Python Adv & SWE",
     description:
       "Concurrency, GIL, asyncio, memory management, testing, dan clean code.",
-    color: "indigo",
-    accentHex: "#6366f1",
+    color: "stone",
+    accentHex: "#57534e",
     iconName: "Cpu",
   },
   {
-    id: "http-networking",
-    part: 3,
-    title: "HTTP & Networking",
-    shortTitle: "HTTP & Network",
-    description:
-      "Protokol HTTP/HTTPS, status codes, headers, DNS, TCP/UDP, CORS, dan cookies.",
-    color: "sky",
-    accentHex: "#0ea5e9",
-    iconName: "Globe",
-  },
-  {
-    id: "backend-api",
-    part: 4,
-    title: "Backend API Engineering",
-    shortTitle: "Backend API",
-    description:
-      "REST design, request lifecycle, pagination, rate limiting, middleware, dan webhooks.",
-    color: "emerald",
-    accentHex: "#10b981",
-    iconName: "Server",
-  },
-  {
-    id: "database-sql",
-    part: 5,
-    title: "Database & SQL",
-    shortTitle: "Database & SQL",
-    description:
-      "SQL vs NoSQL, indexing, ACID, transactions, locking, N+1, replication, dan sharding.",
-    color: "amber",
-    accentHex: "#f59e0b",
-    iconName: "Database",
-  },
-  {
-    id: "auth-security",
-    part: 6,
-    title: "Auth, Security & Reliability",
-    shortTitle: "Security & Auth",
-    description:
-      "OAuth 2.0, JWT, hashing, OWASP, RBAC/ABAC, idempotency, dan circuit breaker.",
-    color: "rose",
-    accentHex: "#f43f5e",
-    iconName: "ShieldCheck",
-  },
-  {
-    id: "system-design",
-    part: 7,
-    title: "System Design & Architecture",
-    shortTitle: "System Design",
-    description:
-      "Monolith vs Microservices, Clean Architecture, DDD, caching, CQRS, dan Saga.",
-    color: "violet",
-    accentHex: "#8b5cf6",
-    iconName: "Layers",
-  },
-  {
-    id: "distributed-systems",
-    part: 8,
-    title: "Distributed Systems & Messaging",
-    shortTitle: "Distributed Sys",
-    description:
-      "Kafka, RabbitMQ, delivery semantics, DLQ, backpressure, event sourcing, dan CAP.",
-    color: "fuchsia",
-    accentHex: "#d946ef",
-    iconName: "Workflow",
-  },
-  {
-    id: "devops-infra",
-    part: 9,
-    title: "DevOps, Deployment & Infra",
-    shortTitle: "DevOps & Infra",
-    description:
-      "Docker, Kubernetes, CI/CD, Nginx, blue-green/rolling deployment, health check, dan IaC.",
-    color: "teal",
-    accentHex: "#14b8a6",
-    iconName: "Container",
-  },
-  {
-    id: "monitoring-prod",
-    part: 10,
-    title: "Monitoring & Production Eng",
-    shortTitle: "Observability",
-    description:
-      "Logs, metrics, traces, P95/P99, SLI/SLO/SLA, debugging produksi, dan incident response.",
-    color: "orange",
-    accentHex: "#f97316",
-    iconName: "Activity",
-  },
-  {
     id: "cs-engineering-craft",
+    clusterId: "language-cs-web",
     part: 11,
     title: "Core CS, Algorithms & Craft",
     shortTitle: "Core CS & Craft",
@@ -123,7 +85,68 @@ export const CATEGORIES: CategoryMeta[] = [
     iconName: "Compass",
   },
   {
+    id: "frontend-web-ts",
+    clusterId: "language-cs-web",
+    part: 13,
+    title: "Frontend, Web & TypeScript",
+    shortTitle: "Frontend & TS",
+    description:
+      "JS Event Loop, React rendering, TypeScript type system, Core Web Vitals, caching browser, dan a11y.",
+    color: "stone",
+    accentHex: "#c2410c",
+    iconName: "Layout",
+  },
+  {
+    id: "http-networking",
+    clusterId: "backend-api-security",
+    part: 3,
+    title: "HTTP & Networking",
+    shortTitle: "HTTP & Network",
+    description:
+      "Protokol HTTP/HTTPS, status codes, headers, DNS, TCP/UDP, CORS, dan cookies.",
+    color: "stone",
+    accentHex: "#57534e",
+    iconName: "Globe",
+  },
+  {
+    id: "backend-api",
+    clusterId: "backend-api-security",
+    part: 4,
+    title: "Backend API Engineering",
+    shortTitle: "Backend API",
+    description:
+      "REST design, request lifecycle, pagination, rate limiting, middleware, dan webhooks.",
+    color: "stone",
+    accentHex: "#57534e",
+    iconName: "Server",
+  },
+  {
+    id: "auth-security",
+    clusterId: "backend-api-security",
+    part: 6,
+    title: "Auth, Security & Reliability",
+    shortTitle: "Security & Auth",
+    description:
+      "OAuth 2.0, JWT, hashing, OWASP, RBAC/ABAC, idempotency, dan circuit breaker.",
+    color: "stone",
+    accentHex: "#57534e",
+    iconName: "ShieldCheck",
+  },
+  {
+    id: "database-sql",
+    clusterId: "data-storage-pipelines",
+    part: 5,
+    title: "Database & SQL",
+    shortTitle: "Database & SQL",
+    description:
+      "SQL vs NoSQL, indexing, ACID, transactions, locking, N+1, replication, dan sharding.",
+    color: "stone",
+    accentHex: "#57534e",
+    iconName: "Database",
+  },
+  {
     id: "data-workflows-lifecycle",
+    clusterId: "data-storage-pipelines",
     part: 12,
     title: "Data Workflows & Lifecycle",
     shortTitle: "Data Workflows",
@@ -132,6 +155,66 @@ export const CATEGORIES: CategoryMeta[] = [
     color: "stone",
     accentHex: "#c2410c",
     iconName: "GitBranch",
+  },
+  {
+    id: "system-design",
+    clusterId: "architecture-distributed",
+    part: 7,
+    title: "System Design & Architecture",
+    shortTitle: "System Design",
+    description:
+      "Monolith vs Microservices, Clean Architecture, DDD, caching, CQRS, dan Saga.",
+    color: "stone",
+    accentHex: "#57534e",
+    iconName: "Layers",
+  },
+  {
+    id: "distributed-systems",
+    clusterId: "architecture-distributed",
+    part: 8,
+    title: "Distributed Systems & Messaging",
+    shortTitle: "Distributed Sys",
+    description:
+      "Kafka, RabbitMQ, delivery semantics, DLQ, backpressure, event sourcing, dan CAP.",
+    color: "stone",
+    accentHex: "#57534e",
+    iconName: "Workflow",
+  },
+  {
+    id: "devops-infra",
+    clusterId: "devops-prod-ai",
+    part: 9,
+    title: "DevOps, Deployment & Infra",
+    shortTitle: "DevOps & Infra",
+    description:
+      "Docker, Kubernetes, CI/CD, Nginx, blue-green/rolling deployment, health check, dan IaC.",
+    color: "stone",
+    accentHex: "#57534e",
+    iconName: "Container",
+  },
+  {
+    id: "monitoring-prod",
+    clusterId: "devops-prod-ai",
+    part: 10,
+    title: "Monitoring & Production Eng",
+    shortTitle: "Observability",
+    description:
+      "Logs, metrics, traces, P95/P99, SLI/SLO/SLA, debugging produksi, dan incident response.",
+    color: "stone",
+    accentHex: "#57534e",
+    iconName: "Activity",
+  },
+  {
+    id: "ai-llm-engineering",
+    clusterId: "devops-prod-ai",
+    part: 14,
+    title: "AI & LLM Engineering",
+    shortTitle: "AI / LLM Eng",
+    description:
+      "Tokens, embeddings, RAG, structured outputs, tool calling/agents, evals, guardrails, dan MCP.",
+    color: "stone",
+    accentHex: "#c2410c",
+    iconName: "Sparkles",
   },
 ];
 

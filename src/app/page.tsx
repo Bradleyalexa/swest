@@ -17,6 +17,7 @@ import {
   ADVANCED_ITEMS,
   CATEGORIES,
   CATEGORY_MAP,
+  CLUSTERS,
   STANDARD_ITEMS,
   getLevelBadgeClasses,
   getRankForXp,
@@ -77,7 +78,7 @@ export default function DashboardPage() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold">
-              Edition 01 • {totalCards} Core + {advancedTotal} Advanced Opt-in • 12 Tracks
+              Edition 01 • {totalCards} Core + {advancedTotal} Advanced Opt-in • {CLUSTERS.length} Clusters • {CATEGORIES.length} Tracks
             </p>
             <h1 className="font-editorial text-3xl sm:text-[42px] leading-[1.12] tracking-tight text-[var(--ink)]">
               Software Engineering,{" "}
@@ -369,15 +370,15 @@ export default function DashboardPage() {
         </Link>
       </section>
 
-      {/* 12 Curriculum Tracks — Editorial Table of Contents */}
-      <section className="space-y-4">
+      {/* 5 Clusters / 14 Curriculum Tracks — Grouped Editorial Table of Contents */}
+      <section className="space-y-5">
         <div className="flex items-baseline justify-between gap-4">
           <div>
             <h2 className="font-editorial text-2xl text-[var(--ink)]">
-              Daftar Topik
+              Cluster &amp; Jalur Belajar
             </h2>
             <p className="text-xs sm:text-sm text-[var(--ink-muted)] mt-0.5">
-              12 jalur terkurasi — termasuk Python, Backend, Database, Distributed Systems, hingga Data Workflows & Lifecycle.
+              Dikelompokkan dalam {CLUSTERS.length} cluster utama ({CATEGORIES.length} topik) — termasuk Frontend/TS, Data Workflows, hingga AI/LLM Engineering.
             </p>
           </div>
           <Link
@@ -388,51 +389,99 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] divide-y divide-[var(--hairline)] overflow-hidden">
-          {CATEGORIES.map((cat) => {
-            const catItems = STANDARD_ITEMS.filter(
-              (i) => i.categoryId === cat.id
+        <div className="space-y-4">
+          {CLUSTERS.map((cluster) => {
+            const clusterCats = CATEGORIES.filter(
+              (c) => c.clusterId === cluster.id
             );
-            const catSeen = hydrated
-              ? catItems.filter((i) => progress.seenIds.includes(i.id)).length
+            const clusterItems = STANDARD_ITEMS.filter(
+              (i) => CATEGORY_MAP[i.categoryId]?.clusterId === cluster.id
+            );
+            const clusterSeen = hydrated
+              ? clusterItems.filter((i) => progress.seenIds.includes(i.id))
+                  .length
               : 0;
-            const pct = Math.round((catSeen / catItems.length) * 100);
 
             return (
-              <Link
-                key={cat.id}
-                href={`/cards?category=${cat.id}`}
-                className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-4 hover:bg-[var(--surface-muted)]/60 transition-colors active:bg-[var(--surface-muted)]"
+              <div
+                key={cluster.id}
+                className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] overflow-hidden"
               >
-                <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                  <span className="font-mono text-xs text-[var(--ink-muted)] tabular-nums pt-0.5 sm:pt-0 w-6 shrink-0">
-                    {String(cat.part).padStart(2, "0")}
-                  </span>
-                  <div className="w-8 h-8 rounded-lg border border-[var(--hairline)] bg-[var(--paper)] flex items-center justify-center shrink-0 text-[var(--ink-muted)] group-hover:text-[var(--accent)] group-hover:border-[var(--accent)]/40 transition-colors">
-                    <CategoryIcon name={cat.iconName} className="w-4 h-4" />
-                  </div>
+                {/* Cluster Header */}
+                <div className="px-4 sm:px-5 py-3.5 bg-[var(--paper)]/70 border-b border-[var(--hairline)] flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <h3 className="font-semibold text-sm text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
-                      {cat.title}
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold">
+                        Cluster {String(cluster.order).padStart(2, "0")}
+                      </span>
+                      <span className="font-mono text-[10px] text-[var(--ink-muted)] tabular-nums">
+                        • {hydrated ? `${clusterSeen}/${clusterItems.length} seen` : `${clusterItems.length} cards`}
+                      </span>
+                    </div>
+                    <h3 className="font-editorial text-lg sm:text-xl text-[var(--ink)] leading-snug">
+                      {cluster.title}
                     </h3>
-                    <p className="text-xs text-[var(--ink-muted)] line-clamp-1 mt-0.5">
-                      {cat.description}
-                    </p>
                   </div>
+
+                  <Link
+                    href={`/cards?cluster=${cluster.id}`}
+                    className="font-mono text-[11px] font-medium text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors shrink-0"
+                  >
+                    Buka Cluster →
+                  </Link>
                 </div>
 
-                <div className="flex items-center gap-3 pl-9 sm:pl-0 shrink-0">
-                  <div className="w-24 sm:w-28 h-1 rounded-full bg-[var(--surface-muted)] overflow-hidden">
-                    <div
-                      className="h-full bg-[var(--accent)] transition-all duration-500"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                  <span className="font-mono text-[11px] tabular-nums text-[var(--ink-muted)] w-14 text-right">
-                    {hydrated ? `${catSeen}/${catItems.length}` : `${catItems.length}`}
-                  </span>
+                {/* Cluster Topic Rows */}
+                <div className="divide-y divide-[var(--hairline)]">
+                  {clusterCats.map((cat) => {
+                    const catItems = STANDARD_ITEMS.filter(
+                      (i) => i.categoryId === cat.id
+                    );
+                    const catSeen = hydrated
+                      ? catItems.filter((i) => progress.seenIds.includes(i.id))
+                          .length
+                      : 0;
+                    const pct = Math.round((catSeen / catItems.length) * 100);
+
+                    return (
+                      <Link
+                        key={cat.id}
+                        href={`/cards?category=${cat.id}`}
+                        className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-3.5 hover:bg-[var(--surface-muted)]/60 transition-colors active:bg-[var(--surface-muted)]"
+                      >
+                        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                          <span className="font-mono text-xs text-[var(--ink-muted)] tabular-nums pt-0.5 sm:pt-0 w-6 shrink-0">
+                            {String(cat.part).padStart(2, "0")}
+                          </span>
+                          <div className="w-8 h-8 rounded-lg border border-[var(--hairline)] bg-[var(--paper)] flex items-center justify-center shrink-0 text-[var(--ink-muted)] group-hover:text-[var(--accent)] group-hover:border-[var(--accent)]/40 transition-colors">
+                            <CategoryIcon name={cat.iconName} className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <h4 className="font-semibold text-sm text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
+                              {cat.title}
+                            </h4>
+                            <p className="text-xs text-[var(--ink-muted)] line-clamp-1 mt-0.5">
+                              {cat.description}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-3 pl-9 sm:pl-0 shrink-0">
+                          <div className="w-24 sm:w-28 h-1 rounded-full bg-[var(--surface-muted)] overflow-hidden">
+                            <div
+                              className="h-full bg-[var(--accent)] transition-all duration-500"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <span className="font-mono text-[11px] tabular-nums text-[var(--ink-muted)] w-14 text-right">
+                            {hydrated ? `${catSeen}/${catItems.length}` : `${catItems.length}`}
+                          </span>
+                        </div>
+                      </Link>
+                    );
+                  })}
                 </div>
-              </Link>
+              </div>
             );
           })}
         </div>

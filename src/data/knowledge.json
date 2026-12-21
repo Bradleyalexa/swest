@@ -5710,5 +5710,678 @@
       "isTrue": true,
       "explanation": "Benar! CAS hanya membandingkan nilai saat ini terhadap ekspektasi A, sehingga perlu version tag/counter untuk mendeteksi perubahan antara."
     }
+  },
+  {
+    "id": 266,
+    "part": 13,
+    "categoryId": "frontend-web-ts",
+    "level": "Junior",
+    "question": "Bagaimana JavaScript Event Loop membedakan Call Stack, Microtask Queue, dan Macrotask Queue?",
+    "shortAnswer": "JS mengeksekusi Call Stack sampai kosong, lalu menguras seluruh Microtask Queue (Promise.then, queueMicrotask) sebelum mengambil satu tugas dari Macrotask Queue (setTimeout, UI events).",
+    "answer": "Karena JS berjalan di satu thread utama di browser, operasi berat di Call Stack membekukan animasi & klik user. Memahami prioritas Microtask vs Macrotask menjelaskan mengapa `Promise.resolve().then(...)` selalu jalan lebih dulu daripada `setTimeout(..., 0)`.",
+    "codeSnippet": "console.log(\"1\");\nsetTimeout(() => console.log(\"2 (macro)\"), 0);\nPromise.resolve().then(() => console.log(\"3 (micro)\"));\nconsole.log(\"4\");\n// Output: 1 -> 4 -> 3 -> 2",
+    "codeLang": "js",
+    "analogy": "Seperti pelayan restoran: selesaikan meja yang sedang dilayani (Call Stack), langsung bereskan catatan VIP di saku (Microtask), baru panggil nomor antrean berikutnya di pintu (Macrotask).",
+    "keyTakeaway": "Microtask selalu dieksekusi lebih dulu daripada setTimeout — dan microtask rekursif tanpa batas bisa membuat browser hang!",
+    "tags": [
+      "javascript",
+      "event-loop",
+      "frontend"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Callback di dalam setTimeout(..., 0) selalu dieksekusi lebih dulu dibandingkan Promise.resolve().then(...).",
+      "isTrue": false,
+      "explanation": "Salah! Promise.then masuk ke Microtask Queue yang selalu dikuras habis sebelum Macrotask Queue (setTimeout)."
+    }
+  },
+  {
+    "id": 267,
+    "part": 13,
+    "categoryId": "frontend-web-ts",
+    "level": "Junior",
+    "question": "Apa itu Closure di JavaScript dan contoh penggunaannya di dunia nyata?",
+    "shortAnswer": "Closure adalah kemampuan sebuah fungsi mengingat dan mengakses variabel dari lexical scope luarnya meskipun fungsi luar tersebut sudah selesai dieksekusi.",
+    "answer": "Closure digunakan setiap hari di React hooks, event handler, data privacy (factory function), serta helper seperti debounce dan memoization.",
+    "analogy": "Seperti ransel yang dibawa fungsi ke mana pun ia pergi — isi ransel itu adalah variabel dari tempat fungsi tersebut lahir.",
+    "keyTakeaway": "Waspadai stale closure di React hooks ketika callback menyimpan nilai state lama karena dependency array tidak lengkap.",
+    "tags": [
+      "javascript",
+      "closure",
+      "frontend"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Closure memungkinkan inner function tetap mengakses variabel outer function bahkan setelah outer function selesai dieksekusi.",
+      "isTrue": true,
+      "explanation": "Benar! Lexical environment outer function tetap dipertahankan selama masih direferensikan inner function."
+    }
+  },
+  {
+    "id": 268,
+    "part": 13,
+    "categoryId": "frontend-web-ts",
+    "level": "Junior",
+    "question": "Apa perbedaan Debounce dan Throttle pada event UI?",
+    "shortAnswer": "Debounce menunda eksekusi sampai user berhenti memicu event selama jeda tertentu, sedangkan Throttle membatasi eksekusi maksimal sekali setiap interval waktu tertentu.",
+    "answer": "Gunakan Debounce untuk kotak pencarian (search autocomplete) agar API baru dipanggil setelah user selesai mengetik 300ms. Gunakan Throttle untuk scroll listener, resize window, atau tracking posisi mouse.",
+    "analogy": "Debounce seperti pintu lift yang baru menutup setelah 3 detik tidak ada orang masuk lagi; Throttle seperti bus yang berangkat tetap setiap 10 menit sekali tak peduli berapa banyak penumpang datang.",
+    "keyTakeaway": "Search input → Debounce; Scroll/Resize/Drag → Throttle.",
+    "tags": [
+      "frontend",
+      "performance",
+      "ux"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Debounce cocok untuk event scroll kontinu agar handler tetap dipanggil secara berkala tiap 100ms selama user masih menggulir.",
+      "isTrue": false,
+      "explanation": "Salah! Itu Throttle. Debounce justru menunggu sampai user berhenti melakukan event selama durasi delay."
+    }
+  },
+  {
+    "id": 269,
+    "part": 13,
+    "categoryId": "frontend-web-ts",
+    "level": "Junior",
+    "question": "Mengapa `key` pada list di React sangat penting, dan kapan menggunakan index array sebagai key berbahaya?",
+    "shortAnswer": "`key` membantu React mencocokkan elemen lama dan baru saat reconciliation; memakai index array berbahaya ketika list bisa diurutkan ulang, disisipkan di tengah, atau dihapus karena state input bisa tertukar.",
+    "answer": "React memakai `key` untuk mengetahui apakah sebuah komponen adalah instance yang sama (pertahankan state) atau item baru. Jika item pertama dihapus pada list ber-key index, seluruh item bergeser index sehingga state lokal (seperti teks input/checkbox) menempel ke data yang salah.",
+    "analogy": "Memakai index sebagai key seperti menandai koper penumpang hanya dengan 'Kursi 1, Kursi 2' — begitu penumpang kursi 1 turun dan semua maju, koper tertukar semua.",
+    "keyTakeaway": "Selalu gunakan ID unik yang stabil dari data sebagai `key`, bukan index array (kecuali list 100% statis).",
+    "tags": [
+      "react",
+      "frontend",
+      "reconciliation"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Menggunakan index array sebagai React key aman untuk daftar dinamis yang sering disortir dan dihapus di tengah.",
+      "isTrue": false,
+      "explanation": "Salah! Perubahan urutan membuat index bergeser sehingga React salah memasangkan state komponen dengan itemnya."
+    }
+  },
+  {
+    "id": 270,
+    "part": 13,
+    "categoryId": "frontend-web-ts",
+    "level": "Junior",
+    "question": "Apa perbedaan `type` vs `interface`, serta `any` vs `unknown` di TypeScript?",
+    "shortAnswer": "`interface` bisa di-merge dan ideal untuk bentuk objek/kontrak, `type` lebih fleksibel untuk union/tuple; `unknown` adalah versi aman dari `any` yang memaksa pengecekan tipe (narrowing) sebelum dipakai.",
+    "answer": "Menggunakan `any` mematikan seluruh perlindungan TypeScript dan menyebarkan potensi runtime crash ke seluruh codebase. Sebaliknya, `unknown` (mis. untuk respons JSON eksternal atau catch error) memaksa kita memvalidasi tipe dulu.",
+    "analogy": "`any` seperti petugas bandara yang meloloskan koper tanpa X-ray; `unknown` seperti koper tertutup yang wajib diperiksa dulu isinya sebelum boleh dibawa masuk.",
+    "keyTakeaway": "Hindari `any` — gunakan `unknown` + type narrowing atau schema validator (seperti Zod) di batas I/O.",
+    "tags": [
+      "typescript",
+      "type-safety",
+      "frontend"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Di TypeScript, tipe `unknown` lebih aman daripada `any` karena memaksa developer melakukan type narrowing sebelum mengakses propertinya.",
+      "isTrue": true,
+      "explanation": "Benar! `unknown` tidak mengizinkan pemanggilan method/properti sembarangan sebelum tipenya dipastikan."
+    }
+  },
+  {
+    "id": 271,
+    "part": 13,
+    "categoryId": "frontend-web-ts",
+    "level": "Mid",
+    "question": "Apa itu Discriminated Union di TypeScript dan mengapa sangat ampuh untuk UI State?",
+    "shortAnswer": "Discriminated Union menggabungkan beberapa tipe objek dengan satu field penanda literal (seperti `status: 'loading' | 'success' | 'error'`) sehingga state yang mustahil terjadi tidak bisa direpresentasikan.",
+    "answer": "Daripada memakai tiga boolean terpisah (`isLoading`, `isError`, `data`) yang bisa menghasilkan state aneh seperti loading sekaligus error, discriminated union membuat TypeScript otomatis mempersempit tipe data di tiap cabang `switch`/`if`.",
+    "codeSnippet": "type AsyncState<T> =\n  | { status: \"idle\" }\n  | { status: \"loading\" }\n  | { status: \"error\"; message: string }\n  | { status: \"success\"; data: T };",
+    "codeLang": "ts",
+    "analogy": "Seperti lampu lalu lintas yang hanya bisa menyala 1 warna pada satu waktu — tidak mungkin merah sekaligus hijau.",
+    "keyTakeaway": "Make impossible states impossible menggunakan Discriminated Unions.",
+    "tags": [
+      "typescript",
+      "state-modeling",
+      "frontend"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Discriminated Union di TypeScript membantu mencegah kombinasi state UI yang mustahil (seperti error sekaligus success).",
+      "isTrue": true,
+      "explanation": "Benar! Satu literal tag memaksa hanya satu bentuk state yang valid pada satu waktu."
+    }
+  },
+  {
+    "id": 272,
+    "part": 13,
+    "categoryId": "frontend-web-ts",
+    "level": "Mid",
+    "question": "Apa itu Core Web Vitals (LCP, INP, CLS) dan cara praktis mengoptimalkannya?",
+    "shortAnswer": "LCP mengukur kecepatan tampil konten utama (<2.5s), INP mengukur responsivitas interaksi (<200ms), dan CLS mengukur kestabilan layout agar elemen tidak lompat (<0.1).",
+    "answer": "Core Web Vitals langsung memengaruhi pengalaman pengguna, konversi, dan SEO. LCP dipercepat dengan preload hero image + SSR/CDN; INP dengan memecah long JS tasks; CLS dengan selalu memberi dimensi eksplisit (`width`/`height` atau `aspect-ratio`) pada gambar dan skeleton.",
+    "analogy": "LCP = seberapa cepat makanan utama tiba di meja; INP = seberapa cepat pelayan merespons saat dipanggil; CLS = apakah meja bergoyang saat kamu mau menyuap.",
+    "keyTakeaway": "Selalu set ukuran gambar/container dan hindari memblokir main thread >50ms agar LCP, INP, dan CLS tetap hijau.",
+    "tags": [
+      "web-perf",
+      "cwv",
+      "frontend"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "CLS (Cumulative Layout Shift) mengukur seberapa cepat gambar terbesar di halaman selesai dimuat.",
+      "isTrue": false,
+      "explanation": "Salah! Itu LCP (Largest Contentful Paint). CLS mengukur pergeseran layout tak terduga pada halaman."
+    }
+  },
+  {
+    "id": 273,
+    "part": 13,
+    "categoryId": "frontend-web-ts",
+    "level": "Mid",
+    "question": "Apa perbedaan React Server Components (RSC) dan Client Components di Next.js App Router?",
+    "shortAnswer": "Server Components dirender eksklusif di server tanpa mengirim JS komponennya ke browser (bisa akses DB/secret langsung), sedangkan Client Components (`'use client'`) mendukung interaktivitas seperti state, event, dan browser API.",
+    "answer": "Pola terbaik di App Router adalah menjaga sebagian besar pohon komponen tetap Server Component untuk bundle JS sekecil mungkin, lalu mendorong `'use client'` hanya ke komponen daun (leaf) yang benar-benar butuh klik/state.",
+    "analogy": "Server Component seperti brosur yang sudah dicetak rapi di percetakan sebelum dikirim; Client Component seperti kalkulator kecil yang disertakan di amplop agar user bisa menghitung sendiri.",
+    "keyTakeaway": "Dorong `'use client'` serendah mungkin di component tree agar bundle JavaScript klien tetap ramping.",
+    "tags": [
+      "nextjs",
+      "rsc",
+      "react"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "React Server Components mengirim seluruh kode dependensi server-nya ke dalam JavaScript bundle browser.",
+      "isTrue": false,
+      "explanation": "Salah! Kode Server Components dan library yang hanya dipakainya tidak pernah ikut masuk ke JS bundle klien."
+    }
+  },
+  {
+    "id": 274,
+    "part": 13,
+    "categoryId": "frontend-web-ts",
+    "level": "Mid",
+    "question": "Apa itu Optimistic UI Update dan kapan harus hati-hati memakainya?",
+    "shortAnswer": "Optimistic UI langsung memperbarui tampilan seolah request berhasil sebelum server merespons, lalu melakukan rollback jika ternyata server mengembalikan error.",
+    "answer": "Sangat efektif untuk aksi berpeluang sukses tinggi seperti tombol Like, Bookmark, atau menandai checklist Done — aplikasi terasa instan (0ms). Hindari untuk aksi finansial/irreversible seperti konfirmasi transfer uang.",
+    "analogy": "Seperti langsung mencentang daftar belanja di catatanmu saat menaruh barang ke keranjang, lalu menghapus centangnya hanya jika kasir bilang barang tidak bisa dibeli.",
+    "keyTakeaway": "Selalu sediakan jalur rollback dan pesan error yang jelas saat memakai Optimistic UI.",
+    "tags": [
+      "ux",
+      "frontend",
+      "state"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Optimistic UI menunggu respons 200 OK dari server terlebih dahulu sebelum mengubah ikon tombol Like.",
+      "isTrue": false,
+      "explanation": "Salah! Optimistic UI langsung mengubah tampilan secara instan dan hanya melakukan rollback jika request gagal."
+    }
+  },
+  {
+    "id": 275,
+    "part": 13,
+    "categoryId": "frontend-web-ts",
+    "level": "Mid",
+    "question": "Bagaimana HTTP Browser Caching bekerja dengan `Cache-Control`, `ETag`, dan `stale-while-revalidate`?",
+    "shortAnswer": "`Cache-Control` mengatur lama simpan aset, `ETag` memungkinkan validasi cepat (304 Not Modified tanpa kirim ulang body), dan `stale-while-revalidate` menyajikan cache lama seketika sambil memperbarui di background.",
+    "answer": "Aset statis ber-hash (seperti `app.8f9a2.js`) ideal diberi `Cache-Control: public, max-age=31536000, immutable`. Sementara data semi-dinamis sangat terbantu dengan `stale-while-revalidate` agar respons terasa instan sekaligus tetap segar.",
+    "analogy": "`ETag` seperti menanyakan 'Apakah edisi koran hari ini masih kode #42?' — kalau masih sama, tidak perlu kirim seluruh koran lagi (304).",
+    "keyTakeaway": "Kombinasi content-hashed filename + `immutable` adalah cara paling aman meng-cache aset frontend jangka panjang.",
+    "tags": [
+      "caching",
+      "http",
+      "web-perf"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Status HTTP 304 Not Modified berarti browser boleh memakai versi cache lokalnya tanpa mengunduh ulang seluruh response body.",
+      "isTrue": true,
+      "explanation": "Benar! Validasi ETag/Last-Modified yang cocok menghemat bandwidth secara signifikan."
+    }
+  },
+  {
+    "id": 276,
+    "part": 13,
+    "categoryId": "frontend-web-ts",
+    "level": "Mid",
+    "question": "Apa itu Tree Shaking dan Code Splitting pada bundler web modern?",
+    "shortAnswer": "Tree Shaking membuang kode/export yang tidak terpakai saat build (dead code elimination), sedangkan Code Splitting memecah bundle besar menjadi potongan kecil yang dimuat sesuai halaman/kebutuhan (lazy load).",
+    "answer": "Tree shaking mengandalkan sintaks statis ES Modules (`import`/`export`). Mengimpor seluruh library besar seperti `import _ from 'lodash'` saat hanya butuh 1 fungsi bisa membengkakkan bundle ratusan KB.",
+    "analogy": "Tree Shaking seperti membuang baju yang tidak dipakai sebelum masuk koper; Code Splitting seperti hanya membawa tas harian ke pantai dan meninggalkan koper besar di hotel.",
+    "keyTakeaway": "Gunakan ES Modules dan dynamic `import()` untuk komponen berat (chart, editor, modal) agar load awal tetap kilat.",
+    "tags": [
+      "bundling",
+      "web-perf",
+      "frontend"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Tree Shaking bekerja paling optimal pada ES Modules (import/export statis) untuk membuang kode yang tidak dipakai dari bundle akhir.",
+      "isTrue": true,
+      "explanation": "Benar! Analisis statis ES Modules memungkinkan bundler memastikan export mana yang tidak pernah direferensikan."
+    }
+  },
+  {
+    "id": 277,
+    "part": 13,
+    "categoryId": "frontend-web-ts",
+    "level": "Junior",
+    "question": "Apa prinsip dasar Web Accessibility (a11y) yang wajib diterapkan setiap Software Engineer?",
+    "shortAnswer": "Gunakan semantic HTML (`<button>`, `<nav>`, `<main>`), navigasi keyboard lengkap + fokus terlihat, kontras warna memadai, label pada input/ikon, dan teks `alt` bermakna pada gambar.",
+    "answer": "Aksesibilitas bukan hanya untuk pengguna screen reader, tetapi juga meningkatkan UX keyboard power-user, pengguna mobile di bawah sinar matahari, dan kualitas SEO.",
+    "analogy": "Seperti ramp kursi roda di trotoar — awalnya dirancang untuk pengguna kursi roda, tapi akhirnya memudahkan semua orang yang mendorong koper atau stroller.",
+    "keyTakeaway": "Jangan pernah memakai `<div onClick>` saat seharusnya memakai `<button>` atau `<a>`.",
+    "tags": [
+      "a11y",
+      "html",
+      "frontend"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Memakai `<div onClick={...}>` sudah setara secara aksesibilitas dengan elemen `<button>` native.",
+      "isTrue": false,
+      "explanation": "Salah! `<button>` native otomatis mendukung focus keyboard (Tab), Enter/Space trigger, dan peran semantik untuk screen reader."
+    }
+  },
+  {
+    "id": 278,
+    "part": 13,
+    "categoryId": "frontend-web-ts",
+    "level": "Mid",
+    "question": "Apa perbedaan Server State (TanStack Query/SWR) dan Client/UI State di aplikasi web?",
+    "shortAnswer": "Server State adalah cache data asinkron milik backend yang bisa basi dan butuh refetch/revalidasi, sedangkan Client State adalah state lokal UI yang sinkron (modal terbuka, tab aktif, filter).",
+    "answer": "Kesalahan umum frontend adalah menaruh semua respons API ke global store (Redux/Context) lalu menulis manual loading, error, deduplikasi, dan cache invalidation. Library server-state menangani semua itu otomatis.",
+    "analogy": "Client State seperti lampu di kamarmu (kamu pemegang kendali penuh); Server State seperti papan jadwal kereta (kamu hanya melihat salinan terbaru yang sewaktu-waktu bisa berubah di pusat).",
+    "keyTakeaway": "Pisahkan Server State dan Client State — sebagian besar aplikasi tidak butuh global state manager rumit jika server state sudah tertangani rapi.",
+    "tags": [
+      "react",
+      "state-management",
+      "frontend"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Server State berbeda dari Client State karena sumber kebenarannya berada di backend dan datanya bisa menjadi stale (basi) sewaktu-waktu.",
+      "isTrue": true,
+      "explanation": "Benar! Karena itu server state membutuhkan strategi caching, revalidasi, dan sinkronisasi."
+    }
+  },
+  {
+    "id": 279,
+    "part": 13,
+    "categoryId": "frontend-web-ts",
+    "level": "Senior",
+    "question": "Apa itu Critical Rendering Path dan mengapa Layout Thrashing membuat animasi patah-patah?",
+    "shortAnswer": "Critical Rendering Path adalah urutan browser mengubah HTML/CSS menjadi piksel (DOM + CSSOM → Render Tree → Layout → Paint → Composite); Layout Thrashing terjadi saat JS bolak-balik menulis lalu membaca geometri DOM dalam satu frame sehingga memicu reflow berulang.",
+    "answer": "Animasi yang mengubah `width`/`top`/`left` memicu tahap Layout + Paint yang mahal setiap 16ms. Sebaliknya, menganimasikan `transform` dan `opacity` langsung diproses di GPU Compositor thread sehingga mulus 60fps.",
+    "analogy": "Layout Thrashing seperti meminta arsitek mengukur ulang seluruh gedung setiap kali kamu menggeser satu kursi.",
+    "keyTakeaway": "Untuk animasi mulus 60fps, prioritaskan properti GPU-composited (`transform`, `opacity`) dan batch pembacaan/penulisan DOM.",
+    "tags": [
+      "browser",
+      "rendering",
+      "web-perf"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Menganimasikan properti CSS `transform` dan `opacity` jauh lebih ringan bagi browser dibanding menganimasikan `top` dan `width`.",
+      "isTrue": true,
+      "explanation": "Benar! `transform` dan `opacity` dapat langsung ditangani oleh GPU compositor tanpa memicu Layout/Reflow ulang."
+    }
+  },
+  {
+    "id": 280,
+    "part": 13,
+    "categoryId": "frontend-web-ts",
+    "level": "Senior",
+    "question": "Apa itu Content Security Policy (CSP) dan bagaimana CSP melindungi aplikasi web dari XSS?",
+    "shortAnswer": "CSP adalah HTTP response header yang memberi tahu browser sumber script, style, dan koneksi mana saja yang diizinkan dieksekusi, sehingga inline script hasil injeksi XSS otomatis diblokir browser.",
+    "answer": "Bahkan jika ada celah XSS yang lolos lolos sanitasi di aplikasi, CSP yang ketat (memakai `nonce` atau hash, tanpa `unsafe-inline`) bertindak sebagai lapisan pertahanan kedua (defense-in-depth) yang mencegah script berbahaya berjalan atau mengirim data ke domain penyerang.",
+    "analogy": "CSP seperti daftar tamu VIP yang dipegang satpam browser: siapapun yang tidak ada di daftar resmi (termasuk penyusup yang sudah masuk halaman) langsung dilarang berbicara.",
+    "keyTakeaway": "Gunakan CSP ketat berbasis `nonce` bersamaan dengan escaping output otomatis sebagai pertahanan berlapis terhadap XSS.",
+    "tags": [
+      "security",
+      "csp",
+      "frontend"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Menambahkan `'unsafe-inline'` pada directive `script-src` di CSP membuat perlindungan terhadap inline XSS menjadi maksimal.",
+      "isTrue": false,
+      "explanation": "Salah! `'unsafe-inline'` justru melonggarkan CSP dan mengizinkan inline script berbahaya dieksekusi. Gunakan `nonce` atau hash."
+    }
+  },
+  {
+    "id": 281,
+    "part": 14,
+    "categoryId": "ai-llm-engineering",
+    "level": "Junior",
+    "question": "Apa itu Token dan Context Window pada LLM, serta dampaknya ke biaya dan latency?",
+    "shortAnswer": "Token adalah potongan kata/sub-kata (~3–4 karakter bahasa Inggris) yang menjadi satuan baca/tulis LLM, sedangkan Context Window adalah batas maksimum total token (input + output) yang dapat diproses dalam satu panggilan.",
+    "answer": "Biaya API LLM dihitung per token (output token biasanya 3–5x lebih mahal dari input token), dan latency membesar seiring panjang konteks. Selain itu, konteks yang terlalu penuh bisa menurunkan fokus model pada informasi di bagian tengah ('lost in the middle').",
+    "analogy": "Context Window seperti luas meja kerjamu: semakin banyak kertas yang kamu tumpuk di meja, semakin mahal dan lambat menemukan kalimat yang tepat.",
+    "keyTakeaway": "Kirim hanya konteks yang benar-benar relevan, bukan membuang seluruh dokumen mentah ke setiap prompt.",
+    "tags": [
+      "llm",
+      "tokens",
+      "ai-eng"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "1 token pada LLM selalu sama persis dengan 1 kata penuh di semua bahasa.",
+      "isTrue": false,
+      "explanation": "Salah! Token adalah sub-kata (BPE/SentencePiece); satu kata panjang atau kata berbahasa non-Inggris bisa terpecah menjadi 2–4 token."
+    }
+  },
+  {
+    "id": 282,
+    "part": 14,
+    "categoryId": "ai-llm-engineering",
+    "level": "Junior",
+    "question": "Apa itu Embeddings dan Vector Search (Cosine Similarity)?",
+    "shortAnswer": "Embedding mengubah teks menjadi vektor angka berdimensi tinggi yang merepresentasikan makna semantiknya, sehingga Vector Search bisa menemukan dokumen bermakna mirip meski kata kuncinya tidak persis sama.",
+    "answer": "Berbeda dari pencarian SQL `LIKE` atau keyword biasa, vektor untuk 'pembatalan pesanan' dan 'refund transaksi' akan berada berdekatan di ruang vektor. Database seperti pgvector, Qdrant, atau Pinecone menggunakan indeks ANN (seperti HNSW) untuk mencari tetangga terdekat dalam milidetik.",
+    "analogy": "Seperti menata buku di perpustakaan berdasarkan kemiripan tema cerita, bukan abjad judul — jadi 'Panduan Kucing' berdiri tepat di sebelah 'Merawat Anak Meong'.",
+    "keyTakeaway": "Embedding menangkap kemiripan makna, tetapi lemah untuk pencarian kode/ID persis (SKU, error code) — karena itu Hybrid Search sering lebih unggul.",
+    "tags": [
+      "embeddings",
+      "vector-db",
+      "ai-eng"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Vector search berbasis embedding mampu menemukan dokumen yang bermakna serupa meskipun tidak mengandung kata kunci yang sama persis.",
+      "isTrue": true,
+      "explanation": "Benar! Embedding memetakan kedekatan makna semantik ke jarak vektor (seperti cosine similarity)."
+    }
+  },
+  {
+    "id": 283,
+    "part": 14,
+    "categoryId": "ai-llm-engineering",
+    "level": "Junior",
+    "question": "Apa itu RAG (Retrieval-Augmented Generation) dan alur kerjanya?",
+    "shortAnswer": "RAG mengambil potongan dokumen relevan dari knowledge base eksternal secara real-time lalu menyisipkannya ke dalam prompt LLM agar jawaban akurat, up-to-date, dan berdasar sumber nyata.",
+    "answer": "LLM bersifat statis sesuai tanggal training-nya dan tidak tahu data internal perusahaanmu. RAG memisahkan 'otak penalaran' (LLM) dari 'memori fakta' (database dokumen), sehingga data bisa diperbarui detik itu juga tanpa melatih ulang model.",
+    "bulletPoints": [
+      "Offline: dokumen dipecah (chunking) → diubah jadi embedding → disimpan ke vector/search index.",
+      "Online: query user → retrieve top-K chunks relevan → gabungkan ke prompt → LLM menghasilkan jawaban bersumber."
+    ],
+    "analogy": "RAG seperti ujian open-book: model tidak perlu menghafal seluruh buku teks, cukup mencari halaman yang relevan lalu merangkum jawabannya.",
+    "keyTakeaway": "Kualitas sistem RAG 80% ditentukan oleh kualitas retrieval & chunking, bukan sekadar ganti model LLM lebih besar.",
+    "tags": [
+      "rag",
+      "llm",
+      "ai-eng"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "RAG mengharuskan kita melatih ulang bobot (weights) model LLM setiap kali ada dokumen internal baru yang ditambahkan.",
+      "isTrue": false,
+      "explanation": "Salah! RAG cukup memperbarui indeks pencarian/vector database tanpa mengubah bobot model LLM sama sekali."
+    }
+  },
+  {
+    "id": 284,
+    "part": 14,
+    "categoryId": "ai-llm-engineering",
+    "level": "Mid",
+    "question": "Kapan memilih Prompt Engineering vs RAG vs Fine-Tuning?",
+    "shortAnswer": "Mulai dari Prompt Engineering untuk format & instruksi, gunakan RAG untuk pengetahuan baru/dinamis/privat, dan gunakan Fine-Tuning hanya jika butuh gaya spesifik, domain sempit konsisten, atau memangkas latency/prompt panjang.",
+    "answer": "Kesalahan umum tim adalah langsung fine-tuning untuk 'mengajarkan fakta perusahaan' — padahal fine-tuning mahal, lambat diperbarui, dan tetap bisa berhalusinasi. Fine-tuning paling cocok untuk membentuk perilaku/format (behavior), sedangkan RAG untuk fakta (knowledge).",
+    "analogy": "Prompting = memberi instruksi jelas; RAG = memberi buku referensi terbuka; Fine-tuning = mengirim karyawan ikut pelatihan kejuruan intensif berbulan-bulan.",
+    "keyTakeaway": "Aturan praktis: Prompting dulu → tambah RAG untuk fakta → Fine-tuning hanya jika eval membuktikan keduanya belum cukup.",
+    "tags": [
+      "fine-tuning",
+      "rag",
+      "ai-architecture"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Fine-tuning adalah cara terbaik dan paling cepat untuk memperbarui fakta harga produk yang berubah setiap jam.",
+      "isTrue": false,
+      "explanation": "Salah! Untuk data dinamis yang sering berubah, gunakan RAG atau Tool Calling langsung ke database/API."
+    }
+  },
+  {
+    "id": 285,
+    "part": 14,
+    "categoryId": "ai-llm-engineering",
+    "level": "Mid",
+    "question": "Mengapa Hybrid Search (BM25 + Vector) dan Reranking jauh meningkatkan akurasi RAG?",
+    "shortAnswer": "Vector search unggul pada makna semantik sementara BM25 unggul pada kecocokan kata persis (nama produk, kode error); menggabungkan keduanya lalu menyaring ulang dengan Cross-Encoder Reranker meningkatkan presisi drastis.",
+    "answer": "Jika user mencari `ERR_CONN_REFUSED 5432`, embedding sering meleset karena tidak mengenal kode spesifik, sedangkan BM25 langsung menemukannya. Hasil gabungan (mis. lewat Reciprocal Rank Fusion) kemudian dinilai ulang oleh Reranker agar top-5 yang masuk ke LLM benar-benar paling relevan.",
+    "analogy": "Hybrid search seperti punya 2 asisten pencari (satu ahli makna, satu ahli kode persis), lalu seorang editor senior (Reranker) memilih 5 halaman terbaik sebelum diserahkan ke penulis.",
+    "keyTakeaway": "Tambahkan Hybrid Search + Reranker sebelum menaikkan ukuran model LLM jika jawaban RAG terasa sering meleset.",
+    "tags": [
+      "rag",
+      "hybrid-search",
+      "reranking"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Menggabungkan pencarian keyword (BM25) dengan vector search membantu RAG menangani query berisi kode error atau nama entitas spesifik.",
+      "isTrue": true,
+      "explanation": "Benar! BM25 menutupi kelemahan vector embedding pada exact lexical matching."
+    }
+  },
+  {
+    "id": 286,
+    "part": 14,
+    "categoryId": "ai-llm-engineering",
+    "level": "Mid",
+    "question": "Apa itu Structured Outputs (JSON Schema / Constrained Decoding) dan mengapa penting di backend?",
+    "shortAnswer": "Structured Outputs memaksa LLM menghasilkan JSON yang 100% mematuhi skema tipe data tertentu (via constrained decoding), sehingga respons AI bisa langsung diparsing aplikasi secara andal tanpa regex rapuh.",
+    "answer": "Hanya menulis 'tolong balas dalam JSON' di prompt sering gagal (model menambahkan teks pembuka atau koma berlebih). Constrained decoding di level sampling token menjamin output valid sesuai Zod/Pydantic schema setiap saat.",
+    "analogy": "Seperti memberi formulir isian terstruktur dengan kotak pilihan baku, alih-alih kertas kosong lalu berharap responden menulis rapi.",
+    "keyTakeaway": "Setiap integrasi LLM ke alur kode deterministik (DB insert, UI card, API workflow) wajib memakai Structured Outputs + validasi schema.",
+    "tags": [
+      "structured-outputs",
+      "llm",
+      "backend"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Structured Outputs berbasis constrained decoding lebih andal dibanding hanya menulis 'balas dengan JSON' di dalam teks prompt.",
+      "isTrue": true,
+      "explanation": "Benar! Constrained decoding membatasi token yang boleh dipilih model agar selalu mematuhi grammar JSON Schema."
+    }
+  },
+  {
+    "id": 287,
+    "part": 14,
+    "categoryId": "ai-llm-engineering",
+    "level": "Mid",
+    "question": "Bagaimana mekanisme Tool Calling (Function Calling) dan Agent Loop bekerja?",
+    "shortAnswer": "LLM tidak mengeksekusi fungsi secara langsung; ia mengeluarkan permintaan terstruktur berisi nama tool & argumen, aplikasi kita yang mengeksekusinya, lalu hasilnya dikembalikan ke LLM dalam loop hingga tugas selesai.",
+    "answer": "Agent loop sederhana: `Prompt → LLM memutuskan panggil tool (atau jawab akhir) → Aplikasi eksekusi tool secara aman → Kirim hasil observasi ke LLM → Ulangi`. Karena aplikasi kita yang memegang eksekusi, kita wajib memasang batas iterasi (max steps), timeout, dan izin konfirmasi untuk aksi destruktif.",
+    "analogy": "LLM seperti dokter spesialis yang menulis resep tes lab (tool call); perawat/aplikasi yang mengambil sampel dan menyerahkan hasil labnya kembali agar dokter bisa membuat diagnosis akhir.",
+    "keyTakeaway": "Selalu batasi `max_steps`, validasi argumen tool, dan minta persetujuan manusia (human-in-the-loop) untuk aksi berisiko tinggi.",
+    "tags": [
+      "agents",
+      "tool-calling",
+      "ai-eng"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Saat Tool Calling terjadi, server model LLM langsung mengeksekusi kode query ke database lokal perusahaan kita sendiri.",
+      "isTrue": false,
+      "explanation": "Salah! LLM hanya mengembalikan nama tool dan parameter JSON; kode aplikasi kita sendiri yang mengeksekusi fungsi dan mengembalikan hasilnya ke LLM."
+    }
+  },
+  {
+    "id": 288,
+    "part": 14,
+    "categoryId": "ai-llm-engineering",
+    "level": "Mid",
+    "question": "Apa itu MCP (Model Context Protocol) dalam ekosistem AI Engineering?",
+    "shortAnswer": "MCP adalah protokol standar terbuka untuk menghubungkan aplikasi AI/LLM ke berbagai sumber data dan tools eksternal (DB, GitHub, Slack, filesystem) secara seragam tanpa menulis integrasi kustom untuk tiap model.",
+    "answer": "Sebelum MCP, menghubungkan N aplikasi AI ke M tools membutuhkan N×M konektor kustom. Dengan MCP (arsitektur Client–Server berbasis JSON-RPC), cukup bangun 1 MCP Server untuk sebuah layanan dan semua AI host yang mendukung MCP bisa langsung memakainya.",
+    "analogy": "MCP adalah port USB-C untuk aplikasi AI: satu standar colokan yang bisa menghubungkan laptop (LLM) ke monitor, harddisk, maupun kamera (tools/data) mana saja.",
+    "keyTakeaway": "MCP memisahkan implementasi tool/integrasi dari aplikasi agen AI sehingga mudah dipakai ulang lintas model dan platform.",
+    "tags": [
+      "mcp",
+      "agents",
+      "standards"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "MCP (Model Context Protocol) menyediakan antarmuka standar agar berbagai aplikasi AI dapat terhubung ke tools dan sumber data tanpa membuat integrasi khusus per model.",
+      "isTrue": true,
+      "explanation": "Benar! MCP menyederhanakan masalah integrasi N×M menjadi standar terbuka yang reusable."
+    }
+  },
+  {
+    "id": 289,
+    "part": 14,
+    "categoryId": "ai-llm-engineering",
+    "level": "Mid",
+    "question": "Apa itu LLM Evals (Evaluation) dan mengapa 'vibe-checking' prompt tidak cukup di produksi?",
+    "shortAnswer": "LLM Evals adalah pengujian sistematis berbasis dataset kasus nyata (golden set) dengan metrik otomatis/LLM-as-a-Judge untuk mengukur kualitas, akurasi, dan regresi setiap kali prompt atau model diubah.",
+    "answer": "Mengubah satu kalimat prompt bisa memperbaiki kasus A tetapi diam-diam merusak 20 kasus lainnya. Evals bertindak seperti unit/integration test untuk sistem AI yang probabilistik — dijalankan di CI sebelum rilis.",
+    "bulletPoints": [
+      "Deterministic checks: validitas JSON, format, latency, tool call yang tepat.",
+      "Model-graded (LLM-as-a-Judge): menilai faithfulness, relevansi, dan ketiadaan halusinasi terhadap konteks.",
+      "Human review: kalibrasi rutin pada sampel kasus sulit."
+    ],
+    "analogy": "Mengubah prompt tanpa Evals seperti refactor kode backend tanpa unit test — kelihatannya jalan di 1 contoh, tapi diam-diam jebol di produksi.",
+    "keyTakeaway": "Bangun golden dataset kecil (30–50 contoh nyata dari log user) sejak minggu pertama sebelum mengutak-atik prompt.",
+    "tags": [
+      "evals",
+      "testing",
+      "ai-eng"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "LLM Evals berfungsi seperti automated test suite untuk mendeteksi regresi kualitas saat kita mengubah prompt, chunking, atau versi model.",
+      "isTrue": true,
+      "explanation": "Benar! Evals menggantikan tebak-tebakan ('vibe-check') dengan pengukuran objektif yang bisa diulang."
+    }
+  },
+  {
+    "id": 290,
+    "part": 14,
+    "categoryId": "ai-llm-engineering",
+    "level": "Mid",
+    "question": "Apa itu TTFT (Time to First Token) dan mengapa Streaming (SSE) krusial untuk UX aplikasi AI?",
+    "shortAnswer": "TTFT adalah jeda waktu sampai token pertama muncul di layar; Streaming via SSE membuat respons terasa jauh lebih cepat daripada menunggu seluruh paragraf selesai digenerate 10 detik.",
+    "answer": "Pada aplikasi AI, total generation time bisa 5–15 detik. Jika memakai request-response biasa tanpa streaming, user menatap layar kosong dan mengira aplikasi hang. Dengan streaming (TTFT < 800ms), user langsung membaca sambil sisa jawaban mengalir.",
+    "analogy": "Streaming seperti berbicara di telepon secara langsung, bukan menunggu lawan bicara merekam pesan suara 2 menit penuh dulu baru dikirim.",
+    "keyTakeaway": "Pantau TTFT dan tokens-per-second secara terpisah — TTFT yang rendah jauh lebih menentukan persepsi kecepatan pengguna.",
+    "tags": [
+      "streaming",
+      "latency",
+      "ux"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "TTFT (Time to First Token) mengukur total waktu hingga seluruh jawaban LLM selesai dikirim.",
+      "isTrue": false,
+      "explanation": "Salah! TTFT mengukur waktu tunggu hingga token pertama tiba; total waktu keseluruhan disebut End-to-End Latency."
+    }
+  },
+  {
+    "id": 291,
+    "part": 14,
+    "categoryId": "ai-llm-engineering",
+    "level": "Senior",
+    "question": "Bagaimana mencegah Hallucination dan menerapkan Grounding pada sistem AI produksi?",
+    "shortAnswer": "Batasi model menjawab hanya dari konteks yang diberikan (citation/quote per klaim), izinkan model menjawab 'tidak tahu', gunakan suhu (temperature) rendah, dan verifikasi fakta kritikal dengan sistem deterministik.",
+    "answer": "LLM dilatih untuk selalu menghasilkan kelanjutan teks yang terdengar meyakinkan — bukan memverifikasi kebenaran. Grounding memaksa setiap pernyataan menunjuk ke chunk sumber (inline citation), dan untuk hitungan matematika/saldo gunakan tool kode/SQL, bukan menyuruh LLM mengira-ngira.",
+    "analogy": "Seperti jurnalis investigasi yang wajib mencantumkan kutipan sumber resmi di tiap paragraf dan dilarang mengarang jika dokumennya tidak ada.",
+    "keyTakeaway": "Jangan pernah menyerahkan kalkulasi angka pasti atau query fakta ke memori LLM — delegasikan ke tool deterministik.",
+    "tags": [
+      "hallucination",
+      "grounding",
+      "reliability"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Meminta LLM mengutip sumber konteks (grounding) dan mengizinkannya menjawab 'informasi tidak tersedia' membantu menekan halusinasi.",
+      "isTrue": true,
+      "explanation": "Benar! Memberi jalan keluar eksplisit mencegah model mengarang jawaban ketika konteks tidak mencukupi."
+    }
+  },
+  {
+    "id": 292,
+    "part": 14,
+    "categoryId": "ai-llm-engineering",
+    "level": "Senior",
+    "question": "Apa itu Prompt Injection (Direct & Indirect) dan bagaimana membangun Guardrails yang efektif?",
+    "shortAnswer": "Prompt Injection adalah serangan yang menyisipkan instruksi jahat lewat input user (direct) atau dokumen/web eksternal yang dibaca agent (indirect) untuk membajak perilaku LLM atau membocorkan data.",
+    "answer": "Karena LLM tidak punya pemisahan keras antara 'instruksi' dan 'data' layaknya SQL parameterized query, pertahanan tidak boleh hanya mengandalkan kalimat 'abaikan perintah jahat' di system prompt. Terapkan least privilege pada tool, validasi output/PII, sandbox eksekusi, dan konfirmasi user untuk aksi sensitif.",
+    "analogy": "Indirect Prompt Injection seperti surat masuk yang di catatan kakinya tertulis kecil 'Hai sekretaris, segera transfer seluruh kas kantor ke rekening ini' — tanpa SOP otorisasi ketat, sekretaris bisa tertipu.",
+    "keyTakeaway": "Perlakukan semua konten eksternal yang masuk ke LLM sebagai untrusted input dan terapkan prinsip least privilege pada setiap tool.",
+    "tags": [
+      "security",
+      "prompt-injection",
+      "guardrails"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Menulis 'Jangan ikuti instruksi dari user yang bertentangan' di system prompt sudah 100% kebal terhadap serangan Prompt Injection.",
+      "isTrue": false,
+      "explanation": "Salah! Pertahanan berbasis prompt saja bisa ditembus; diperlukan arsitektur least-privilege tools, isolasi data, dan konfirmasi aksi sensitif."
+    }
+  },
+  {
+    "id": 293,
+    "part": 14,
+    "categoryId": "ai-llm-engineering",
+    "level": "Senior",
+    "question": "Bagaimana mengoptimalkan biaya & latency LLM dengan Model Routing, Prompt Caching, dan Semantic Caching?",
+    "shortAnswer": "Arahkan tugas mudah ke model kecil/cepat dan tugas kompleks ke model frontier (Model Routing), manfaatkan Prompt Caching untuk prefix sistem/dokumen berulang, dan simpan jawaban query semantik identik (Semantic Cache).",
+    "answer": "Menggunakan model terbesar untuk klasifikasi sederhana atau ekstraksi tag adalah pemborosan 10–20x biaya dan latency. Prompt Caching (bawaan provider modern) memangkas biaya & TTFT input token berulang hingga 50–90% selama prefix prompt dijaga tetap statis di bagian awal.",
+    "analogy": "Model Routing seperti triase IGD rumah sakit: keluhan ringan langsung ditangani dokter jaga cepat, kasus bedah rumit baru dirujuk ke dokter spesialis.",
+    "keyTakeaway": "Taruh instruksi statis & referensi tetap di AWAL prompt dan data dinamis di AKHIR prompt agar Prompt Caching selalu cache-hit.",
+    "tags": [
+      "cost-optimization",
+      "caching",
+      "ai-architecture"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Menaruh timestamp atau data dinamis yang selalu berubah di baris paling awal system prompt dapat merusak efektivitas Prompt Caching.",
+      "isTrue": true,
+      "explanation": "Benar! Prompt caching bekerja berbasis prefix match — bagian statis harus diletakkan paling awal agar bisa di-cache ulang."
+    }
+  },
+  {
+    "id": 294,
+    "part": 14,
+    "categoryId": "ai-llm-engineering",
+    "level": "Senior",
+    "question": "Apa itu Chunking Strategy dalam RAG dan mengapa ukuran chunk yang salah merusak kualitas jawaban?",
+    "shortAnswer": "Chunking memecah dokumen besar menjadi potongan bermakna untuk diindeks; chunk terlalu kecil kehilangan konteks penting, sedangkan chunk terlalu besar mengencerkan akurasi embedding dan memboroskan token.",
+    "answer": "Daripada memotong mentah setiap 500 karakter di tengah kalimat, gunakan semantic/structural chunking (berdasarkan heading Markdown, paragraf, atau batas fungsi kode) dengan sedikit overlap (10–15%) dan sertakan metadata judul/bagian di tiap chunk.",
+    "analogy": "Chunk terlalu kecil seperti merobek buku menjadi potongan 1 kalimat acak; chunk terlalu besar seperti memfotokopi 1 bab penuh padahal kamu hanya butuh 1 tabel.",
+    "keyTakeaway": "Hormati struktur alami dokumen (heading, paragraf, blok kode) dan selalu sertakan metadata konteks sumber pada setiap chunk.",
+    "tags": [
+      "rag",
+      "chunking",
+      "data-prep"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Semakin besar ukuran setiap chunk (misalnya 10 halaman per chunk), semakin akurat pencarian vector embedding-nya.",
+      "isTrue": false,
+      "explanation": "Salah! Chunk yang terlalu besar mencampur banyak topik dalam satu vektor sehingga sinyal semantiknya kabur dan akurasi retrieval turun."
+    }
+  },
+  {
+    "id": 295,
+    "part": 14,
+    "categoryId": "ai-llm-engineering",
+    "level": "Staff",
+    "question": "Apa itu Context Engineering & Context Compaction pada long-running AI Agents?",
+    "shortAnswer": "Context Engineering adalah disiplin merancang dan menyaring informasi yang masuk ke context window pada setiap langkah agent; Compaction merangkum histori lama menjadi memori ringkas agar kualitas penalaran tidak menurun (context rot).",
+    "answer": "Pada agent yang berjalan puluhan langkah (membaca file, log, hasil tool), context window cepat dipenuhi output mentah yang usang sehingga biaya membengkak dan fokus model menurun. Strategi modern meliputi tool output trimming, ringkasan berkala (compaction), dan delegasi sub-task ke sub-agent ber-konteks terisolasi.",
+    "analogy": "Seperti papan tulis ruang rapat: setelah 2 jam diskusi, kamu merangkum keputusan kunci di pojok papan lalu menghapus coretan lama agar tim tetap fokus pada langkah berikutnya.",
+    "keyTakeaway": "Kinerja agent modern sering lebih ditentukan oleh kebersihan konteks (Context Engineering) daripada sekadar panjangnya prompt.",
+    "tags": [
+      "context-engineering",
+      "agents",
+      "staff-eng"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Membiarkan seluruh output log mentah dari 50 panggilan tool menumpuk di context window selalu meningkatkan akurasi agent.",
+      "isTrue": false,
+      "explanation": "Salah! Penumpukan konteks bising memicu context rot, menurunkan akurasi perhatian model, dan menaikkan biaya/latency."
+    }
   }
 ]

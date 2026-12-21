@@ -1,5 +1,5 @@
 import rawData from "@/data/knowledge.json";
-import { CATEGORIES, CATEGORY_MAP } from "@/data/categories";
+import { CATEGORIES, CATEGORY_MAP, CLUSTERS, CLUSTER_MAP } from "@/data/categories";
 import { EngineerLevel, KnowledgeItem } from "@/data/types";
 
 export const KNOWLEDGE_ITEMS: KnowledgeItem[] = rawData as KnowledgeItem[];
@@ -10,7 +10,16 @@ export const ADVANCED_ITEMS: KnowledgeItem[] = KNOWLEDGE_ITEMS.filter(
   (item) => item.level === "Advanced"
 );
 
-export { CATEGORIES, CATEGORY_MAP };
+export { CATEGORIES, CATEGORY_MAP, CLUSTERS, CLUSTER_MAP };
+
+export function matchesScope(item: KnowledgeItem, scope: string): boolean {
+  if (scope === "all") return true;
+  if (scope.startsWith("cluster:")) {
+    const clusterId = scope.slice("cluster:".length);
+    return CATEGORY_MAP[item.categoryId]?.clusterId === clusterId;
+  }
+  return item.categoryId === scope;
+}
 
 export interface RankInfo {
   title: string;
@@ -62,7 +71,7 @@ export function generateQuizSession(params: {
   const basePool = isAdvanced ? ADVANCED_ITEMS : STANDARD_ITEMS;
 
   let pool = basePool.filter((item) => {
-    if (params.categoryId !== "all" && item.categoryId !== params.categoryId) {
+    if (!matchesScope(item, params.categoryId)) {
       return false;
     }
     if (!isAdvanced && params.level !== "All" && item.level !== params.level) {
@@ -125,7 +134,7 @@ export function generateBalancedTriviaDeck(params: {
   const basePool = isAdvanced ? ADVANCED_ITEMS : STANDARD_ITEMS;
 
   let pool = basePool.filter((item) => {
-    if (params.categoryId !== "all" && item.categoryId !== params.categoryId) {
+    if (!matchesScope(item, params.categoryId)) {
       return false;
     }
     if (!isAdvanced && params.level !== "All" && item.level !== params.level) {

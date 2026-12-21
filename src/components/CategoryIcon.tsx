@@ -8,8 +8,10 @@ import {
   GitBranch,
   Globe,
   Layers,
+  Layout,
   Server,
   ShieldCheck,
+  Sparkles,
   Workflow,
 } from "lucide-react";
 import { CategoryMeta } from "@/data/types";
@@ -46,5 +48,9 @@ export function CategoryIcon({
       return <Compass className={className} />;
     case "GitBranch":
       return <GitBranch className={className} />;
+    case "Layout":
+      return <Layout className={className} />;
+    case "Sparkles":
+      return <Sparkles className={className} />;
   }
 }

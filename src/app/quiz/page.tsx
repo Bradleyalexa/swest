@@ -14,6 +14,7 @@ import {
   ADVANCED_ITEMS,
   CATEGORIES,
   CATEGORY_MAP,
+  CLUSTERS,
   STANDARD_ITEMS,
   QuizQuestion,
   generateQuizSession,
@@ -140,7 +141,7 @@ export default function QuizPage() {
         <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface)] p-5 sm:p-6 space-y-5">
           <div className="space-y-2">
             <label className="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)] font-semibold block">
-              Topik
+              Cluster / Topik
             </label>
             <select
               value={categoryId}
@@ -149,14 +150,27 @@ export default function QuizPage() {
             >
               <option value="all">
                 {level === "Advanced"
-                  ? `Semua Topik Advanced (${ADVANCED_ITEMS.length} Soal)`
-                  : `Campuran Semua Topik (${STANDARD_ITEMS.length} Soal)`}
+                  ? `Semua Cluster Advanced (${ADVANCED_ITEMS.length} Soal)`
+                  : `Campuran Semua Cluster (${STANDARD_ITEMS.length} Soal)`}
               </option>
-              {CATEGORIES.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {String(c.part).padStart(2, "0")} — {c.title}
-                </option>
-              ))}
+              {CLUSTERS.map((cluster) => {
+                const cats = CATEGORIES.filter((c) => c.clusterId === cluster.id);
+                return (
+                  <optgroup
+                    key={cluster.id}
+                    label={`Cluster ${cluster.order}: ${cluster.title}`}
+                  >
+                    <option value={`cluster:${cluster.id}`}>
+                      Semua di {cluster.title}
+                    </option>
+                    {cats.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {String(c.part).padStart(2, "0")} — {c.title}
+                      </option>
+                    ))}
+                  </optgroup>
+                );
+              })}
             </select>
           </div>
 
