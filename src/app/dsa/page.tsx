@@ -637,7 +637,101 @@ export default function DsaDojoPage() {
               <li>
                 <strong>• Sliding Window pakai `nums[i - k]`:</strong> Elemen kiri yang keluar jendela selalu indeks `i - k`, bukan `k - 1`.
               </li>
+              <li>
+                <strong>• `list.pop(0)` itu O(n), bukan O(1):</strong> Untuk Queue / BFS, wajib pakai `collections.deque` dan `.popleft()`.
+              </li>
             </ul>
+          </section>
+
+          {/* 4. Deteksi Pola dari Constraints (n) */}
+          <section className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface)] p-5 sm:p-6 space-y-3">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)] font-semibold">
+              04 • Rahasia Pro: Tebak Big-O dari Batas Input (n)
+            </span>
+            <h2 className="font-editorial text-xl text-[var(--ink)]">
+              Constraints = Petunjuk Pola Optimal
+            </h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5 font-mono text-xs">
+              <div className="rounded-xl bg-[var(--paper)] border border-[var(--hairline)] p-3.5 space-y-1">
+                <span className="text-[var(--accent)] font-bold">n ≤ 20</span>
+                <p className="text-[var(--ink)]">O(2ⁿ) / O(n!)</p>
+                <p className="text-[11px] font-sans text-[var(--ink-muted)]">
+                  Backtracking, subset, permutasi, rekursi eksplorasi penuh.
+                </p>
+              </div>
+              <div className="rounded-xl bg-[var(--paper)] border border-[var(--hairline)] p-3.5 space-y-1">
+                <span className="text-[var(--accent)] font-bold">n ≤ 1.000</span>
+                <p className="text-[var(--ink)]">O(n²)</p>
+                <p className="text-[11px] font-sans text-[var(--ink-muted)]">
+                  Nested loop, 2D DP, 3Sum, atau Grid R × C.
+                </p>
+              </div>
+              <div className="rounded-xl bg-[var(--paper)] border border-[var(--hairline)] p-3.5 space-y-1">
+                <span className="text-[var(--accent)] font-bold">n ≤ 10⁵</span>
+                <p className="text-[var(--ink)]">O(n) / O(n log n)</p>
+                <p className="text-[11px] font-sans text-[var(--ink-muted)]">
+                  Hash Map, Two Pointers, Sliding Window, Sort + Merge, Heap.
+                </p>
+              </div>
+              <div className="rounded-xl bg-[var(--paper)] border border-[var(--hairline)] p-3.5 space-y-1">
+                <span className="text-[var(--accent)] font-bold">n ≥ 10⁷</span>
+                <p className="text-[var(--ink)]">O(log n) / O(1)</p>
+                <p className="text-[11px] font-sans text-[var(--ink-muted)]">
+                  Binary Search, formula matematika, atau bit manipulation.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* 5. Built-in Python Superpowers */}
+          <section className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface)] p-5 sm:p-6 space-y-3">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)] font-semibold">
+              05 • Senjata Built-in Python (Hemat 15 Baris Boilerplate)
+            </span>
+            <h2 className="font-editorial text-xl text-[var(--ink)]">
+              Standard Library Wajib Hafal di Live Coding
+            </h2>
+            <div className="rounded-xl bg-[#161614] text-[#f2f0eb] p-4 overflow-x-auto border border-[#2b2926]">
+              <pre className="text-xs sm:text-[13px] font-mono leading-relaxed">
+                <code>{`from collections import Counter, defaultdict, deque
+import heapq
+
+Counter("anagram")                 # {'a': 3, 'n': 1, 'g': 1, 'r': 1, 'm': 1}
+groups = defaultdict(list)         # langsung groups[key].append(val) tanpa if key not in!
+q = deque([root]); q.popleft()     # Queue O(1) untuk BFS
+heapq.nlargest(k, d, key=d.get)    # Top K tercepat tanpa sort penuh
+intervals.sort(key=lambda x: x[0]) # Sort custom berdasarkan elemen pertama`}</code>
+              </pre>
+            </div>
+          </section>
+
+          {/* 6. Pacing 45 Menit & Edge Cases Checklist */}
+          <section className="grid md:grid-cols-2 gap-4">
+            <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface)] p-5 space-y-3">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)] font-semibold">
+                06 • Pacing 45 Menit Live Coding
+              </span>
+              <ul className="space-y-2 text-xs sm:text-[13px] text-[var(--ink)]/90">
+                <li><strong>00–05m Clarify:</strong> Ulangi soal, tanya input kosong, angka negatif, duplikat, batas `n`.</li>
+                <li><strong>05–10m Brute Force:</strong> Sebutkan pendekatan paling simpel + Big-O-nya dulu, lalu tawarkan optimasi.</li>
+                <li><strong>10–30m Code Optimal:</strong> Tulis kode bersih sambil menjelaskan invariant tiap pointer/dict.</li>
+                <li><strong>30–40m Dry-Run:</strong> Trace manual baris per baris memakai 1 contoh kecil + 1 edge case!</li>
+                <li><strong>40–45m Complexity:</strong> Sebutkan Time &amp; Space Big-O akhir dengan percaya diri.</li>
+              </ul>
+            </div>
+
+            <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface)] p-5 space-y-3">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)] font-semibold">
+                07 • Checklist Edge Cases Sebelum Bilang &ldquo;Done&rdquo;
+              </span>
+              <ul className="space-y-2 text-xs sm:text-[13px] text-[var(--ink)]/90">
+                <li>• Input kosong (`[]`, `&quot;&quot;`, `None`) atau hanya 1 elemen (`[42]`)?</li>
+                <li>• Semua elemen kembar (`[5, 5, 5]`) atau mengandung angka negatif / nol?</li>
+                <li>• `k == 0` atau `k &gt; len(nums)`?</li>
+                <li>• Batas loop: apakah `range(n)` aman dari `IndexError` di `i + 1`?</li>
+                <li>• Apakah mengubah input in-place diizinkan, atau harus return copy baru?</li>
+              </ul>
+            </div>
           </section>
         </div>
       )}

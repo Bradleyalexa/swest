@@ -5,6 +5,8 @@ export type DsaPattern =
   | "Sliding Window"
   | "Stack"
   | "Binary Search"
+  | "Prefix Sum, Intervals & DP"
+  | "Linked List, Trees & Graphs"
   | "Greedy & Practical Logic";
 
 export type DsaDifficulty = "Easy" | "Easy-Med" | "Medium";
@@ -36,6 +38,8 @@ export const DSA_PATTERNS: DsaPattern[] = [
   "Sliding Window",
   "Stack",
   "Binary Search",
+  "Prefix Sum, Intervals & DP",
+  "Linked List, Trees & Graphs",
   "Greedy & Practical Logic",
 ];
 
@@ -743,5 +747,340 @@ def is_prime(n):
     interviewerPitch:
       "Rekursi Fibonacci polos itu O(2ⁿ); dengan menggeser 2 variabel `a, b` secara iteratif, kita turunkan ke O(n) waktu dan O(1) ruang.",
     trace: "n=5: (0,1) -> (1,1) -> (1,2) -> (2,3) -> (3,5) -> return 5",
+  },
+  {
+    id: 23,
+    title: "Longest Substring Without Repeating Characters",
+    pattern: "Sliding Window",
+    difficulty: "Medium",
+    prompt:
+      "Diberikan string `s`. Cari panjang substring terpanjang yang tidak memiliki karakter berulang.",
+    example: 's = "abcabcbb" -> 3 ("abc")  |  "pwwkew" -> 3 ("wke")',
+    hint: "Sliding Window dinamis (`left` & `right`) + `seen = set()` (atau dict indeks terakhir). Jika `s[right]` sudah ada di window, geser `left` sampai duplikat keluar.",
+    bruteTime: "O(n³) / O(n²)",
+    bruteSpace: "O(n)",
+    bruteCode: `def length_of_longest_brute(s):
+    best = 0
+    for i in range(len(s)):
+        seen = set()
+        for j in range(i, len(s)):
+            if s[j] in seen:
+                break
+            seen.add(s[j])
+            best = max(best, j - i + 1)
+    return best`,
+    bruteNote: "Memulai ulang pemeriksaan dari setiap indeks `i`.",
+    optimalTime: "O(n)",
+    optimalSpace: "O(min(n, alphabet))",
+    optimalCode: `def length_of_longest(s):
+    seen = set()
+    left = 0
+    best = 0
+    for right in range(len(s)):
+        while s[right] in seen:
+            seen.remove(s[left])
+            left += 1
+        seen.add(s[right])
+        best = max(best, right - left + 1)
+    return best`,
+    optimalNote: "Setiap karakter masuk & keluar `seen` maksimal 1 kali → total O(n).",
+    interviewerPitch:
+      "Saya pakai dynamic sliding window dengan set; begitu karakter kanan duplikat, saya ciutkan `left` sampai window valid lagi.",
+  },
+  {
+    id: 24,
+    title: "3Sum (Cari Semua Triplet Jumlah 0)",
+    pattern: "Two Pointers (Kiri-Kanan)",
+    difficulty: "Medium",
+    prompt:
+      "Diberikan list `nums`. Temukan semua kombinasi unik `[a, b, c]` yang jumlahnya `0` tanpa triplet duplikat.",
+    example: "nums = [-1, 0, 1, 2, -1, -4] -> [[-1, -1, 2], [-1, 0, 1]]",
+    hint: "Sort list dulu O(n log n)! Kunci 1 angka `nums[i]`, lalu selesaikan sisa array dengan Two Sum II (`left = i + 1`, `right = n - 1`) sambil skip angka duplikat.",
+    bruteTime: "O(n³)",
+    bruteSpace: "O(k)",
+    bruteCode: `# 3 nested loops (i, j, k) + set untuk dedup triplet`,
+    bruteNote: "O(n³) langsung TLE saat n >= 1000.",
+    optimalTime: "O(n²)",
+    optimalSpace: "O(1) extra",
+    optimalCode: `def three_sum(nums):
+    nums.sort()
+    res = []
+    for i in range(len(nums)):
+        if i > 0 and nums[i] == nums[i - 1]:
+            continue
+        left, right = i + 1, len(nums) - 1
+        while left < right:
+            total = nums[i] + nums[left] + nums[right]
+            if total == 0:
+                res.append([nums[i], nums[left], nums[right]])
+                left += 1
+                while left < right and nums[left] == nums[left - 1]:
+                    left += 1
+            elif total < 0:
+                left += 1
+            else:
+                right -= 1
+    return res`,
+    optimalNote: "Sort + fix 1 elemen + Two Pointers memangkas O(n³) menjadi O(n²).",
+    interviewerPitch:
+      "Saya urutkan list dulu agar bisa mengunci elemen pertama lalu memakai Two Pointers kiri-kanan sambil melewati angka duplikat.",
+  },
+  {
+    id: 25,
+    title: "Product of Array Except Self",
+    pattern: "Prefix Sum, Intervals & DP",
+    difficulty: "Medium",
+    prompt:
+      "Kembalikan list `answer` di mana `answer[i]` adalah hasil perkalian semua elemen `nums` kecuali `nums[i]` — dalam O(n) TANPA operator pembagian (`/`).",
+    example: "nums = [1, 2, 3, 4] -> [24, 12, 8, 6]",
+    hint: "Hasil di indeks `i` = (perkalian semua angka di KIRI `i`) × (perkalian semua angka di KANAN `i`). Hitung dalam 2 pass (prefix lalu suffix)!",
+    bruteTime: "O(n²)",
+    bruteSpace: "O(1)",
+    bruteCode: `# Nested loop mengalikan semua elemen j != i untuk tiap i`,
+    bruteNote: "O(n²) mengulang perkalian yang sama berkali-kali.",
+    optimalTime: "O(n)",
+    optimalSpace: "O(1) extra",
+    optimalCode: `def product_except_self(nums):
+    n = len(nums)
+    res = [1] * n
+    prefix = 1
+    for i in range(n):
+        res[i] = prefix
+        prefix *= nums[i]
+    suffix = 1
+    for i in range(n - 1, -1, -1):
+        res[i] *= suffix
+        suffix *= nums[i]
+    return res`,
+    optimalNote: "Aman terhadap angka `0` (tidak ada division by zero) dan hanya butuh 2 lintasan O(n).",
+    interviewerPitch:
+      "Tanpa pembagian, saya simpan perkalian prefix dari kiri ke kanan di array hasil, lalu kalikan dengan suffix dari kanan ke kiri.",
+  },
+  {
+    id: 26,
+    title: "Subarray Sum Equals K (Prefix Sum + Dict)",
+    pattern: "Prefix Sum, Intervals & DP",
+    difficulty: "Medium",
+    prompt:
+      "Diberikan list angka `nums` (bisa negatif!) dan target `k`. Hitung berapa banyak subarray berurutan yang jumlahnya sama dengan `k`.",
+    example: "nums = [1, 1, 1], k = 2 -> 2  |  [1, 2, 3], k = 3 -> 2",
+    hint: "Karena bisa ada angka negatif, Sliding Window biasa tidak berlaku! Pakai `prefix_sum` + dict `{prefix_sum: frekuensi}` (inisialisasi `{0: 1}`), lalu cek `prefix_sum - k`.",
+    bruteTime: "O(n²)",
+    bruteSpace: "O(1)",
+    bruteCode: `# Hitung sum semua pasangan (i, j)`,
+    bruteNote: "Mencoba semua titik awal dan akhir subarray.",
+    optimalTime: "O(n)",
+    optimalSpace: "O(n)",
+    optimalCode: `def subarray_sum(nums, k):
+    count = 0
+    curr_sum = 0
+    prefix_counts = {0: 1}
+    for x in nums:
+        curr_sum += x
+        count += prefix_counts.get(curr_sum - k, 0)
+        prefix_counts[curr_sum] = prefix_counts.get(curr_sum, 0) + 1
+    return count`,
+    optimalNote: "Jika `curr_sum - prev_sum == k`, maka subarray di antara keduanya berjumlah tepat `k`.",
+    interviewerPitch:
+      "Karena ada angka negatif, saya kombinasikan Prefix Sum dengan Hash Map frekuensi (mirip Two Sum) untuk menghitung subarray berjumlah `k` dalam O(n).",
+  },
+  {
+    id: 27,
+    title: "Merge Intervals",
+    pattern: "Prefix Sum, Intervals & DP",
+    difficulty: "Medium",
+    prompt:
+      "Diberikan daftar interval `[start, end]`. Gabungkan semua interval yang saling tumpang tindih (overlapping).",
+    example: "[[1,3],[2,6],[8,10],[15,18]] -> [[1,6],[8,10],[15,18]]",
+    hint: "Sort berdasarkan waktu `start` (`intervals.sort(key=lambda x: x[0])`). Jika `start <= last_end`, gabungkan dengan `max(last_end, end)`!",
+    bruteTime: "O(n²)",
+    bruteSpace: "O(n)",
+    bruteCode: `# Bandingkan tiap interval terhadap seluruh interval lain berulang kali`,
+    bruteNote: "Tanpa sorting, harus mengecek overlap ke semua pasangan.",
+    optimalTime: "O(n log n)",
+    optimalSpace: "O(n)",
+    optimalCode: `def merge_intervals(intervals):
+    intervals.sort(key=lambda x: x[0])
+    merged = [intervals[0]]
+    for start, end in intervals[1:]:
+        if start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    return merged`,
+    optimalNote: "Pola wajib untuk semua soal jadwal/booking/meeting rooms: Sort by start time dulu!",
+    interviewerPitch:
+      "Dengan mengurutkan interval berdasarkan `start`, interval yang overlap pasti bersebelahan sehingga cukup 1 pass untuk menggabungkannya.",
+  },
+  {
+    id: 28,
+    title: "Daily Temperatures (Monotonic Stack)",
+    pattern: "Stack",
+    difficulty: "Medium",
+    prompt:
+      "Diberikan list suhu harian `temperatures`. Untuk tiap hari `i`, cari berapa hari harus menunggu sampai suhu lebih hangat (0 jika tidak ada).",
+    example: "[73, 74, 75, 71, 69, 72, 76, 73] -> [1, 1, 4, 2, 1, 1, 0, 0]",
+    hint: "Ciri khas soal 'Next Greater Element': pakai **Monotonic Decreasing Stack** yang menyimpan indeks hari yang belum ketemu hari lebih hangat!",
+    bruteTime: "O(n²)",
+    bruteSpace: "O(1)",
+    bruteCode: `# Untuk tiap hari i, loop ke kanan j > i sampai ketemu suhu lebih tinggi`,
+    bruteNote: "O(n²) saat suhu terus turun.",
+    optimalTime: "O(n)",
+    optimalSpace: "O(n)",
+    optimalCode: `def daily_temperatures(temps):
+    res = [0] * len(temps)
+    stack = []  # simpan indeks dengan suhu menurun
+    for i, t in enumerate(temps):
+        while stack and temps[stack[-1]] < t:
+            prev_i = stack.pop()
+            res[prev_i] = i - prev_i
+        stack.append(i)
+    return res`,
+    optimalNote: "Setiap indeks di-push dan di-pop maksimal 1 kali → total O(n).",
+    interviewerPitch:
+      "Untuk pola Next Greater Element, saya pakai monotonic stack berisi indeks; tiap ketemu suhu lebih tinggi, saya pop dan hitung selisih harinya.",
+  },
+  {
+    id: 29,
+    title: "Reverse Linked List & Detect Cycle (Fast & Slow)",
+    pattern: "Linked List, Trees & Graphs",
+    difficulty: "Easy",
+    prompt:
+      "Dua fundamental Linked List paling sering keluar: (1) Membalik arah Linked List secara in-place O(1), dan (2) Mendeteksi apakah Linked List memiliki siklus (cycle).",
+    example: "1 -> 2 -> 3 -> None  =>  3 -> 2 -> 1 -> None",
+    hint: "Reverse: pakai 3 pointer `prev = None`, `curr = head`, simpan `nxt = curr.next` dulu sebelum putar arah. Cycle: pakai Floyd's `slow` (+1) & `fast` (+2) — jika ada cycle, keduanya pasti bertemu!",
+    bruteTime: "O(n)",
+    bruteSpace: "O(n)",
+    bruteCode: `# Pakai set() untuk menyimpan node yang pernah dikunjungi (memori O(n))`,
+    bruteNote: "Memakan memori tambahan O(n) untuk menyimpan referensi node.",
+    optimalTime: "O(n)",
+    optimalSpace: "O(1)",
+    optimalCode: `def reverse_list(head):
+    prev, curr = None, head
+    while curr:
+        nxt = curr.next
+        curr.next = prev
+        prev = curr
+        curr = nxt
+    return prev
+
+def has_cycle(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow == fast:
+            return True
+    return False`,
+    optimalNote: "Keduanya berjalan dalam O(n) waktu dan O(1) ruang tanpa alokasi memori ekstra.",
+    interviewerPitch:
+      "Saya membalik pointer secara iteratif dengan `prev/curr/nxt` dalam O(1) space, dan mendeteksi cycle memakai Floyd's tortoise-and-hare pointers.",
+  },
+  {
+    id: 30,
+    title: "Binary Tree BFS (Level Order) & DFS (Max Depth)",
+    pattern: "Linked List, Trees & Graphs",
+    difficulty: "Medium",
+    prompt:
+      "Dua pola traversal pohon wajib: (1) Kembalikan nilai node per level (BFS), dan (2) Hitung kedalaman maksimum Binary Tree (DFS).",
+    example: "Tree [3, 9, 20, null, null, 15, 7] -> Level Order [[3], [9, 20], [15, 7]], Max Depth = 3",
+    hint: "BFS wajib pakai `collections.deque([root])` (popleft O(1)) + loop `for _ in range(len(q))` per level. DFS cukup rekursif `1 + max(dfs(left), dfs(right))`.",
+    bruteTime: "O(n)",
+    bruteSpace: "O(n)",
+    bruteCode: `# Memakai list.pop(0) untuk BFS membuat tiap dequeue menjadi O(n) -> total O(n^2)!`,
+    bruteNote: "Hindari `list.pop(0)` di Python — selalu pakai `collections.deque.popleft()`!",
+    optimalTime: "O(n)",
+    optimalSpace: "O(n) / O(h)",
+    optimalCode: `from collections import deque
+
+def level_order(root):
+    if not root:
+        return []
+    res, q = [], deque([root])
+    while q:
+        level = []
+        for _ in range(len(q)):
+            node = q.popleft()
+            level.append(node.val)
+            if node.left: q.append(node.left)
+            if node.right: q.append(node.right)
+        res.append(level)
+    return res
+
+def max_depth(root):
+    if not root:
+        return 0
+    return 1 + max(max_depth(root.left), max_depth(root.right))`,
+    optimalNote: "Template `deque` + `for _ in range(len(q))` adalah kerangka emas untuk hampir semua soal BFS level-by-level.",
+    interviewerPitch:
+      "Untuk traversal per level saya pakai BFS dengan `deque` agar popleft O(1), dan untuk max depth saya pakai DFS rekursif bottom-up.",
+  },
+  {
+    id: 31,
+    title: "Number of Islands (Grid DFS / BFS)",
+    pattern: "Linked List, Trees & Graphs",
+    difficulty: "Medium",
+    prompt:
+      "Diberikan grid 2D berisi `'1'` (daratan) dan `'0'` (air). Hitung jumlah pulau (daratan yang terhubung vertikal/horizontal).",
+    example: "Grid 4x5 dengan 3 gugus '1' terpisah -> Output: 3",
+    hint: "Loop setiap sel `(r, c)`. Begitu ketemu `'1'`, tambah `islands += 1`, lalu jalankan DFS/BFS untuk 'menenggelamkan' seluruh daratan yang terhubung menjadi `'0'` agar tidak terhitung ulang!",
+    bruteTime: "O(R · C)",
+    bruteSpace: "O(R · C)",
+    bruteCode: `# Menyimpan set visited terpisah tetap O(R*C), atau tandai langsung di grid`,
+    bruteNote: "Pastikan selalu cek batas `0 <= r < rows and 0 <= c < cols` sebelum akses grid.",
+    optimalTime: "O(R · C)",
+    optimalSpace: "O(R · C)",
+    optimalCode: `def num_islands(grid):
+    rows, cols = len(grid), len(grid[0])
+    islands = 0
+
+    def dfs(r, c):
+        if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] != "1":
+            return
+        grid[r][c] = "0"  # tandai sudah dikunjungi
+        dfs(r + 1, c); dfs(r - 1, c); dfs(r, c + 1); dfs(r, c - 1)
+
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == "1":
+                islands += 1
+                dfs(r, c)
+    return islands`,
+    optimalNote: "Setiap sel dikunjungi maksimal sekali → linear terhadap luas grid O(R × C).",
+    interviewerPitch:
+      "Saya iterasi grid; tiap menemukan sel `'1'`, saya naikkan counter lalu jalankan DFS 4-arah untuk menandai seluruh pulau itu sebagai visited.",
+  },
+  {
+    id: 32,
+    title: "Top K Frequent Elements (Heap / Bucket) & Climbing Stairs (DP)",
+    pattern: "Prefix Sum, Intervals & DP",
+    difficulty: "Medium",
+    prompt:
+      "Dua pola penutup level Mid: (1) Cari `k` elemen paling sering muncul dalam O(n) / O(n log k), dan (2) Climbing Stairs: berapa banyak cara naik `n` anak tangga jika tiap langkah boleh 1 atau 2 tangga.",
+    example: "top_k([1,1,1,2,2,3], k=2) -> [1, 2]  |  climb_stairs(5) -> 8",
+    hint: "Top K: hitung frekuensi pakai `Counter`, lalu pakai `heapq.nlargest(k, ...)` atau Bucket Sort O(n). Climbing Stairs: cara ke tangga `i` = cara ke `i-1` + cara ke `i-2` (persis Fibonacci!).",
+    bruteTime: "O(n log n) / O(2ⁿ)",
+    bruteSpace: "O(n)",
+    bruteCode: `# Sort seluruh unik elemen O(n log n) atau rekursi climb(n-1)+climb(n-2) O(2^n)`,
+    bruteNote: "Sorting seluruh elemen tidak optimal jika `k` jauh lebih kecil dari `n`.",
+    optimalTime: "O(n log k) / O(n)",
+    optimalSpace: "O(n) / O(1)",
+    optimalCode: `import heapq
+from collections import Counter
+
+def top_k_frequent(nums, k):
+    freq = Counter(nums)
+    return heapq.nlargest(k, freq.keys(), key=freq.get)
+
+def climb_stairs(n):
+    if n <= 2:
+        return n
+    a, b = 1, 2
+    for _ in range(3, n + 1):
+        a, b = b, a + b
+    return b`,
+    optimalNote: "`Counter` + `heapq.nlargest` adalah senjata super ringkas di Python untuk semua soal Top-K!",
+    interviewerPitch:
+      "Untuk Top K saya hitung frekuensi dengan `Counter` lalu ambil K terbesar dengan min-heap (`heapq.nlargest`) dalam O(n log k); untuk Climbing Stairs ini DP 1D yang bisa dioptimalkan ke O(1) space.",
   },
 ];

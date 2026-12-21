@@ -224,10 +224,10 @@ export const CATEGORIES: CategoryMeta[] = [
     id: "post-deploy-field-craft",
     clusterId: "deployment-monitoring",
     part: 15,
-    title: "Post-Deployment & Field Craft",
-    shortTitle: "Post-Deploy & CSV",
+    title: "Post-Deploy, File Processing & Storage",
+    shortTitle: "Deploy & Files",
     description:
-      "Verifikasi rilis staging/prod, immutable SHA, smoke test, parsing CSV (koma/RFC 4180), dan streaming file besar tanpa OOM.",
+      "Verifikasi staging/prod, parsing & streaming CSV/JSON/JSONL, GCS/S3 multipart & signed URL, kompresi, dan file craft.",
     color: "stone",
     accentHex: "#c2410c",
     iconName: "Rocket",

@@ -546,7 +546,7 @@ export default function DashboardPage() {
             DSA &amp; Algo Dojo (Python Live Coding)
           </h2>
           <p className="text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed">
-            Tidak dicampur dengan materi SWE di atas. Berisi 22 soal latihan Brute Force vs Optimal dari catatan `belajarDSA`-mu (Hash Map, Two Pointers, Sliding Window, Stack, Binary Search), game Tebak Pola, dan Python Live Coding Playbook.
+            Tidak dicampur dengan materi SWE di atas. Berisi 32 soal latihan Brute Force vs Optimal (Easy hingga Medium: Hash Map, Two Pointers, Sliding Window, Stack, Prefix Sum, Intervals, Linked List, Trees, Graphs, Heap/DP), game Tebak Pola, dan Python Live Coding Playbook lengkap.
           </p>
         </div>
         <Link
