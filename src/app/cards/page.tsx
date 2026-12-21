@@ -203,8 +203,14 @@ function CardsContent() {
     setShuffledOrder(shuffleArray(KNOWLEDGE_ITEMS.map((i) => i.id)));
   };
 
-  // Touch swipe handlers (horizontal swipe = next/prev)
+  // Touch swipe handlers (deliberate horizontal swipe = next/prev; never hijack scrollable code blocks)
   const onTouchStart = (e: React.TouchEvent) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('[data-no-swipe="true"], pre, code')) {
+      touchStartX.current = null;
+      touchStartY.current = null;
+      return;
+    }
     touchStartX.current = e.touches[0].clientX;
     touchStartY.current = e.touches[0].clientY;
   };
@@ -216,7 +222,7 @@ function CardsContent() {
     touchStartX.current = null;
     touchStartY.current = null;
 
-    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    if (Math.abs(dx) > 110 && Math.abs(dx) > Math.abs(dy) * 2.2) {
       if (dx < 0) handleNext();
       else handlePrev();
     }
@@ -726,8 +732,11 @@ function CardsContent() {
                 {/* Code Snippet */}
                 {activeCard.codeSnippet && (
                   <div
+                    data-no-swipe="true"
                     className="rounded-xl bg-[#161614] text-[#f2f0eb] p-4 overflow-x-auto border border-[#2b2926]"
                     onClick={(e) => e.stopPropagation()}
+                    onTouchStart={(e) => e.stopPropagation()}
+                    onTouchEnd={(e) => e.stopPropagation()}
                   >
                     <div className="flex items-center gap-1.5 font-mono text-[10px] text-[#9a968c] mb-2 uppercase tracking-wider">
                       <Code2 className="w-3.5 h-3.5" />
