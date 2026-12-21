@@ -1,0 +1,978 @@
+Part 1 — Python Fundamentals (1–20)
+Fokus: syntax, data structures, functions, OOP, memory, dan error handling.
+
+1. Apa perbedaan List dan Tuple?
+
+List bersifat mutable, artinya elemennya bisa ditambahkan, dihapus, dan diubah. Tuple bersifat immutable, sehingga struktur elemennya tidak dapat diubah setelah dibuat.
+my_list = [1, 2, 3]my_list.append(4)my_tuple = (1, 2, 3)
+
+
+2. Apa perbedaan Dictionary dan Set?
+
+Dictionary menyimpan pasangan key-value, sedangkan Set menyimpan elemen unik tanpa key-value.
+user = {"name": "Alex", "age": 21}unique_ids = {1, 2, 3}
+
+
+3. Apa perbedaan return dan print()?
+
+return mengembalikan nilai kepada pemanggil function dan mengakhiri eksekusi function tersebut. print() hanya menampilkan nilai ke output.
+
+4. Apa itu mutable dan immutable?
+
+Mutable adalah objek yang dapat diubah setelah dibuat, contohnya list dan dictionary. Immutable adalah objek yang tidak bisa diubah, contohnya integer, string, dan tuple (struktur tuple-nya).
+
+5. Apa perbedaan == dan is?
+
+== membandingkan kesamaan nilai, sedangkan is memeriksa apakah dua referensi menunjuk ke objek yang sama.
+a = [1, 2]b = [1, 2]print(a == b)  # Trueprint(a is b)  # False
+
+
+6. Apa itu *args dan **kwargs?
+
+*args menerima sejumlah positional arguments sebagai tuple, sedangkan **kwargs menerima keyword arguments sebagai dictionary.
+def example(*args, **kwargs):    print(args)    print(kwargs)example(1, 2, name="Alex")
+
+
+7. Apa itu lambda function?
+
+Function anonim yang biasanya digunakan untuk operasi sederhana.
+square = lambda x: x * x
+
+
+8. Apa perbedaan break, continue, dan pass?
+- break: menghentikan loop.
+- continue: melewati iterasi saat ini.
+- pass: placeholder yang tidak melakukan apa-apa.
+9. Apa itu list comprehension?
+
+Cara ringkas membuat list dari iterable.
+numbers = [1, 2, 3, 4]squares = [x*x for x in numbers]
+
+
+10. Apa itu exception handling?
+
+Mekanisme menangani error saat runtime agar aplikasi bisa memberikan respons yang terkontrol.
+try:    result = 10 / 0except ZeroDivisionError:    print("Cannot divide by zero")finally:    print("Finished")
+
+
+11. Apa perbedaan append() dan extend()?
+
+append() menambahkan satu objek sebagai satu elemen, sedangkan extend() menambahkan setiap elemen dari iterable.
+
+12. Apa itu scope dalam Python?
+
+Scope adalah area tempat suatu variabel bisa diakses. Python menggunakan aturan LEGB: Local, Enclosing, Global, Built-in.
+
+13. Apa itu decorator?
+
+Function yang membungkus function lain untuk menambahkan perilaku tanpa mengubah implementasi aslinya.
+def logger(func):    def wrapper():        print("Before")        func()        print("After")    return wrapper@loggerdef hello():    print("Hello")
+
+
+14. Apa itu generator?
+
+Function yang menghasilkan nilai secara bertahap menggunakan yield, bukan mengembalikan seluruh hasil sekaligus.
+def numbers():    yield 1    yield 2    yield 3
+
+
+15. Apa perbedaan yield dan return?
+
+return mengakhiri function dan mengembalikan hasil. yield menghasilkan nilai sementara dan mempertahankan state generator untuk dilanjutkan.
+
+16. Apa itu shallow copy dan deep copy?
+
+Shallow copy menyalin objek luar tetapi mempertahankan referensi objek nested. Deep copy juga menyalin objek nested secara rekursif.
+
+17. Apa itu OOP?
+
+Object-Oriented Programming adalah paradigma programming yang mengorganisasi kode menggunakan object yang memiliki state dan behavior.
+
+Empat konsep utamanya:
+- Encapsulation.
+- Inheritance.
+- Polymorphism.
+- Abstraction.
+18. Apa itu self?
+
+self adalah referensi ke instance object saat ini dalam instance method Python.
+
+19. Apa perbedaan class variable dan instance variable?
+
+Class variable dimiliki bersama oleh class dan dapat diakses instance. Instance variable dimiliki oleh masing-masing object.
+
+20. Apa perbedaan synchronous dan asynchronous programming?
+
+Synchronous execution menunggu operasi selesai sebelum melanjutkan eksekusi berikutnya. Asynchronous programming memungkinkan program mengerjakan pekerjaan lain ketika operasi tertentu sedang menunggu, misalnya network I/O.
+Part 2 — Python Advanced & Software Engineering (21–40)
+Fokus: execution, concurrency, performance, testing, dan clean code.
+
+21. Apa itu GIL (Global Interpreter Lock)?
+
+GIL pada CPython tradisional membatasi eksekusi bytecode Python oleh satu thread pada satu waktu dalam interpreter tertentu. Ini berpengaruh pada CPU-bound multithreading. Versi CPython modern juga memiliki build free-threaded opsional.
+
+22. Apa perbedaan Threading, Multiprocessing, dan Asyncio?
+- Threading: beberapa thread dalam satu process.
+- Multiprocessing: beberapa process dengan memory terpisah.
+- Asyncio: concurrency berbasis event loop dan cooperative scheduling.
+23. Kapan menggunakan Asyncio?
+
+Ketika aplikasi banyak melakukan I/O-bound operations, seperti HTTP requests, database queries, dan socket communication.
+
+24. Apa itu event loop?
+
+Mekanisme yang mengatur dan menjalankan asynchronous tasks berdasarkan kesiapan operasi untuk dilanjutkan.
+
+25. Apa itu coroutine?
+
+Function asynchronous yang didefinisikan dengan async def dan dapat ditangguhkan menggunakan await.
+
+26. Apa itu race condition?
+
+Kondisi ketika hasil program bergantung pada urutan eksekusi operasi concurrent yang tidak terkontrol.
+
+27. Bagaimana mencegah race condition?
+
+Menggunakan lock, atomic operation, database transaction, atau mekanisme sinkronisasi lain sesuai konteks.
+
+28. Apa itu deadlock?
+
+Situasi ketika beberapa proses saling menunggu resource yang dikunci oleh proses lainnya sehingga tidak bisa melanjutkan.
+
+29. Apa itu memory leak?
+
+Kondisi ketika memory yang sudah tidak dibutuhkan tetap teralokasi atau masih direferensikan sehingga penggunaan memory terus meningkat.
+
+30. Apa itu garbage collection?
+
+Mekanisme pengelolaan memory untuk membersihkan objek yang sudah tidak lagi digunakan. CPython menggunakan reference counting dan cyclic garbage collector.
+
+31. Apa perbedaan shallow dan deep equality?
+
+Shallow equality memeriksa elemen pada level terluar, sedangkan deep equality juga membandingkan struktur nested secara rekursif. Detail implementasinya tergantung library atau tipe objek.
+
+32. Apa itu type hint?
+
+Anotasi yang menunjukkan tipe data yang diharapkan dari variable, parameter, dan return value.
+def add(a: int, b: int) -> int:    return a + b
+
+
+33. Apa itu Pydantic?
+
+Library Python untuk validasi data dan serialization berdasarkan model dan type annotations. Sering digunakan bersama FastAPI.
+
+34. Apa itu unit testing?
+
+Testing yang memverifikasi unit kode terkecil, seperti function atau method, secara terisolasi.
+
+35. Apa perbedaan unit test, integration test, dan E2E test?
+- Unit: menguji satu komponen secara terisolasi.
+- Integration: menguji interaksi beberapa komponen.
+- E2E: menguji alur aplikasi dari awal sampai akhir.
+36. Apa itu mocking?
+
+Mengganti dependency asli dengan objek tiruan agar testing lebih terkontrol.
+
+37. Apa itu dependency injection?
+
+Teknik memberikan dependency kepada sebuah class atau function dari luar, bukan membuat dependency tersebut secara langsung di dalamnya.
+
+38. Apa itu SOLID principles?
+
+Lima prinsip desain OOP: Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, dan Dependency Inversion.
+
+39. Apa itu clean code?
+
+Kode yang mudah dibaca, dipahami, diuji, dan dipelihara. Fokusnya termasuk naming, separation of concerns, dan minimnya kompleksitas yang tidak perlu.
+
+40. Apa perbedaan error dan exception?
+
+Exception adalah mekanisme Python untuk merepresentasikan dan menangani kondisi gagal saat runtime. Error bukan kategori terpisah dari exception dalam Python; built-in error classes umumnya merupakan turunan Exception.
+Part 3 — HTTP & Networking Fundamentals (41–60)
+Ini bagian yang harus kamu kuasai karena hampir semua backend interview menyentuh HTTP.
+
+41. Apa itu HTTP?
+
+HTTP (Hypertext Transfer Protocol) adalah protokol komunikasi antara client dan server untuk bertukar request dan response.
+
+42. Apa perbedaan GET dan POST?
+- GET: meminta atau mengambil resource.
+- POST: mengirim data untuk diproses atau membuat resource.
+GET umumnya tidak mengubah state server dan bersifat safe. POST tidak safe dan tidak dijamin idempotent.
+GET /users/123
+POST /users
+
+
+43. Apa perbedaan PUT dan PATCH?
+
+PUT umumnya mengganti representasi resource secara keseluruhan, sedangkan PATCH melakukan perubahan sebagian.
+PUT /users/123
+PATCH /users/123
+
+
+44. Apa itu HTTP status code?
+
+Kode numerik dalam response yang menunjukkan hasil pemrosesan request.
+Code	Meaning
+200	OK
+201	Created
+202	Accepted
+204	No Content
+301	Moved Permanently
+304	Not Modified
+400	Bad Request
+401	Unauthorized
+403	Forbidden
+404	Not Found
+405	Method Not Allowed
+409	Conflict
+422	Unprocessable Content
+429	Too Many Requests
+500	Internal Server Error
+502	Bad Gateway
+503	Service Unavailable
+504	Gateway Timeout
+45. Apa perbedaan 401 dan 403?
+
+401: authentication gagal atau kredensial tidak tersedia/valid.
+
+403: server memahami identitas atau request, tetapi menolak akses karena tidak memiliki permission.
+
+46. Apa perbedaan 400 dan 422?
+
+400 menunjukkan request tidak dapat diproses karena request bermasalah secara umum. 422 menunjukkan format request dipahami tetapi instruksi atau konten tidak dapat diproses. Framework dapat memiliki interpretasi spesifik.
+
+47. Apa perbedaan 500, 502, 503, dan 504?
+- 500: internal server error.
+- 502: gateway menerima respons tidak valid dari upstream.
+- 503: service sementara tidak tersedia.
+- 504: gateway timeout ketika menunggu upstream.
+48. Apa itu HTTP Headers?
+
+Metadata yang menyertai request atau response.
+
+Contoh:
+Content-Type: application/json
+Authorization: Bearer token
+Accept: application/json
+Cache-Control: no-cache
+
+
+49. Apa perbedaan Content-Type dan Accept?
+
+Content-Type menjelaskan format body yang dikirim. Accept menjelaskan format response yang diinginkan client.
+
+50. Apa itu HTTP request body?
+
+Data yang dikirim client ke server, biasanya dalam POST, PUT, atau PATCH.
+
+51. Apa perbedaan path parameter, query parameter, dan body?
+GET /users/123?role=admin
+
+
+- Path parameter: 123, mengidentifikasi resource.
+- Query parameter: role=admin, memberikan filter atau opsi.
+- Body: data yang dikirim di request payload.
+52. Apa itu HTTPS?
+
+HTTP yang berjalan melalui TLS untuk melindungi komunikasi melalui encryption, integrity, dan authentication server.
+
+53. Apa itu TCP dan UDP?
+
+TCP menyediakan koneksi yang reliable dan ordered. UDP mengirim datagram tanpa menjamin delivery atau urutan.
+
+54. Apa itu DNS?
+
+Domain Name System menerjemahkan domain seperti example.com menjadi IP address yang digunakan untuk menghubungi server.
+
+55. Apa itu CORS?
+
+Cross-Origin Resource Sharing adalah mekanisme browser yang mengatur apakah web dari origin tertentu boleh mengakses resource dari origin lain.
+
+56. Apa itu cookie?
+
+Data kecil yang disimpan browser dan dapat dikirim kembali ke server melalui HTTP request sesuai aturan cookie.
+
+57. Apa perbedaan cookie dan localStorage?
+
+Cookie dapat dikirim otomatis dalam request sesuai domain dan atributnya. LocalStorage merupakan penyimpanan browser yang tidak otomatis dikirim ke server.
+
+58. Apa itu HTTP stateless?
+
+HTTP tidak secara otomatis mempertahankan state aplikasi antar-request. Session atau token digunakan untuk mempertahankan konteks identitas dan state.
+
+59. Apa itu idempotency dalam HTTP?
+
+Operasi idempotent menghasilkan efek server yang sama ketika dilakukan berulang kali dengan input yang sama.
+
+GET, PUT, dan DELETE secara semantik HTTP idempotent. POST secara default tidak dijamin idempotent.
+
+60. Apa itu timeout?
+
+Batas waktu menunggu suatu operasi selesai. Timeout mencegah aplikasi menunggu tanpa batas ketika service lain lambat atau tidak merespons.
+Part 4 — Backend API Engineering (61–80)
+Fokus: REST API, validation, request lifecycle, authentication, dan API design.
+
+61. Apa itu REST API?
+
+REST adalah architectural style untuk sistem berbasis resource yang menggunakan prinsip seperti stateless communication, uniform interface, dan representasi resource.
+
+62. Apa itu endpoint?
+
+Alamat spesifik pada API yang digunakan untuk mengakses fungsi atau resource tertentu.
+
+Contoh:
+GET /api/users
+POST /api/orders
+
+
+63. Apa yang perlu dicek ketika menerima request dari client?
+
+Urutan umumnya:
+1. HTTP method dan endpoint.
+2. Headers dan content type.
+3. Authentication.
+4. Authorization.
+5. Input validation.
+6. Business rules.
+7. Database/resource state.
+8. Rate limit dan keamanan request.
+64. Apa yang perlu dicek ketika server mengirim response?
+- HTTP status code.
+- Response body dan schema.
+- Content-Type.
+- Data sensitif yang tidak boleh terekspos.
+- Error message yang aman.
+- Response time.
+- Cache headers jika relevan.
+65. Apa yang perlu dicek ketika backend mengirim request ke service lain?
+- URL dan HTTP method.
+- Authentication credentials.
+- Request headers dan payload.
+- Timeout.
+- TLS/certificate.
+- Network connectivity.
+- Retry policy.
+- Idempotency.
+- Expected response schema dan status code.
+66. Bagaimana menangani error dari service lain?
+
+Klasifikasikan error menjadi client error, server error, timeout, network error, dan invalid response. Gunakan retry hanya untuk kondisi yang memang aman dan transient, serta fallback atau circuit breaker jika diperlukan.
+
+67. Apa itu API versioning?
+
+Teknik mempertahankan kompatibilitas API ketika ada perubahan kontrak.
+
+Contoh:
+/api/v1/users
+/api/v2/users
+
+
+68. Apa itu pagination?
+
+Membagi data menjadi beberapa halaman agar response tidak terlalu besar.
+
+Contoh:
+GET /users?page=1&limit=20
+
+
+69. Apa perbedaan offset pagination dan cursor pagination?
+
+Offset menggunakan jumlah record yang dilewati. Cursor menggunakan penanda posisi record. Cursor biasanya lebih stabil untuk dataset yang terus berubah dan pagination skala besar.
+
+70. Apa itu rate limiting?
+
+Membatasi jumlah request yang dapat dilakukan client dalam periode tertentu untuk mencegah abuse dan menjaga kapasitas server.
+
+71. Apa itu throttling?
+
+Mengendalikan kecepatan atau frekuensi request. Throttling dapat digunakan untuk menjaga service agar tidak menerima beban berlebihan.
+
+72. Apa itu API gateway?
+
+Komponen yang menjadi entry point untuk beberapa backend services, biasanya menangani routing, authentication, rate limiting, dan request management.
+
+73. Apa itu middleware?
+
+Komponen yang menjalankan logic sebelum atau sesudah request mencapai handler utama.
+
+Contoh: authentication middleware, logging middleware, CORS middleware.
+
+74. Apa itu serialization dan deserialization?
+
+Serialization mengubah objek menjadi format yang dapat ditransmisikan atau disimpan. Deserialization mengubah representasi tersebut kembali menjadi objek.
+
+75. Apa itu DTO?
+
+Data Transfer Object adalah struktur data untuk memindahkan informasi antar-layer atau antar-service tanpa harus mengekspos model internal secara langsung.
+
+76. Apa perbedaan authentication dan authorization?
+
+Authentication memverifikasi identitas. Authorization menentukan apakah identitas tersebut berhak melakukan suatu tindakan.
+
+77. Apa itu JWT?
+
+JSON Web Token adalah format token yang berisi claims dan dapat ditandatangani untuk memverifikasi integritas serta keaslian token.
+
+78. Apa perbedaan access token dan refresh token?
+
+Access token digunakan untuk mengakses resource yang dilindungi. Refresh token digunakan untuk memperoleh access token baru setelah token sebelumnya tidak valid atau expired, sesuai kebijakan authentication.
+
+79. Bagaimana menangani access token expired?
+
+Client menggunakan refresh token untuk meminta access token baru. Jika refresh token juga expired atau revoked, user perlu melakukan authentication kembali.
+
+80. Apa itu webhook?
+
+Mekanisme ketika suatu service mengirim HTTP request ke endpoint service lain saat terjadi event tertentu.
+
+Contoh: payment gateway mengirim webhook ketika pembayaran berhasil.
+Part 5 — Database & SQL (81–100)
+Database adalah salah satu area yang paling sering diuji pada interview backend.
+
+81. Apa perbedaan SQL dan NoSQL?
+
+SQL umumnya mengacu pada relational database dengan schema dan relasi antartabel. NoSQL mencakup berbagai model non-relational seperti document, key-value, wide-column, dan graph.
+
+82. Apa itu primary key?
+
+Kolom atau kombinasi kolom yang secara unik mengidentifikasi setiap record dalam tabel.
+
+83. Apa itu foreign key?
+
+Kolom yang mereferensikan key pada tabel lain untuk menjaga referential integrity.
+
+84. Apa perbedaan INNER JOIN dan LEFT JOIN?
+
+INNER JOIN hanya mengembalikan record yang cocok di kedua tabel. LEFT JOIN mengembalikan semua record dari tabel kiri beserta data cocok dari tabel kanan jika tersedia.
+
+85. Apa itu database index?
+
+Struktur tambahan yang membantu database menemukan data lebih cepat tanpa harus memindai seluruh tabel.
+
+86. Apa kekurangan index?
+
+Index membutuhkan storage tambahan dan menambah biaya ketika INSERT, UPDATE, dan DELETE karena index perlu dipelihara.
+
+87. Apa itu normalization?
+
+Proses mengorganisasi struktur tabel untuk mengurangi redundansi dan mencegah anomali data.
+
+88. Apa itu denormalization?
+
+Menambahkan redundansi yang disengaja untuk mengoptimalkan query atau read performance.
+
+89. Apa itu ACID?
+- Atomicity: transaksi berhasil seluruhnya atau gagal seluruhnya.
+- Consistency: menjaga constraint dan aturan database.
+- Isolation: transaksi tidak saling mengganggu di luar tingkat isolation yang ditentukan.
+- Durability: transaksi yang committed tetap tersimpan.
+90. Apa itu database transaction?
+
+Sekumpulan operasi database yang diperlakukan sebagai satu unit kerja.
+BEGIN;
+
+UPDATE accounts
+SET balance = balance - 100000
+WHERE id = 1;
+
+UPDATE accounts
+SET balance = balance + 100000
+WHERE id = 2;
+
+COMMIT;
+
+
+91. Apa itu isolation level?
+
+Aturan yang menentukan bagaimana transaksi saling melihat perubahan data.
+
+Contohnya Read Committed, Repeatable Read, dan Serializable.
+
+92. Apa itu dirty read?
+
+Ketika sebuah transaksi membaca perubahan yang belum di-commit oleh transaksi lain.
+
+93. Apa itu deadlock pada database?
+
+Ketika dua atau lebih transaksi saling menunggu lock yang dimiliki transaksi lainnya.
+
+94. Apa itu optimistic dan pessimistic locking?
+
+Optimistic locking mengasumsikan konflik jarang terjadi dan biasanya menggunakan version checking. Pessimistic locking menggunakan lock untuk mencegah konflik selama operasi berlangsung.
+
+95. Apa itu N+1 query problem?
+
+Masalah ketika satu query mengambil daftar data, kemudian setiap record memicu query tambahan untuk mendapatkan relasinya.
+
+Misalnya 1 query mengambil 100 users, kemudian 100 query tambahan mengambil masing-masing order user.
+
+96. Apa itu database migration?
+
+Proses mengubah schema database secara terkontrol dan terdokumentasi, misalnya menambah kolom atau membuat tabel.
+
+97. Apa itu replication?
+
+Menyalin data dari satu database node ke node lain untuk mendukung availability, redundancy, atau read scaling.
+
+98. Apa itu sharding?
+
+Membagi dataset menjadi beberapa database atau shard berdasarkan suatu partitioning key.
+
+99. Apa perbedaan vertical dan horizontal scaling database?
+
+Vertical scaling meningkatkan resource satu server. Horizontal scaling menambah node atau membagi workload ke beberapa server.
+
+100. Apa itu connection pooling?
+
+Mekanisme menggunakan kembali koneksi database yang sudah dibuat agar aplikasi tidak harus membuka koneksi baru untuk setiap query.
+Part 6 — Authentication, Security & Reliability (101–120)
+Bagian ini sangat penting untuk backend engineer yang bekerja dengan user data, SaaS, dan third-party integrations.
+
+101. Apa itu OAuth 2.0?
+
+Framework authorization yang memungkinkan aplikasi mendapatkan akses terbatas ke resource atas nama user atau aplikasi lain tanpa harus membagikan password user.
+
+102. Apa perbedaan OAuth 2.0 dan JWT?
+
+OAuth 2.0 adalah authorization framework. JWT adalah format token. OAuth dapat menggunakan JWT, tetapi tidak harus.
+
+103. Apa itu refresh token rotation?
+
+Setiap refresh token digunakan untuk memperoleh token baru, server menerbitkan refresh token pengganti dan menginvalidasi token sebelumnya. Ini membantu mendeteksi penyalahgunaan token.
+
+104. Apa itu password hashing?
+
+Mengubah password menjadi hash satu arah menggunakan algoritma yang memang dirancang untuk password, seperti Argon2id atau bcrypt. Password asli tidak disimpan.
+
+105. Apa itu salting?
+
+Menambahkan nilai acak unik ke password sebelum hashing agar password yang sama tidak menghasilkan hash identik dan serangan menggunakan precomputed hash menjadi lebih sulit.
+
+106. Apa itu SQL Injection?
+
+Serangan ketika input berbahaya dimasukkan ke SQL query sehingga dapat mengubah struktur atau perilaku query.
+
+Pencegahan: gunakan parameterized queries, bukan string concatenation.
+
+107. Apa itu XSS?
+
+Cross-Site Scripting adalah serangan yang menyisipkan script berbahaya ke halaman web yang kemudian dieksekusi browser pengguna.
+
+108. Apa itu CSRF?
+
+Cross-Site Request Forgery adalah serangan yang membuat browser user mengirim request tidak diinginkan ke aplikasi tempat user sudah terautentikasi.
+
+Pencegahan termasuk CSRF token, SameSite cookie, dan validasi origin sesuai kebutuhan.
+
+109. Apa itu RBAC?
+
+Role-Based Access Control, sistem authorization yang memberikan permission berdasarkan role seperti admin, manager, dan user.
+
+110. Apa itu ABAC?
+
+Attribute-Based Access Control, sistem authorization berdasarkan atribut user, resource, action, dan environment.
+
+111. Apa itu least privilege principle?
+
+Memberikan akses minimum yang dibutuhkan seseorang atau service untuk menjalankan tugasnya.
+
+112. Bagaimana menyimpan API key dengan aman?
+
+Gunakan secret manager atau environment configuration yang aman, batasi permission, lakukan rotation, dan jangan memasukkan key ke source code atau log.
+
+113. Apa itu encryption at rest dan in transit?
+
+At rest melindungi data yang tersimpan. In transit melindungi data saat dikirim melalui jaringan, misalnya menggunakan TLS.
+
+114. Apa itu idempotency key?
+
+Identifier unik yang digunakan untuk mengenali request yang sama sehingga operasi yang diulang tidak menimbulkan efek bisnis duplikat.
+
+115. Bagaimana menangani duplicate payment request?
+
+Gunakan idempotency key, unique constraint, validasi transaction state, dan database transaction. Jangan mengandalkan pengecekan di aplikasi saja karena concurrent request dapat terjadi.
+
+116. Apa itu retry storm?
+
+Kondisi ketika banyak request gagal melakukan retry secara bersamaan dan justru memperparah beban service yang sedang bermasalah.
+
+Pencegahan: exponential backoff, jitter, retry limit, dan circuit breaker.
+
+117. Apa itu circuit breaker?
+
+Pattern yang menghentikan sementara request ke dependency yang terus gagal untuk menghindari cascading failure.
+
+Memiliki tiga state umum: Closed, Open, dan Half-Open.
+
+118. Apa itu graceful shutdown?
+
+Proses menghentikan service dengan aman: berhenti menerima request baru, menyelesaikan pekerjaan yang sedang berlangsung, menutup koneksi, dan menghentikan worker.
+
+119. Apa itu secrets management?
+
+Proses mengelola credential sensitif seperti API keys, database passwords, dan signing keys secara aman sepanjang lifecycle-nya.
+
+120. Bagaimana melakukan security debugging pada API yang mengembalikan 401 atau 403?
+
+Periksa credential, signature, token expiry, issuer, audience, permission, user role, dan access policy. Gunakan log yang tidak membocorkan token atau informasi sensitif.
+Part 7 — System Design & Software Architecture (121–140)
+Bagian ini menguji kemampuan merancang sistem, bukan sekadar menulis function.
+
+121. Apa itu monolithic architecture?
+
+Arsitektur ketika sebagian besar komponen aplikasi dibangun dan dideploy sebagai satu unit.
+
+122. Apa itu microservices architecture?
+
+Arsitektur yang membagi aplikasi menjadi service-service independen dengan tanggung jawab bisnis tertentu.
+
+123. Apa perbedaan monolith dan microservices?
+
+Monolith lebih sederhana dalam deployment dan transaksi internal. Microservices memungkinkan independent deployment dan scaling, tetapi menambah kompleksitas komunikasi, observability, dan distributed data management.
+
+124. Apa itu modular monolith?
+
+Monolith yang diorganisasi ke dalam modul-modul dengan boundary dan tanggung jawab yang jelas.
+
+125. Apa itu layered architecture?
+
+Pemisahan aplikasi menjadi layer seperti presentation, business logic, dan data access.
+
+126. Apa itu Clean Architecture?
+
+Pendekatan desain yang mengarahkan dependency menuju business rules atau domain layer sehingga core business logic tidak bergantung langsung pada framework dan infrastructure.
+
+127. Apa itu Domain-Driven Design (DDD)?
+
+Pendekatan pengembangan software yang menggunakan domain bisnis sebagai dasar desain model dan struktur sistem.
+
+128. Apa itu bounded context?
+
+Batas eksplisit tempat suatu domain model memiliki definisi dan makna yang konsisten.
+
+129. Apa itu API Gateway pattern?
+
+Entry point terpusat untuk routing, authentication, rate limiting, dan komunikasi dengan backend services.
+
+130. Apa itu load balancer?
+
+Komponen yang mendistribusikan traffic ke beberapa server atau instance untuk meningkatkan availability dan kapasitas.
+
+131. Apa perbedaan horizontal dan vertical scaling?
+
+Horizontal scaling menambah jumlah instance. Vertical scaling meningkatkan resource instance yang sudah ada.
+
+132. Apa itu caching?
+
+Menyimpan data yang sering diakses di storage lebih cepat agar mengurangi latency dan beban sistem utama.
+
+133. Apa itu cache invalidation?
+
+Proses memastikan cached data tidak digunakan lagi ketika data sumber sudah berubah atau tidak lagi valid.
+
+134. Apa itu cache-aside pattern?
+
+Aplikasi memeriksa cache terlebih dahulu. Jika data tidak ada, aplikasi mengambil dari database, lalu menyimpan hasilnya ke cache.
+
+135. Apa itu CQRS?
+
+Command Query Responsibility Segregation memisahkan model atau jalur untuk operasi perubahan data (command) dan pembacaan data (query).
+
+136. Apa itu event-driven architecture?
+
+Arsitektur yang menggunakan event untuk menginformasikan perubahan atau kejadian sehingga komponen lain dapat bereaksi secara asynchronous.
+
+137. Apa itu Saga pattern?
+
+Pattern untuk mengelola transaksi bisnis yang melibatkan beberapa service menggunakan rangkaian local transactions dan compensating actions jika terjadi kegagalan.
+
+138. Apa itu Strangler Fig pattern?
+
+Strategi migrasi sistem lama secara bertahap dengan mengalihkan sebagian fungsi ke sistem baru sampai sistem lama dapat dihentikan.
+
+139. Apa itu horizontal partitioning?
+
+Membagi baris data menjadi beberapa bagian berdasarkan kriteria tertentu, misalnya tenant ID atau geographic region.
+
+140. Apa yang harus dipertimbangkan saat merancang backend yang scalable?
+
+Traffic, throughput, latency, bottleneck, database capacity, caching, concurrency, failure handling, security, dan observability.
+Part 8 — Distributed Systems & Messaging (141–160)
+Ini melanjutkan topik Kafka dan RabbitMQ yang tadi kamu pelajari.
+
+141. Apa itu distributed system?
+
+Sistem yang terdiri dari beberapa komputer atau service yang bekerja sama melalui jaringan untuk menyelesaikan pekerjaan.
+
+142. Apa itu message broker?
+
+Infrastruktur perantara yang menerima, menyimpan atau meneruskan pesan dari producer kepada consumer.
+
+143. Apa perbedaan Kafka dan RabbitMQ?
+
+Kafka adalah distributed event streaming platform berbasis persistent log dan partition. RabbitMQ adalah message broker yang menyediakan exchange, routing, queue, dan acknowledgement.
+
+144. Apa itu producer dan consumer?
+
+Producer mengirim message atau event. Consumer menerima dan memproses message atau event.
+
+145. Apa itu Kafka topic?
+
+Kategori atau log tempat Kafka menyimpan event yang memiliki jenis atau tujuan tertentu.
+
+146. Apa itu Kafka partition?
+
+Pembagian sebuah topic menjadi beberapa log yang memungkinkan penyimpanan dan pemrosesan secara paralel.
+
+147. Apa itu Kafka offset?
+
+Posisi atau indeks suatu record di dalam partition Kafka yang digunakan untuk melacak progress pembacaan.
+
+148. Apa itu consumer group?
+
+Sekumpulan consumer yang bekerja bersama untuk mengonsumsi topic. Partition dibagikan kepada consumer di dalam group tersebut.
+
+149. Apa itu consumer lag?
+
+Selisih antara posisi event terbaru yang tersedia dan posisi yang sudah dikonsumsi atau di-commit consumer.
+
+150. Apa itu message acknowledgement?
+
+Konfirmasi dari consumer bahwa pesan sudah berhasil ditangani sesuai mekanisme broker.
+
+151. Apa perbedaan at-most-once dan at-least-once delivery?
+
+At-most-once mengutamakan agar pesan tidak diproses lebih dari sekali, tetapi pesan bisa hilang. At-least-once memastikan pesan dapat dikirim ulang, tetapi duplikasi bisa terjadi.
+
+152. Apa itu exactly-once processing?
+
+Semantik pemrosesan yang bertujuan agar efek suatu event hanya diterapkan satu kali. Implementasinya membutuhkan koordinasi transaksi dan idempotency; tidak cukup hanya mengandalkan broker.
+
+153. Apa itu Dead Letter Queue?
+
+Queue atau topic khusus untuk menampung message yang gagal diproses setelah mekanisme retry tertentu.
+
+154. Apa itu backpressure?
+
+Mekanisme mengendalikan aliran data ketika consumer atau downstream tidak mampu mengimbangi kecepatan producer.
+
+155. Apa itu event replay?
+
+Membaca ulang event yang sudah pernah dikonsumsi, misalnya untuk membangun ulang state atau menghitung ulang analytics.
+
+156. Apa itu event sourcing?
+
+Architectural pattern yang menyimpan perubahan state sebagai rangkaian event immutable yang menjadi sumber kebenaran data.
+
+157. Apa itu replication factor di Kafka?
+
+Jumlah salinan partition yang dipertahankan di beberapa broker untuk meningkatkan durability dan availability.
+
+158. Apa itu eventual consistency?
+
+Kondisi ketika data di beberapa komponen tidak langsung konsisten, tetapi diharapkan mencapai kondisi konsisten setelah proses propagasi selesai.
+
+159. Apa itu CAP theorem?
+
+Dalam kondisi network partition, sistem terdistribusi harus memilih antara mempertahankan consistency atau availability sesuai definisi CAP. Ini bukan berarti sistem normal hanya boleh memilih dua dari tiga secara permanen.
+
+160. Apa itu distributed transaction?
+
+Transaksi yang melibatkan beberapa resource atau service berbeda. Pengelolaannya lebih kompleks karena tidak selalu tersedia satu database transaction yang mencakup semuanya.
+Part 9 — DevOps, Deployment & Infrastructure (161–180)
+Bagian ini menguji apakah kamu memahami bagaimana backend berjalan setelah kode selesai dibuat.
+
+161. Apa itu Docker?
+
+Platform untuk membangun dan menjalankan aplikasi dalam container yang membawa aplikasi beserta dependencies-nya.
+
+162. Apa perbedaan Docker Image dan Container?
+
+Image adalah template immutable yang digunakan untuk membuat container. Container adalah instance berjalan dari image tersebut.
+
+163. Apa itu Dockerfile?
+
+File berisi instruksi untuk membangun Docker image.
+
+164. Apa itu Docker Compose?
+
+Tool untuk mendefinisikan dan menjalankan beberapa container yang saling berhubungan menggunakan satu konfigurasi.
+
+165. Apa itu Kubernetes?
+
+Container orchestration platform untuk mengelola deployment, scaling, networking, dan lifecycle container.
+
+166. Apa itu Pod di Kubernetes?
+
+Unit terkecil yang dapat di-deploy di Kubernetes. Pod dapat berisi satu atau beberapa container yang berbagi network namespace dan resource tertentu.
+
+167. Apa itu CI/CD?
+- Continuous Integration: otomatisasi build dan testing setiap ada perubahan kode.
+- Continuous Delivery/Deployment: otomatisasi proses menyiapkan atau merilis aplikasi.
+168. Apa itu environment variables?
+
+Variabel konfigurasi yang disediakan di environment tempat aplikasi berjalan, seperti database URL dan application mode.
+
+169. Apa perbedaan development, staging, dan production?
+- Development: lingkungan pengembangan.
+- Staging: lingkungan pengujian yang menyerupai production.
+- Production: lingkungan aplikasi yang digunakan pengguna sebenarnya.
+170. Apa itu reverse proxy?
+
+Server perantara yang menerima request client dan meneruskannya ke backend server, misalnya Nginx.
+
+171. Apa itu Nginx?
+
+Web server dan reverse proxy yang dapat digunakan untuk routing request, TLS termination, static file serving, dan load balancing.
+
+172. Apa itu process manager?
+
+Tool untuk mengelola lifecycle process aplikasi, seperti start, restart, dan monitoring. Contohnya systemd dan Supervisor.
+
+173. Apa itu blue-green deployment?
+
+Strategi deployment menggunakan dua environment, yaitu blue dan green. Traffic dialihkan ke environment baru setelah siap.
+
+174. Apa itu rolling deployment?
+
+Strategi mengganti instance aplikasi secara bertahap sehingga tidak perlu menghentikan seluruh service sekaligus.
+
+175. Apa itu rollback?
+
+Mengembalikan aplikasi ke versi sebelumnya ketika deployment baru menyebabkan masalah.
+
+176. Apa itu health check?
+
+Endpoint atau mekanisme untuk mengetahui kondisi aplikasi.
+
+Umumnya dibedakan menjadi liveness dan readiness checks.
+
+177. Apa perbedaan liveness dan readiness?
+
+Liveness mengecek apakah aplikasi masih hidup. Readiness mengecek apakah aplikasi siap menerima traffic.
+
+178. Apa itu horizontal pod autoscaler?
+
+Fitur Kubernetes yang secara otomatis menyesuaikan jumlah pod berdasarkan metric tertentu.
+
+179. Apa itu infrastructure as code (IaC)?
+
+Pendekatan mengelola infrastructure menggunakan file konfigurasi atau kode, contohnya Terraform.
+
+180. Apa itu secrets rotation?
+
+Mengganti credential secara berkala atau ketika terindikasi compromised tanpa menyebabkan gangguan layanan yang tidak perlu.
+Part 10 — Monitoring, Debugging & Production Engineering (181–200)
+Ini bagian yang sangat relevan dengan pertanyaan interview AI yang kamu ceritakan: bagaimana mengetahui service bermasalah, bagaimana melakukan tracing, dan bagaimana mencari penyebabnya.
+
+181. Apa perbedaan Logs, Metrics, dan Traces?
+
+Tiga pilar observability:
+Pilar	Fungsi	Contoh
+Logs	Catatan kejadian	Error saat payment
+Metrics	Data numerik agregat	Request rate, CPU
+Traces	Perjalanan request	API → service A → DB
+182. Apa itu monitoring?
+
+Proses mengumpulkan dan memantau kondisi sistem menggunakan metric, alert, dashboard, dan indikator performa.
+
+183. Apa itu observability?
+
+Kemampuan memahami kondisi internal sistem berdasarkan output eksternalnya, terutama logs, metrics, dan traces.
+
+184. Apa itu distributed tracing?
+
+Teknik melacak satu request ketika melewati beberapa service atau komponen.
+
+185. Apa itu trace ID dan span ID?
+
+Trace ID mengidentifikasi keseluruhan distributed request. Span ID mengidentifikasi satu operasi atau bagian dari trace tersebut.
+
+186. Apa itu structured logging?
+
+Logging dalam format terstruktur, biasanya JSON, sehingga mudah dicari, difilter, dan dianalisis.
+
+Contoh:
+{
+  "level": "error",
+  "service": "payment-service",
+  "trace_id": "abc123",
+  "message": "Payment timeout",
+  "status_code": 504
+}
+
+
+187. Apa itu correlation ID?
+
+Identifier yang digunakan untuk menghubungkan log dan aktivitas yang berkaitan dengan satu request atau workflow.
+
+188. Apa itu latency?
+
+Waktu yang dibutuhkan sistem untuk menyelesaikan operasi, misalnya waktu dari request diterima hingga response dikirim.
+
+189. Apa itu throughput?
+
+Jumlah pekerjaan atau request yang dapat diproses dalam periode tertentu, misalnya requests per second.
+
+190. Apa itu error rate?
+
+Persentase request atau operasi yang mengalami kegagalan dibandingkan total request atau operasi dalam periode tertentu.
+
+191. Apa itu P95 dan P99 latency?
+
+P95 adalah latency yang tidak melebihi nilai tersebut untuk 95% request. P99 berlaku untuk 99% request. Keduanya membantu memahami tail latency.
+
+192. Apa itu SLA, SLO, dan SLI?
+- SLI: indikator pengukuran kualitas layanan.
+- SLO: target kualitas layanan.
+- SLA: komitmen layanan yang disepakati dengan konsekuensi tertentu.
+Contoh SLI: availability. SLO: 99,9% availability. SLA: kesepakatan availability dengan customer.
+
+193. Bagaimana cara debugging ketika API tiba-tiba lambat?
+
+Periksa:
+1. Apakah latency meningkat di seluruh endpoint?
+2. Apakah CPU dan memory tinggi?
+3. Apakah database query lambat?
+4. Apakah connection pool habis?
+5. Apakah external service lambat?
+6. Apakah ada perubahan setelah deployment?
+7. Apakah ada kenaikan traffic?
+Gunakan traces untuk menemukan bagian yang paling lambat.
+
+194. Bagaimana cara debugging ketika API mengembalikan HTTP 500?
+
+Periksa application logs, exception stack trace, request ID, dependency failures, database errors, dan perubahan deployment terakhir. Identifikasi penyebab sebelum melakukan perbaikan.
+
+195. Bagaimana cara debugging ketika database tiba-tiba lambat?
+
+Periksa slow query logs, execution plan, index usage, lock contention, connection pool, CPU, disk I/O, dan database resource utilization.
+
+196. Apa itu alerting?
+
+Mekanisme mengirim notifikasi ketika suatu metric atau kondisi sistem melewati threshold atau memenuhi aturan tertentu.
+
+Contohnya: error rate meningkat, disk hampir penuh, atau consumer lag terus bertambah.
+
+197. Apa itu Prometheus?
+
+Monitoring dan metrics collection system yang mengumpulkan time-series metrics dari aplikasi dan infrastructure.
+
+198. Apa itu Grafana?
+
+Platform visualisasi dan dashboard yang dapat menampilkan data dari Prometheus dan berbagai data sources lainnya.
+
+199. Apa itu OpenTelemetry?
+
+Framework dan standar terbuka untuk instrumentasi, pengumpulan, serta ekspor telemetry data seperti traces, metrics, dan logs.
+
+200. Bagaimana melakukan incident response ketika production service down?
+
+Urutan umumnya:
+1. Detect: identifikasi dan konfirmasi masalah.
+2. Assess: tentukan dampak dan severity.
+3. Mitigate: lakukan tindakan untuk memulihkan layanan.
+4. Investigate: cari root cause.
+5. Resolve: perbaiki penyebab masalah.
+6. Verify: pastikan service kembali normal.
+7. Postmortem: dokumentasikan penyebab, dampak, dan tindakan pencegahan.
