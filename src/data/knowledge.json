@@ -4677,5 +4677,360 @@
       "isTrue": true,
       "explanation": "Benar! Karena itu desain organisasi dan desain arsitektur saling memengaruhi erat."
     }
+  },
+  {
+    "id": 221,
+    "part": 12,
+    "categoryId": "data-workflows-lifecycle",
+    "level": "Junior",
+    "question": "Apa itu Data Lifecycle dan tahapan utamanya?",
+    "shortAnswer": "Data Lifecycle adalah perjalanan penuh data dari mulai diciptakan/diambil, disimpan, diproses, digunakan, diarsipkan, hingga dihapus secara aman.",
+    "answer": "Memahami data lifecycle membantu engineer merancang sistem yang efisien, patuh regulasi privasi, dan tidak membengkak biaya storage-nya.",
+    "bulletPoints": [
+      "Generation / Ingestion: data masuk dari user, API, sensor, atau DB operasional.",
+      "Storage: disimpan di database, object storage (S3), atau data lake.",
+      "Processing / Transformation: dibersihkan, divalidasi, diagregasi.",
+      "Serving / Consumption: dipakai oleh aplikasi, dashboard BI, atau model ML.",
+      "Archival & Retention / Deletion: dipindahkan ke cold storage lalu dihapus sesuai TTL/kebijakan privasi."
+    ],
+    "analogy": "Seperti siklus bahan makanan di restoran: belanja bahan (ingestion), masuk kulkas (storage), dimasak (transform), disajikan ke meja (serving), lalu sisa dibuang sesuai tanggal kedaluwarsa (retention/deletion).",
+    "keyTakeaway": "Data tanpa kebijakan archival dan deletion akan menjadi liabilitas biaya sekaligus risiko kepatuhan privasi.",
+    "tags": [
+      "data-lifecycle",
+      "data-eng",
+      "architecture"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Data Lifecycle berakhir begitu data berhasil disimpan ke dalam database produksi.",
+      "isTrue": false,
+      "explanation": "Salah! Data lifecycle mencakup seluruh siklus hingga transformasi, konsumsi, pengarsipan (archival), dan penghapusan aman (deletion)."
+    }
+  },
+  {
+    "id": 222,
+    "part": 12,
+    "categoryId": "data-workflows-lifecycle",
+    "level": "Junior",
+    "question": "Apa perbedaan ETL dan ELT?",
+    "shortAnswer": "ETL melakukan transformasi data sebelum dimuat ke storage tujuan, sedangkan ELT memuat data mentah dulu ke warehouse/lake lalu mentransformasinya di sana.",
+    "answer": "ETL (Extract, Transform, Load) cocok ketika data harus dibersihkan atau disamarkan (mis. hapus PII) sebelum masuk sistem tujuan. ELT (Extract, Load, Transform) populer di era cloud warehouse modern (BigQuery, Snowflake) karena compute-nya elastis dan data mentah tetap terjaga untuk reprocessing.",
+    "analogy": "ETL seperti mencuci dan memotong sayur di pasar sebelum dibawa pulang; ELT seperti membawa pulang semua belanjaan ke dapur besar lalu mengolahnya sesuai resep yang dibutuhkan hari itu.",
+    "keyTakeaway": "ELT memberi fleksibilitas menyimpan raw data, tetapi tetap perhatikan PII masking sebelum data mentah terekspos luas.",
+    "tags": [
+      "etl",
+      "elt",
+      "data-pipeline"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Pada pendekatan ELT, data ditransformasi terlebih dahulu di server staging sebelum dimuat ke data warehouse.",
+      "isTrue": false,
+      "explanation": "Salah! Itu ETL. Pada ELT, data mentah di-Load dulu ke target warehouse/lake, baru di-Transform di dalamnya."
+    }
+  },
+  {
+    "id": 223,
+    "part": 12,
+    "categoryId": "data-workflows-lifecycle",
+    "level": "Junior",
+    "question": "Apa perbedaan OLTP dan OLAP?",
+    "shortAnswer": "OLTP dioptimalkan untuk transaksi operasional harian yang cepat dan banyak (row-based), sedangkan OLAP dioptimalkan untuk query analitik agregasi data besar (columnar).",
+    "answer": "Menjalankan query analitik berat (misalnya rekap penjualan 5 tahun) langsung di database OLTP produksi dapat mengunci tabel dan melumpuhkan aplikasi user. Karena itu, data biasanya dialirkan ke sistem OLAP terpisah.",
+    "bulletPoints": [
+      "OLTP (PostgreSQL, MySQL): banyak INSERT/UPDATE kecil, latency milidetik.",
+      "OLAP (BigQuery, ClickHouse, Snowflake): scan jutaan baris pada kolom tertentu untuk agregasi."
+    ],
+    "analogy": "OLTP seperti mesin kasir toko yang melayani transaksi cepat satu per satu; OLAP seperti ruang akuntansi pusat yang menganalisis tren penjualan seluruh cabang setahun terakhir.",
+    "keyTakeaway": "Pisahkan beban kerja OLAP dari database OLTP produksi agar performa aplikasi pengguna tidak terganggu.",
+    "tags": [
+      "oltp",
+      "olap",
+      "database"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Database OLAP umumnya menggunakan penyimpanan berbasis kolom (columnar) agar agregasi analitik sangat cepat.",
+      "isTrue": true,
+      "explanation": "Benar! Columnar storage hanya membaca kolom yang dibutuhkan query dan punya rasio kompresi tinggi."
+    }
+  },
+  {
+    "id": 224,
+    "part": 12,
+    "categoryId": "data-workflows-lifecycle",
+    "level": "Mid",
+    "question": "Apa perbedaan Batch Processing dan Stream Processing?",
+    "shortAnswer": "Batch memproses kumpulan data secara berkala dalam potongan besar (mis. tiap jam/hari), sedangkan Stream memproses data secara kontinu segera setelah event tiba.",
+    "answer": "Batch lebih sederhana, murah, dan mudah di-debug untuk laporan harian atau billing bulanan. Stream diperlukan saat latency rendah krusial, seperti deteksi fraud kartu kredit, live pricing, atau real-time alerting.",
+    "analogy": "Batch seperti mencuci baju seminggu sekali saat keranjang penuh; Stream seperti langsung mencuci cangkir kopi tiap kali selesai dipakai.",
+    "keyTakeaway": "Mulailah dengan Batch jika kebutuhan bisnis cukup dengan delay menit/jam — Stream jauh lebih kompleks secara operasional.",
+    "tags": [
+      "batch",
+      "streaming",
+      "data-pipeline"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Stream processing selalu lebih murah dan lebih sederhana dioperasikan dibanding batch processing untuk semua kasus.",
+      "isTrue": false,
+      "explanation": "Salah! Stream processing lebih kompleks (state management, late events, backpressure) dan biasanya lebih mahal dibanding batch."
+    }
+  },
+  {
+    "id": 225,
+    "part": 12,
+    "categoryId": "data-workflows-lifecycle",
+    "level": "Mid",
+    "question": "Apa itu CDC (Change Data Capture)?",
+    "shortAnswer": "CDC adalah teknik menangkap setiap perubahan (INSERT, UPDATE, DELETE) di database secara real-time dari transaction log (WAL/binlog) lalu mengalirkannya ke sistem hilir.",
+    "answer": "Dengan tools seperti Debezium, aplikasi tidak perlu melakukan polling berat ke tabel produksi atau menulis dual-write manual. Setiap perubahan row otomatis menjadi stream event yang andal untuk sinkronisasi search index, cache, atau data warehouse.",
+    "analogy": "Daripada menanyakan isi seluruh buku kas setiap jam, CDC cukup menyalin tiap baris baru yang ditulis di catatan transaksi (WAL) secara langsung.",
+    "keyTakeaway": "Log-based CDC meminimalkan beban query ke database produksi dibanding polling berkala.",
+    "tags": [
+      "cdc",
+      "streaming",
+      "database"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Log-based CDC membaca transaction log database (seperti WAL/binlog) sehingga tidak membebani tabel produksi dengan query polling berat.",
+      "isTrue": true,
+      "explanation": "Benar! Membaca log transaksi jauh lebih ringan dan akurat, termasuk menangkap operasi DELETE."
+    }
+  },
+  {
+    "id": 226,
+    "part": 12,
+    "categoryId": "data-workflows-lifecycle",
+    "level": "Mid",
+    "question": "Apa itu Medallion Architecture (Bronze, Silver, Gold)?",
+    "shortAnswer": "Pola pengorganisasian lapisan data dalam data lakehouse: Bronze (mentah apa adanya), Silver (bersih & terstandar), dan Gold (siap pakai untuk analitik/bisnis).",
+    "answer": "Pemisahan lapisan ini membuat pipeline mudah diaudit dan diulang (reprocess) tanpa mengambil ulang dari sumber asli jika ada bug pada logika bisnis di lapisan hilir.",
+    "bulletPoints": [
+      "Bronze: raw ingestion, append-only, persis seperti sumber.",
+      "Silver: deduplikasi, validasi tipe data, join antar-entitas.",
+      "Gold: tabel agregasi KPI bisnis, siap dikonsumsi BI/ML."
+    ],
+    "analogy": "Seperti pengolahan kopi: Bronze = biji mentah dari kebun, Silver = biji sudah disortir dan disangrai, Gold = secangkir espresso siap diminum pelanggan.",
+    "keyTakeaway": "Jangan pernah memodifikasi lapisan Bronze — ia adalah jaring pengamanmu saat perlu melakukan backfill ulang.",
+    "tags": [
+      "lakehouse",
+      "medallion",
+      "data-modeling"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Lapisan Bronze dalam Medallion Architecture berisi tabel agregasi final yang sudah dibersihkan khusus untuk dashboard eksekutif.",
+      "isTrue": false,
+      "explanation": "Salah! Itu lapisan Gold. Bronze menyimpan data mentah (raw) apa adanya dari sumber."
+    }
+  },
+  {
+    "id": 227,
+    "part": 12,
+    "categoryId": "data-workflows-lifecycle",
+    "level": "Mid",
+    "question": "Apa itu DAG Orchestration (seperti Airflow / Dagster) dalam Data Workflow?",
+    "shortAnswer": "DAG (Directed Acyclic Graph) mendefinisikan urutan task data dan dependensinya tanpa siklus, sehingga orchestrator bisa menjadwalkan, retry, dan memantau alur pipeline secara otomatis.",
+    "answer": "Orchestrator menangani hal-hal krusial yang rawan gagal jika hanya memakai cron biasa: dependency antar-job, retry dengan backoff, alerting saat gagal, dan visualisasi status eksekusi.",
+    "analogy": "Seperti resep bertahap yang jelas: kamu tidak bisa memanggang kue sebelum adonan dicampur, dan orchestrator memastikan tiap langkah berjalan di urutan yang benar.",
+    "keyTakeaway": "Cron cukup untuk 1 script sederhana; begitu job saling bergantung dan butuh retry/backfill, gunakan DAG orchestrator.",
+    "tags": [
+      "orchestration",
+      "dag",
+      "airflow"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "DAG (Directed Acyclic Graph) mengizinkan task A bergantung pada B sekaligus B bergantung kembali pada A membentuk lingkaran.",
+      "isTrue": false,
+      "explanation": "Salah! 'Acyclic' berarti tidak boleh ada siklus/lingkaran agar urutan eksekusi selalu deterministik."
+    }
+  },
+  {
+    "id": 228,
+    "part": 12,
+    "categoryId": "data-workflows-lifecycle",
+    "level": "Mid",
+    "question": "Apa itu Idempotent Pipeline dan Backfill dalam Data Engineering?",
+    "shortAnswer": "Pipeline idempotent menghasilkan output yang sama persis meski dijalankan ulang untuk rentang waktu yang sama, sehingga proses backfill (memproses ulang data masa lalu) aman dari duplikasi.",
+    "answer": "Jika job tanggal 10 Januari gagal di tengah jalan atau ada revisi rumus metrik, engineer menjalankan backfill. Tanpa idempotency (misalnya memakai INSERT tanpa overwrite partisi/upsert), data akan terhitung ganda.",
+    "analogy": "Seperti menimpa ulang file laporan bulan Januari (overwrite partition) alih-alih terus menempelkan baris baru di bawah laporan yang sudah ada.",
+    "keyTakeaway": "Desain setiap batch job dengan pola overwrite-partition atau merge/upsert berdasarkan tanggal partisi agar selalu aman di-rerun.",
+    "tags": [
+      "idempotency",
+      "backfill",
+      "data-pipeline"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Pipeline data yang idempotent aman dijalankan ulang (backfill) pada partisi tanggal yang sama tanpa menghasilkan data duplikat.",
+      "isTrue": true,
+      "explanation": "Benar! Dengan overwrite partisi atau upsert, hasil akhirnya selalu konsisten meski dijalankan berkali-kali."
+    }
+  },
+  {
+    "id": 229,
+    "part": 12,
+    "categoryId": "data-workflows-lifecycle",
+    "level": "Mid",
+    "question": "Apa perbedaan Data Warehouse, Data Lake, dan Data Lakehouse?",
+    "shortAnswer": "Data Warehouse menyimpan data terstruktur untuk BI cepat, Data Lake menyimpan segala format data mentah murah di object storage, dan Lakehouse menggabungkan keduanya dengan transaksi ACID.",
+    "answer": "Format tabel terbuka seperti Apache Iceberg dan Delta Lake membawa fitur ACID, time-travel, dan schema enforcement ke atas object storage murah (S3/GCS), melahirkan arsitektur Lakehouse.",
+    "analogy": "Data Warehouse seperti perpustakaan rapi berkatalog; Data Lake seperti gudang kontainer besar untuk segala barang; Lakehouse adalah gudang besar yang punya sistem katalog dan transaksi seakurat perpustakaan.",
+    "keyTakeaway": "Lakehouse mengurangi duplikasi data antara tim analytics (BI) dan tim machine learning.",
+    "tags": [
+      "data-warehouse",
+      "data-lake",
+      "lakehouse"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Data Lakehouse menggabungkan penyimpanan murah ala Data Lake dengan dukungan transaksi ACID dan manajemen schema ala Data Warehouse.",
+      "isTrue": true,
+      "explanation": "Benar! Teknologi seperti Apache Iceberg dan Delta Lake memungkinkan hal ini."
+    }
+  },
+  {
+    "id": 230,
+    "part": 12,
+    "categoryId": "data-workflows-lifecycle",
+    "level": "Senior",
+    "question": "Apa itu Schema Evolution dan Backward/Forward Compatibility?",
+    "shortAnswer": "Schema Evolution adalah kemampuan mengubah struktur data (mis. menambah kolom) dari waktu ke waktu tanpa merusak producer maupun consumer yang sudah berjalan.",
+    "answer": "Dalam sistem event atau tabel analitik jangka panjang, schema pasti berubah. Backward compatibility berarti consumer versi baru tetap bisa membaca data lama; Forward compatibility berarti consumer versi lama tetap bisa membaca data baru (mis. mengabaikan field opsional baru).",
+    "bulletPoints": [
+      "Aman: menambah field opsional dengan nilai default.",
+      "Berbahaya (breaking): menghapus field wajib, mengganti tipe data, atau mengubah makna kolom."
+    ],
+    "analogy": "Seperti formulir pendaftaran baru yang menambah kolom opsional 'Media Sosial' — formulir lama tetap valid dibaca oleh sistem baru.",
+    "keyTakeaway": "Gunakan Schema Registry (Avro/Protobuf/JSON Schema) untuk mencegah breaking change masuk ke stream produksi.",
+    "tags": [
+      "schema-evolution",
+      "data-contracts",
+      "streaming"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Mengubah tipe kolom dari string menjadi integer secara langsung pada event stream yang aktif adalah perubahan yang backward-compatible.",
+      "isTrue": false,
+      "explanation": "Salah! Mengubah tipe data kolom secara langsung adalah breaking change yang dapat merusak consumer lama."
+    }
+  },
+  {
+    "id": 231,
+    "part": 12,
+    "categoryId": "data-workflows-lifecycle",
+    "level": "Senior",
+    "question": "Apa itu Data Contract dan mengapa penting antar tim Backend & Data?",
+    "shortAnswer": "Data Contract adalah kesepakatan eksplisit (sering tervalidasi otomatis di CI) mengenai schema, semantik, SLA freshness, dan kualitas data antara producer dan consumer.",
+    "answer": "Tanpa data contract, tim backend bisa mengubah nama kolom database tanpa sadar telah mematahkan 15 dashboard finance dan model ML di hilir. Data contract menjadikan data sebagai produk dengan API yang jelas.",
+    "analogy": "Sama seperti kontrak OpenAPI/Swagger di REST API, tapi berlaku untuk tabel dan event stream yang dikonsumsi tim data.",
+    "keyTakeaway": "Geser validasi kualitas data ke hulu (shift-left) agar data rusak tidak sempat mencemari laporan bisnis.",
+    "tags": [
+      "data-contracts",
+      "governance",
+      "data-eng"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Data Contract membantu mencegah perubahan diam-diam di sisi producer merusak pipeline dan dashboard di sisi consumer.",
+      "isTrue": true,
+      "explanation": "Benar! Kontrak menetapkan schema, semantik, dan ekspektasi kualitas secara eksplisit."
+    }
+  },
+  {
+    "id": 232,
+    "part": 12,
+    "categoryId": "data-workflows-lifecycle",
+    "level": "Senior",
+    "question": "Apa itu Data Lineage dan Data Observability?",
+    "shortAnswer": "Data Lineage memetakan asal-usul dan aliran transformasi data dari hulu ke hilir, sedangkan Data Observability memantau kesehatan data (freshness, volume, schema, anomaly).",
+    "answer": "Ketika angka revenue di dashboard terlihat aneh, lineage langsung menunjukkan tabel sumber dan job mana yang menyuplai angka tersebut, sehingga root cause ditemukan dalam menit bukan hari.",
+    "bulletPoints": [
+      "Freshness: apakah data terbaru sudah tiba tepat waktu?",
+      "Volume: apakah jumlah baris mendadak turun drastis atau melonjak?",
+      "Completeness & Null rate: apakah kolom penting tiba-tiba kosong?"
+    ],
+    "analogy": "Data Lineage seperti label rantai pasok makanan ('dari kebun A → pabrik B → toko C'); Data Observability seperti uji kualitas rutin di tiap titik.",
+    "keyTakeaway": "Pipeline yang 'sukses hijau' secara teknis tetap bisa menghasilkan data kosong atau salah — pantau kualitas datanya, bukan hanya status job-nya.",
+    "tags": [
+      "lineage",
+      "data-observability",
+      "quality"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Jika status eksekusi job Airflow berwarna hijau (success), maka data yang dihasilkan dijamin akurat dan lengkap.",
+      "isTrue": false,
+      "explanation": "Salah! Job bisa sukses secara kode tapi menghasilkan 0 baris atau nilai null karena masalah di sumber — itulah mengapa Data Observability diperlukan."
+    }
+  },
+  {
+    "id": 233,
+    "part": 12,
+    "categoryId": "data-workflows-lifecycle",
+    "level": "Senior",
+    "question": "Apa itu Event Time vs Processing Time dan Watermarking pada Streaming?",
+    "shortAnswer": "Event Time adalah waktu kejadian sebenarnya terjadi di sumber, Processing Time adalah waktu saat server memprosesnya, dan Watermark menandai batas kapan sistem menganggap data terlambat sudah selesai.",
+    "answer": "Di dunia nyata, HP pengguna bisa offline 10 menit lalu baru mengirim event. Jika kita mengagregasi berdasarkan Processing Time, statistik jam kejadian akan meleset. Watermark menyeimbangkan antara akurasi (menunggu late events) dan latency hasil.",
+    "analogy": "Event Time = tanggal surat dicap pos; Processing Time = tanggal surat sampai di mejamu; Watermark = batas waktu kamu menunggu kiriman susulan sebelum menutup rekap harian.",
+    "keyTakeaway": "Untuk analitik akurat pada stream, selalu agregasi berdasarkan Event Time dengan strategi penanganan late-arriving data.",
+    "tags": [
+      "streaming",
+      "watermark",
+      "distributed"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Event Time selalu identik dengan Processing Time karena jaringan internet tidak pernah mengalami delay.",
+      "isTrue": false,
+      "explanation": "Salah! Jaringan bisa delay atau perangkat offline, sehingga Processing Time sering lebih lambat daripada Event Time."
+    }
+  },
+  {
+    "id": 234,
+    "part": 12,
+    "categoryId": "data-workflows-lifecycle",
+    "level": "Mid",
+    "question": "Apa itu Partitioning dan Clustering/Sorting pada Storage Analitik (Parquet/Iceberg)?",
+    "shortAnswer": "Partitioning membagi file data ke folder berdasarkan kolom tertentu (mis. tanggal), sedangkan Clustering mengurutkan data di dalam file agar query hanya membaca sebagian kecil data (partition pruning).",
+    "answer": "Menyimpan 10 TB log dalam satu folder membuat setiap query memindai seluruh 10 TB (mahal dan lambat). Dengan partitioning `dt=2026-12-21` dan format columnar Parquet, query harian cukup membaca beberapa MB saja.",
+    "analogy": "Partitioning seperti memisahkan map arsip ke lemari berdasarkan tahun & bulan; Clustering seperti mengurutkan dokumen di dalam map berdasarkan abjad nama pelanggan.",
+    "keyTakeaway": "Hindari over-partitioning (terlalu banyak file super kecil / small file problem) — pilih partition key dengan kardinalitas wajar seperti tanggal.",
+    "tags": [
+      "parquet",
+      "partitioning",
+      "performance"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Membuat partisi berdasarkan user_id yang memiliki jutaan nilai unik di data lake biasanya praktik terbaik karena menghasilkan jutaan file kecil.",
+      "isTrue": false,
+      "explanation": "Salah! Itu menyebabkan 'small file problem' yang merusak performa. Gunakan kolom berkardinalitas rendah/sedang seperti tanggal untuk partisi."
+    }
+  },
+  {
+    "id": 235,
+    "part": 12,
+    "categoryId": "data-workflows-lifecycle",
+    "level": "Staff",
+    "question": "Bagaimana mengelola Data Retention, Tiered Storage, dan Hak Hapus (GDPR/UU PDP)?",
+    "shortAnswer": "Terapkan kebijakan TTL otomatis (Hot → Warm → Cold/Archive → Delete), pisahkan/enkripsi data PII, dan siapkan alur penghapusan atau anonimisasi (crypto-shredding) saat user meminta hapus data.",
+    "answer": "Di skala produksi, menyimpan semua data selamanya mahal dan melanggar regulasi privasi. Crypto-shredding (mengenkripsi PII tiap user dengan kunci unik, lalu menghapus kuncinya saat user keluar) memudahkan pemenuhan hak hapus bahkan pada backup atau data lake immutable.",
+    "analogy": "Seperti menyimpan dokumen aktif di meja (Hot), arsip tahun lalu di lemari gudang (Cold), dan mencacah dokumen yang sudah lewat masa simpannya secara otomatis.",
+    "keyTakeaway": "Rancang klasifikasi PII dan kebijakan retention sejak hari pertama — merapikannya setelah data menyebar ke 50 tabel jauh lebih mahal.",
+    "tags": [
+      "governance",
+      "privacy",
+      "data-lifecycle"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Crypto-shredding memungkinkan pemenuhan permintaan penghapusan data pribadi pada storage immutable dengan cara menghapus kunci enkripsi spesifik milik user tersebut.",
+      "isTrue": true,
+      "explanation": "Benar! Tanpa kuncinya, data terenkripsi tidak lagi dapat dibaca sehingga efektif terhapus secara kriptografis."
+    }
   }
 ]

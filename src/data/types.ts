@@ -19,7 +19,8 @@ export interface CategoryMeta {
     | "Workflow"
     | "Container"
     | "Activity"
-    | "Compass";
+    | "Compass"
+    | "GitBranch";
 }
 
 export interface TriviaItem {

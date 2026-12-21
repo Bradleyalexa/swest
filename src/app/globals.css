@@ -5,26 +5,60 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-newsreader);
+}
+
+:root {
+  --paper: #f8f7f4;
+  --surface: #ffffff;
+  --surface-muted: #f1efe9;
+  --ink: #161614;
+  --ink-muted: #6e6b63;
+  --hairline: #e5e2da;
+  --accent: #c84b28;
+  --accent-hover: #a93c1e;
+}
+
+.dark {
+  --paper: #111110;
+  --surface: #1a1918;
+  --surface-muted: #232220;
+  --ink: #f2f0eb;
+  --ink-muted: #9a968c;
+  --hairline: #2b2926;
+  --accent: #e06543;
+  --accent-hover: #eb7c5c;
 }
 
 body {
+  background-color: var(--paper);
+  color: var(--ink);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* Smooth 3D card flip helpers */
-.perspective-1000 {
-  perspective: 1200px;
+.font-editorial {
+  font-family: var(--font-newsreader), Georgia, "Times New Roman", serif;
 }
 
-.transform-style-3d {
-  transform-style: preserve-3d;
+/* Tactile stacked-card depth for Knowledge Cards */
+.card-stack {
+  box-shadow:
+    0 1px 2px rgba(22, 22, 20, 0.04),
+    0 8px 24px -8px rgba(22, 22, 20, 0.08);
 }
 
-.backface-hidden {
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
+.dark .card-stack {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 12px 28px -10px rgba(0, 0, 0, 0.5);
 }
 
-.rotate-y-180 {
-  transform: rotateY(180deg);
+/* Hide scrollbar cleanly on horizontal mobile filter strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

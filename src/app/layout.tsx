@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import { StudyProvider } from "@/components/StudyContext";
 import { Navbar } from "@/components/Navbar";
@@ -14,10 +14,26 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+});
+
 export const metadata: Metadata = {
-  title: "SWEStudy — Interactive Software Engineering Study Hub",
+  title: "SWEST — Software Engineering Field Manual & Study Deck",
   description:
-    "Belajar Software Engineering untuk semua level (Junior hingga Staff) lewat Knowledge Cards, Quiz Arena, dan Trivia Sprint yang interaktif dan mudah dipahami.",
+    "235 konsep inti Software Engineering (Junior hingga Staff), lengkap dengan Knowledge Cards, Quiz, Trivia Sprint, dan Data Workflows.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f8f7f4" },
+    { media: "(prefers-color-scheme: dark)", color: "#111110" },
+  ],
 };
 
 export default function RootLayout({
@@ -28,17 +44,17 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
+      <body className="min-h-full flex flex-col bg-[var(--paper)] text-[var(--ink)] transition-colors selection:bg-[#c84b28]/20 selection:text-[#c84b28]">
         <StudyProvider>
           <Navbar />
-          <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+          <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-24 md:pb-12">
             {children}
           </main>
-          <footer className="border-t border-slate-200/70 dark:border-slate-800/70 py-5 text-center text-xs text-slate-500 dark:text-slate-400">
-            SWEStudy • 220 Curated Software Engineering Concepts (Junior → Staff) • Progress tersimpan otomatis di browser
+          <footer className="hidden md:block border-t border-[var(--hairline)] py-6 text-center font-mono text-[11px] tracking-wide text-[var(--ink-muted)]">
+            SWEST • 235 CURATED SWE CONCEPTS • JUNIOR → STAFF • LOCAL-FIRST PROGRESS
           </footer>
         </StudyProvider>
       </body>

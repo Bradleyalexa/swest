@@ -118,9 +118,20 @@ export const CATEGORIES: CategoryMeta[] = [
     shortTitle: "Core CS & Craft",
     description:
       "Big-O, struktur data, Git workflow, design patterns, web rendering, dan engineering mindset.",
-    color: "cyan",
-    accentHex: "#06b6d4",
+    color: "stone",
+    accentHex: "#57534e",
     iconName: "Compass",
+  },
+  {
+    id: "data-workflows-lifecycle",
+    part: 12,
+    title: "Data Workflows & Lifecycle",
+    shortTitle: "Data Workflows",
+    description:
+      "ETL/ELT, OLTP vs OLAP, CDC, Medallion, DAG orchestration, schema evolution, lineage, dan data retention.",
+    color: "stone",
+    accentHex: "#c2410c",
+    iconName: "GitBranch",
   },
 ];
 

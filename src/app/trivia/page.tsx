@@ -10,9 +10,7 @@ import {
   Play,
   RotateCcw,
   Shield,
-  Trophy,
   X,
-  Zap,
 } from "lucide-react";
 import { useStudy } from "@/components/StudyContext";
 import {
@@ -35,12 +33,10 @@ interface TriviaMiss {
 export default function TriviaPage() {
   const { progress, markSeen, recordTriviaResult } = useStudy();
 
-  // Setup
   const [mode, setMode] = useState<TriviaMode>("survival");
   const [categoryId, setCategoryId] = useState("all");
   const [level, setLevel] = useState<EngineerLevel | "All">("All");
 
-  // Gameplay
   const [phase, setPhase] = useState<Phase>("setup");
   const [deck, setDeck] = useState<KnowledgeItem[]>([]);
   const [idx, setIdx] = useState(0);
@@ -83,7 +79,6 @@ export default function TriviaPage() {
     setPhase("playing");
   };
 
-  // Countdown timer for Lightning mode
   useEffect(() => {
     if (phase !== "playing" || mode !== "lightning") return;
     const timer = setInterval(() => {
@@ -155,7 +150,6 @@ export default function TriviaPage() {
     setFeedback(null);
   }, [feedback, idx, deck.length, finishGame, score, correctCount]);
 
-  // Keyboard shortcuts
   useEffect(() => {
     if (phase !== "playing") return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -178,86 +172,88 @@ export default function TriviaPage() {
 
   if (phase === "setup") {
     return (
-      <div className="max-w-2xl mx-auto space-y-6">
-        <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
-            <Zap className="w-6 h-6" />
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+      <div className="max-w-xl mx-auto space-y-6">
+        <div className="space-y-1.5">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold">
+            Rapid Intuition Drill
+          </p>
+          <h1 className="font-editorial text-3xl sm:text-4xl text-[var(--ink)]">
             Trivia Sprint
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Tebak cepat pernyataan Software Engineering — <strong>Benar</strong> atau{" "}
-            <strong>Salah</strong>! Cocok buat pemanasan otak biar tidak jenuh.
+          <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
+            Latih refleks teknis dengan tebak cepat pernyataan <strong>Benar</strong> atau{" "}
+            <strong>Salah</strong>.
           </p>
         </div>
 
-        <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5 shadow-xs">
-          {/* Mode selector */}
+        <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface)] p-5 sm:p-6 space-y-5">
           <div className="grid sm:grid-cols-2 gap-3">
             <button
               onClick={() => setMode("survival")}
-              className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+              className={`p-4 rounded-xl border text-left transition-all cursor-pointer active:scale-[0.99] ${
                 mode === "survival"
-                  ? "border-amber-500 bg-amber-50/70 dark:bg-amber-950/40 ring-1 ring-amber-500/40"
-                  : "border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 hover:border-amber-300"
+                  ? "border-[var(--ink)] bg-[var(--paper)]"
+                  : "border-[var(--hairline)] bg-[var(--surface)] hover:border-[var(--ink-muted)]"
               }`}
             >
-              <div className="flex items-center gap-2 font-bold text-sm text-slate-900 dark:text-white">
-                <Shield className="w-4 h-4 text-rose-500" />
-                Survival (3 Nyawa)
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-sm text-[var(--ink)]">
+                  Survival
+                </span>
+                <Shield className="w-4 h-4 text-[var(--accent)]" />
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Santai tanpa timer. Salah 3 kali game over. Bangun combo setinggi mungkin!
+              <p className="text-xs text-[var(--ink-muted)] mt-1.5 leading-relaxed">
+                3 nyawa, tanpa timer. Cocok untuk fokus membangun combo setinggi mungkin.
               </p>
             </button>
 
             <button
               onClick={() => setMode("lightning")}
-              className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+              className={`p-4 rounded-xl border text-left transition-all cursor-pointer active:scale-[0.99] ${
                 mode === "lightning"
-                  ? "border-amber-500 bg-amber-50/70 dark:bg-amber-950/40 ring-1 ring-amber-500/40"
-                  : "border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 hover:border-amber-300"
+                  ? "border-[var(--ink)] bg-[var(--paper)]"
+                  : "border-[var(--hairline)] bg-[var(--surface)] hover:border-[var(--ink-muted)]"
               }`}
             >
-              <div className="flex items-center gap-2 font-bold text-sm text-slate-900 dark:text-white">
-                <Clock className="w-4 h-4 text-amber-500" />
-                60s Lightning Sprint
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-sm text-[var(--ink)]">
+                  60s Lightning
+                </span>
+                <Clock className="w-4 h-4 text-[var(--accent)]" />
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Berpacu dengan waktu 60 detik! Jawab sebanyak mungkin pernyataan dengan tepat.
+              <p className="text-xs text-[var(--ink-muted)] mt-1.5 leading-relaxed">
+                Berpacu dengan waktu 60 detik. Jawab sebanyak mungkin pernyataan dengan tepat.
               </p>
             </button>
           </div>
 
-          {/* Filters */}
           <div className="grid sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <label className="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)] font-semibold block">
                 Topik
               </label>
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white"
+                className="w-full h-11 px-3 rounded-lg border border-[var(--hairline)] bg-[var(--paper)] text-sm text-[var(--ink)]"
               >
                 <option value="all">Semua Topik</option>
                 {CATEGORIES.map((c) => (
                   <option key={c.id} value={c.id}>
-                    Part {c.part}: {c.shortTitle}
+                    {String(c.part).padStart(2, "0")} — {c.shortTitle}
                   </option>
                 ))}
               </select>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <label className="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)] font-semibold block">
                 Level
               </label>
               <select
                 value={level}
                 onChange={(e) => setLevel(e.target.value as EngineerLevel | "All")}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white"
+                className="w-full h-11 px-3 rounded-lg border border-[var(--hairline)] bg-[var(--paper)] text-sm text-[var(--ink)]"
               >
                 <option value="All">Semua Level</option>
                 {LEVELS.map((l) => (
@@ -270,12 +266,9 @@ export default function TriviaPage() {
           </div>
 
           {progress.bestTriviaScore > 0 && (
-            <div className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 text-xs">
-              <span className="font-medium text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
-                <Trophy className="w-4 h-4 text-amber-500" />
-                Rekor Terbaikmu Saat Ini
-              </span>
-              <span className="font-bold text-amber-700 dark:text-amber-300 text-sm">
+            <div className="flex items-center justify-between px-4 py-2.5 rounded-lg bg-[var(--paper)] border border-[var(--hairline)] font-mono text-xs">
+              <span className="text-[var(--ink-muted)]">Personal Best</span>
+              <span className="font-semibold text-[var(--accent)] tabular-nums">
                 {progress.bestTriviaScore} pts
               </span>
             </div>
@@ -283,10 +276,10 @@ export default function TriviaPage() {
 
           <button
             onClick={startTrivia}
-            className="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
+            className="w-full min-h-[48px] rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-mono text-xs uppercase tracking-wider font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer active:scale-[0.99]"
           >
-            <Play className="w-4 h-4 fill-current" />
-            Mulai {mode === "survival" ? "Survival Trivia" : "60s Lightning Sprint"}
+            <Play className="w-3.5 h-3.5 fill-current" />
+            Mulai {mode === "survival" ? "Survival" : "60s Lightning"}
           </button>
         </div>
       </div>
@@ -298,58 +291,60 @@ export default function TriviaPage() {
       answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
 
     return (
-      <div className="max-w-3xl mx-auto space-y-6">
-        <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 text-center space-y-5 shadow-xs">
-          <div className="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-500 flex items-center justify-center mx-auto">
-            <Trophy className="w-7 h-7" />
-          </div>
-
-          <div className="space-y-1">
+      <div className="max-w-2xl mx-auto space-y-6">
+        <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface)] p-6 sm:p-8 space-y-6">
+          <div className="space-y-1.5">
             {isNewRecord && (
-              <span className="inline-block px-3 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-xs font-bold mb-1">
-                🎉 REKOR BARU!
-              </span>
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold">
+                New Personal Best
+              </p>
             )}
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-              Trivia Selesai!
+            <h1 className="font-editorial text-3xl text-[var(--ink)]">
+              Trivia Selesai
             </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Kamu menjawab {correctCount} benar dari {answeredCount} pernyataan ({accuracy}%).
+            <p className="text-sm text-[var(--ink-muted)]">
+              {correctCount} tepat dari {answeredCount} pernyataan ({accuracy}% akurasi).
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 max-w-md mx-auto">
-            <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 p-3.5 border border-slate-200/70 dark:border-slate-800">
-              <p className="text-xs text-slate-500 dark:text-slate-400">Total Skor</p>
-              <p className="text-xl font-bold text-amber-600 dark:text-amber-400">
+          <div className="grid grid-cols-3 gap-px bg-[var(--hairline)] border border-[var(--hairline)] rounded-xl overflow-hidden">
+            <div className="bg-[var(--paper)] p-4">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Skor
+              </p>
+              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-[var(--accent)]">
                 {score}
               </p>
             </div>
-            <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 p-3.5 border border-slate-200/70 dark:border-slate-800">
-              <p className="text-xs text-slate-500 dark:text-slate-400">Benar</p>
-              <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
+            <div className="bg-[var(--paper)] p-4">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Benar
+              </p>
+              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-[#1f6e4a] dark:text-[#34a874]">
                 {correctCount}
               </p>
             </div>
-            <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 p-3.5 border border-slate-200/70 dark:border-slate-800">
-              <p className="text-xs text-slate-500 dark:text-slate-400">XP</p>
-              <p className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
+            <div className="bg-[var(--paper)] p-4">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                XP
+              </p>
+              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-[var(--ink)]">
                 +{correctCount * 15}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row gap-2.5">
             <button
               onClick={startTrivia}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold cursor-pointer"
+              className="flex-1 min-h-[48px] rounded-xl bg-[var(--ink)] text-[var(--paper)] font-mono text-xs uppercase tracking-wider font-semibold inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="w-3.5 h-3.5" />
               Main Lagi
             </button>
             <button
               onClick={() => setPhase("setup")}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+              className="flex-1 min-h-[48px] rounded-xl border border-[var(--hairline)] bg-[var(--paper)] text-[var(--ink)] font-mono text-xs uppercase tracking-wider font-semibold inline-flex items-center justify-center cursor-pointer active:scale-[0.98]"
             >
               Ganti Mode
             </button>
@@ -358,19 +353,16 @@ export default function TriviaPage() {
 
         {misses.length > 0 && (
           <div className="space-y-3">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            <h2 className="font-editorial text-xl text-[var(--ink)]">
               Koreksi Pernyataan ({misses.length})
             </h2>
-            <div className="space-y-3">
+            <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] divide-y divide-[var(--hairline)] overflow-hidden">
               {misses.map((m, i) => (
-                <div
-                  key={i}
-                  className="rounded-2xl border border-rose-200/70 dark:border-rose-900/60 bg-white dark:bg-slate-900 p-4 space-y-1.5"
-                >
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                <div key={i} className="p-4 sm:p-5 space-y-1.5">
+                  <p className="text-sm font-semibold text-[var(--ink)]">
                     &ldquo;{m.item.trivia.statement}&rdquo;
                   </p>
-                  <p className="text-xs text-emerald-700 dark:text-emerald-300">
+                  <p className="text-xs sm:text-sm text-[#1f5e42] dark:text-[#6cc49a]">
                     <strong>Fakta:</strong> {m.item.trivia.explanation}
                   </p>
                 </div>
@@ -386,26 +378,28 @@ export default function TriviaPage() {
   const cat = currentItem ? CATEGORY_MAP[currentItem.categoryId] : null;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-5">
-      {/* Arcade HUD */}
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 shadow-xs">
+    <div className="max-w-xl mx-auto space-y-4">
+      {/* Compact HUD */}
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--hairline)] bg-[var(--surface)] px-4 h-12">
         {mode === "survival" ? (
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             {[0, 1, 2].map((h) => (
               <Heart
                 key={h}
-                className={`w-5 h-5 transition-all ${
+                className={`w-4 h-4 transition-all ${
                   h < hearts
-                    ? "text-rose-500 fill-rose-500 scale-100"
-                    : "text-slate-300 dark:text-slate-700 scale-90"
+                    ? "text-[#b91c1c] fill-[#b91c1c] dark:text-[#ef4444] dark:fill-[#ef4444]"
+                    : "text-[var(--hairline)]"
                 }`}
               />
             ))}
           </div>
         ) : (
           <div
-            className={`flex items-center gap-1.5 font-mono font-bold text-sm ${
-              timeLeft <= 10 ? "text-rose-600 animate-pulse" : "text-amber-600 dark:text-amber-400"
+            className={`flex items-center gap-1.5 font-mono font-semibold text-sm tabular-nums ${
+              timeLeft <= 10
+                ? "text-[#b91c1c] dark:text-[#ef4444]"
+                : "text-[var(--ink)]"
             }`}
           >
             <Clock className="w-4 h-4" />
@@ -413,19 +407,19 @@ export default function TriviaPage() {
           </div>
         )}
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 font-mono text-xs">
           {streak >= 2 && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-xs font-bold">
-              <Flame className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--accent)]/12 text-[var(--accent)] font-semibold">
+              <Flame className="w-3 h-3" />
               {streak}x
             </span>
           )}
-          <span className="font-mono font-bold text-base text-slate-900 dark:text-white">
+          <span className="font-semibold text-sm tabular-nums text-[var(--ink)]">
             {score} pts
           </span>
           <button
             onClick={() => finishGame(score, correctCount)}
-            className="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+            className="text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
           >
             Selesai
           </button>
@@ -434,63 +428,62 @@ export default function TriviaPage() {
 
       {/* Statement Card */}
       {currentItem && (
-        <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-6 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="card-stack rounded-2xl border border-[var(--hairline)] bg-[var(--surface)] p-5 sm:p-8 space-y-6">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300">
+              <span className="text-xs text-[var(--ink-muted)]">
                 {cat?.shortTitle}
               </span>
               <span
-                className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${getLevelBadgeClasses(
+                className={`font-mono text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded border ${getLevelBadgeClasses(
                   currentItem.level
                 )}`}
               >
                 {currentItem.level}
               </span>
             </div>
-            <span className="text-xs text-slate-400 font-mono">
-              #{currentItem.id}
+            <span className="font-mono text-xs text-[var(--ink-muted)] tabular-nums">
+              #{String(currentItem.id).padStart(3, "0")}
             </span>
           </div>
 
           <div className="py-4 text-center space-y-3">
-            <span className="text-[11px] uppercase tracking-widest font-bold text-amber-500">
-              Benar atau Salah?
+            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--ink-muted)]">
+              Benar atau Salah
             </span>
-            <p className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white leading-relaxed">
+            <p className="font-editorial text-xl sm:text-[26px] leading-[1.32] text-[var(--ink)]">
               &ldquo;{currentItem.trivia.statement}&rdquo;
             </p>
           </div>
 
-          {/* True / False Buttons */}
           {feedback === null ? (
             <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={() => handleAnswer(true)}
-                className="py-4 rounded-2xl border-2 border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/40 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 text-emerald-700 dark:text-emerald-300 font-bold text-base flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="min-h-[56px] rounded-xl border border-[#cde2d4] dark:border-[#244234] bg-[#eef5f0] dark:bg-[#172820] hover:bg-[#1f6e4a] hover:text-white hover:border-[#1f6e4a] text-[#1f5e42] dark:text-[#6cc49a] font-mono text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer active:scale-[0.98]"
               >
-                <Check className="w-5 h-5" />
-                BENAR
+                <Check className="w-4 h-4" />
+                Benar
               </button>
               <button
                 onClick={() => handleAnswer(false)}
-                className="py-4 rounded-2xl border-2 border-rose-200 dark:border-rose-800/70 bg-rose-50/70 dark:bg-rose-950/40 hover:bg-rose-600 hover:text-white hover:border-rose-600 text-rose-700 dark:text-rose-300 font-bold text-base flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="min-h-[56px] rounded-xl border border-[#f4c7c7] dark:border-[#4a2020] bg-[#fef2f2] dark:bg-[#2c1515] hover:bg-[#b91c1c] hover:text-white hover:border-[#b91c1c] text-[#991b1b] dark:text-[#fca5a5] font-mono text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer active:scale-[0.98]"
               >
-                <X className="w-5 h-5" />
-                SALAH
+                <X className="w-4 h-4" />
+                Salah
               </button>
             </div>
           ) : (
-            <div className="space-y-4 animate-in fade-in duration-150">
+            <div className="space-y-4">
               <div
-                className={`rounded-2xl p-4 border text-sm leading-relaxed ${
+                className={`rounded-xl p-4 border text-sm leading-relaxed ${
                   feedback.isCorrect
-                    ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200"
-                    : "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200"
+                    ? "bg-[#eef5f0] dark:bg-[#172820] border-[#cde2d4] dark:border-[#244234] text-[#143d2a] dark:text-[#b7e4ce]"
+                    : "bg-[#fef2f2] dark:bg-[#2c1515] border-[#f4c7c7] dark:border-[#4a2020] text-[#7f1d1d] dark:text-[#fecaca]"
                 }`}
               >
-                <p className="font-bold mb-1">
-                  {feedback.isCorrect ? "✅ Tepat Sekali!" : "❌ Kurang Tepat!"}
+                <p className="font-mono text-[11px] uppercase tracking-wider font-bold mb-1">
+                  {feedback.isCorrect ? "Tepat" : "Kurang Tepat"}
                 </p>
                 <p>{feedback.explanation}</p>
               </div>
@@ -498,21 +491,17 @@ export default function TriviaPage() {
               {!(mode === "survival" && hearts <= 0) && (
                 <button
                   onClick={handleNext}
-                  className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full min-h-[48px] rounded-xl bg-[var(--ink)] text-[var(--paper)] hover:opacity-90 font-mono text-xs uppercase tracking-wider font-semibold flex items-center justify-center gap-2 transition-opacity cursor-pointer active:scale-[0.99]"
                 >
-                  Pernyataan Berikutnya
+                  Lanjut
                   <ArrowRight className="w-4 h-4" />
                 </button>
               )}
             </div>
           )}
 
-          <p className="text-center text-[11px] text-slate-400">
-            Shortcut: <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">T</kbd> /{" "}
-            <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">←</kbd> Benar •{" "}
-            <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">F</kbd> /{" "}
-            <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">→</kbd> Salah •{" "}
-            <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">Enter</kbd> Lanjut
+          <p className="hidden sm:block text-center font-mono text-[11px] text-[var(--ink-muted)]">
+            T / ← Benar • F / → Salah • Enter Lanjut
           </p>
         </div>
       )}

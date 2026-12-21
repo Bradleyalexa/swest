@@ -5,6 +5,7 @@ import {
   Container,
   Cpu,
   Database,
+  GitBranch,
   Globe,
   Layers,
   Server,
@@ -43,5 +44,7 @@ export function CategoryIcon({
       return <Activity className={className} />;
     case "Compass":
       return <Compass className={className} />;
+    case "GitBranch":
+      return <GitBranch className={className} />;
   }
 }

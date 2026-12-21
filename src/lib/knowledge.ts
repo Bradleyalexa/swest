@@ -141,12 +141,12 @@ export function generateBalancedTriviaDeck(params: {
 export function getLevelBadgeClasses(level: EngineerLevel): string {
   switch (level) {
     case "Junior":
-      return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60";
+      return "bg-[#eef5f0] text-[#1f5e42] border-[#cde2d4] dark:bg-[#172820] dark:text-[#6cc49a] dark:border-[#244234]";
     case "Mid":
-      return "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/60";
+      return "bg-[#f1f0ec] text-[#3f3d38] border-[#dcd9d0] dark:bg-[#232220] dark:text-[#cfccc4] dark:border-[#363430]";
     case "Senior":
-      return "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800/60";
+      return "bg-[#fdf2ec] text-[#9e391b] border-[#f4d2c3] dark:bg-[#2d1c16] dark:text-[#ee896a] dark:border-[#4a2b20]";
     case "Staff":
-      return "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60";
+      return "bg-[#161614] text-[#f8f7f4] border-[#161614] dark:bg-[#f2f0eb] dark:text-[#111110] dark:border-[#f2f0eb]";
   }
 }
