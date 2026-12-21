@@ -34,6 +34,7 @@ interface StudyContextValue {
   addXp: (amount: number) => void;
   recordQuizResult: (correct: number, total: number, xpEarned: number) => void;
   recordTriviaResult: (score: number, xpEarned: number) => void;
+  clearSeen: () => void;
   resetProgress: () => void;
 }
 
@@ -233,6 +234,13 @@ export function StudyProvider({ children }: { children: React.ReactNode }) {
     [persist]
   );
 
+  const clearSeen = useCallback(() => {
+    persist((prev) => ({
+      ...prev,
+      seenIds: [],
+    }));
+  }, [persist]);
+
   const resetProgress = useCallback(() => {
     setProgress(DEFAULT_PROGRESS);
     try {
@@ -259,6 +267,7 @@ export function StudyProvider({ children }: { children: React.ReactNode }) {
         addXp,
         recordQuizResult,
         recordTriviaResult,
+        clearSeen,
         resetProgress,
       }}
     >

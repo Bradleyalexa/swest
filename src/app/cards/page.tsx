@@ -55,7 +55,10 @@ function CardsContent() {
     toggleSeen,
     isBookmarked,
     toggleBookmark,
+    clearSeen,
   } = useStudy();
+
+  const [confirmClearSeen, setConfirmClearSeen] = useState(false);
 
   const [viewMode, setViewMode] = useState<ViewMode>("deck");
   const [selectedCluster, setSelectedCluster] = useState<string>(initialCluster);
@@ -431,6 +434,34 @@ function CardsContent() {
               </span>
               <span>{filteredItems.length - seenInFilter} not seen</span>
             </>
+          )}
+          {hydrated && progress.seenIds.length > 0 && (
+            confirmClearSeen ? (
+              <span className="inline-flex items-center gap-1.5 pl-1 border-l border-[var(--hairline)]">
+                <button
+                  onClick={() => {
+                    clearSeen();
+                    setConfirmClearSeen(false);
+                  }}
+                  className="px-2 py-0.5 rounded bg-[#b91c1c] text-white font-semibold cursor-pointer"
+                >
+                  Clear Seen?
+                </button>
+                <button
+                  onClick={() => setConfirmClearSeen(false)}
+                  className="text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+                >
+                  Batal
+                </button>
+              </span>
+            ) : (
+              <button
+                onClick={() => setConfirmClearSeen(true)}
+                className="pl-2 border-l border-[var(--hairline)] text-[var(--ink-muted)] hover:text-[#b91c1c] transition-colors cursor-pointer"
+              >
+                Clear Seen
+              </button>
+            )
           )}
         </div>
       </div>
