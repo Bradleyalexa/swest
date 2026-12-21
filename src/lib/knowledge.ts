@@ -3,6 +3,12 @@ import { CATEGORIES, CATEGORY_MAP } from "@/data/categories";
 import { EngineerLevel, KnowledgeItem } from "@/data/types";
 
 export const KNOWLEDGE_ITEMS: KnowledgeItem[] = rawData as KnowledgeItem[];
+export const STANDARD_ITEMS: KnowledgeItem[] = KNOWLEDGE_ITEMS.filter(
+  (item) => item.level !== "Advanced"
+);
+export const ADVANCED_ITEMS: KnowledgeItem[] = KNOWLEDGE_ITEMS.filter(
+  (item) => item.level === "Advanced"
+);
 
 export { CATEGORIES, CATEGORY_MAP };
 
@@ -52,18 +58,20 @@ export function generateQuizSession(params: {
   seenIds: number[];
 }): QuizQuestion[] {
   const seenSet = new Set(params.seenIds);
+  const isAdvanced = params.level === "Advanced";
+  const basePool = isAdvanced ? ADVANCED_ITEMS : STANDARD_ITEMS;
 
-  let pool = KNOWLEDGE_ITEMS.filter((item) => {
+  let pool = basePool.filter((item) => {
     if (params.categoryId !== "all" && item.categoryId !== params.categoryId) {
       return false;
     }
-    if (params.level !== "All" && item.level !== params.level) {
+    if (!isAdvanced && params.level !== "All" && item.level !== params.level) {
       return false;
     }
     return true;
   });
 
-  if (pool.length === 0) pool = [...KNOWLEDGE_ITEMS];
+  if (pool.length === 0) pool = [...basePool];
 
   let ordered: KnowledgeItem[];
   if (params.prioritizeUnseen) {
@@ -77,14 +85,14 @@ export function generateQuizSession(params: {
   const selected = ordered.slice(0, Math.min(params.count, ordered.length));
 
   return selected.map((item) => {
-    // Prefer distractors from the same category first so options are realistic and challenging
-    const sameCat = KNOWLEDGE_ITEMS.filter(
+    // Keep distractors in the same tier (Advanced vs Standard) so options match depth
+    const sameCat = basePool.filter(
       (other) =>
         other.id !== item.id &&
         other.categoryId === item.categoryId &&
         other.shortAnswer !== item.shortAnswer
     );
-    const otherCat = KNOWLEDGE_ITEMS.filter(
+    const otherCat = basePool.filter(
       (other) =>
         other.id !== item.id &&
         other.categoryId !== item.categoryId &&
@@ -113,17 +121,20 @@ export function generateBalancedTriviaDeck(params: {
   categoryId: string;
   level: EngineerLevel | "All";
 }): KnowledgeItem[] {
-  let pool = KNOWLEDGE_ITEMS.filter((item) => {
+  const isAdvanced = params.level === "Advanced";
+  const basePool = isAdvanced ? ADVANCED_ITEMS : STANDARD_ITEMS;
+
+  let pool = basePool.filter((item) => {
     if (params.categoryId !== "all" && item.categoryId !== params.categoryId) {
       return false;
     }
-    if (params.level !== "All" && item.level !== params.level) {
+    if (!isAdvanced && params.level !== "All" && item.level !== params.level) {
       return false;
     }
     return true;
   });
 
-  if (pool.length < 6) pool = [...KNOWLEDGE_ITEMS];
+  if (pool.length < 4) pool = [...basePool];
 
   const trueItems = shuffleArray(pool.filter((i) => i.trivia.isTrue));
   const falseItems = shuffleArray(pool.filter((i) => !i.trivia.isTrue));
@@ -148,5 +159,7 @@ export function getLevelBadgeClasses(level: EngineerLevel): string {
       return "bg-[#fdf2ec] text-[#9e391b] border-[#f4d2c3] dark:bg-[#2d1c16] dark:text-[#ee896a] dark:border-[#4a2b20]";
     case "Staff":
       return "bg-[#161614] text-[#f8f7f4] border-[#161614] dark:bg-[#f2f0eb] dark:text-[#111110] dark:border-[#f2f0eb]";
+    case "Advanced":
+      return "bg-[#c84b28] text-white border-[#c84b28] dark:bg-[#e06543] dark:text-[#111110] dark:border-[#e06543]";
   }
 }

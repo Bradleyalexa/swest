@@ -11,9 +11,10 @@ import {
 } from "lucide-react";
 import { useStudy } from "@/components/StudyContext";
 import {
+  ADVANCED_ITEMS,
   CATEGORIES,
   CATEGORY_MAP,
-  KNOWLEDGE_ITEMS,
+  STANDARD_ITEMS,
   QuizQuestion,
   generateQuizSession,
   getLevelBadgeClasses,
@@ -132,7 +133,7 @@ export default function QuizPage() {
             Quiz Arena
           </h1>
           <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
-            Latihan pilihan ganda terarah dari {KNOWLEDGE_ITEMS.length} konsep. Setiap jawaban disertai analogi agar pemahaman langsung menempel.
+            Latihan pilihan ganda terarah dari {STANDARD_ITEMS.length} konsep standar, plus {ADVANCED_ITEMS.length} soal khusus jika memilih level <strong>Advanced</strong>.
           </p>
         </div>
 
@@ -147,7 +148,9 @@ export default function QuizPage() {
               className="w-full h-11 px-3 rounded-lg border border-[var(--hairline)] bg-[var(--paper)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
             >
               <option value="all">
-                Campuran Semua Topik ({KNOWLEDGE_ITEMS.length} Soal)
+                {level === "Advanced"
+                  ? `Semua Topik Advanced (${ADVANCED_ITEMS.length} Soal)`
+                  : `Campuran Semua Topik (${STANDARD_ITEMS.length} Soal)`}
               </option>
               {CATEGORIES.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -161,21 +164,34 @@ export default function QuizPage() {
             <label className="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)] font-semibold block">
               Level Engineer
             </label>
-            <div className="grid grid-cols-5 gap-1.5">
-              {(["All", ...LEVELS] as const).map((lvl) => (
-                <button
-                  key={lvl}
-                  onClick={() => setLevel(lvl)}
-                  className={`min-h-[42px] rounded-lg text-xs font-medium border transition-colors cursor-pointer active:scale-[0.98] ${
-                    level === lvl
-                      ? "bg-[var(--ink)] text-[var(--paper)] border-[var(--ink)]"
-                      : "bg-[var(--paper)] text-[var(--ink-muted)] border-[var(--hairline)] hover:text-[var(--ink)]"
-                  }`}
-                >
-                  {lvl === "All" ? "Semua" : lvl}
-                </button>
-              ))}
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+              {(["All", ...LEVELS] as const).map((lvl) => {
+                const isAdv = lvl === "Advanced";
+                const active = level === lvl;
+                return (
+                  <button
+                    key={lvl}
+                    onClick={() => setLevel(lvl)}
+                    className={`min-h-[42px] rounded-lg text-xs font-medium border transition-colors cursor-pointer active:scale-[0.98] ${
+                      active
+                        ? isAdv
+                          ? "bg-[var(--accent)] text-white border-[var(--accent)]"
+                          : "bg-[var(--ink)] text-[var(--paper)] border-[var(--ink)]"
+                        : isAdv
+                          ? "bg-[var(--paper)] text-[var(--accent)] border-[var(--accent)]/40 hover:border-[var(--accent)]"
+                          : "bg-[var(--paper)] text-[var(--ink-muted)] border-[var(--hairline)] hover:text-[var(--ink)]"
+                    }`}
+                  >
+                    {lvl === "All" ? "Standard" : lvl}
+                  </button>
+                );
+              })}
             </div>
+            {level === "Advanced" && (
+              <p className="font-mono text-[11px] text-[var(--accent)]">
+                Mode Advanced aktif — hanya mengambil dari {ADVANCED_ITEMS.length} materi internals, distributed systems, &amp; production reliability.
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">

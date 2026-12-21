@@ -255,10 +255,10 @@ export default function TriviaPage() {
                 onChange={(e) => setLevel(e.target.value as EngineerLevel | "All")}
                 className="w-full h-11 px-3 rounded-lg border border-[var(--hairline)] bg-[var(--paper)] text-sm text-[var(--ink)]"
               >
-                <option value="All">Semua Level</option>
+                <option value="All">Standard (Junior–Staff)</option>
                 {LEVELS.map((l) => (
                   <option key={l} value={l}>
-                    {l}
+                    {l === "Advanced" ? "Advanced Deep-Dive (Opt-in)" : l}
                   </option>
                 ))}
               </select>

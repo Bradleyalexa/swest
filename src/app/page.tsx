@@ -14,9 +14,10 @@ import {
 import { useStudy } from "@/components/StudyContext";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import {
+  ADVANCED_ITEMS,
   CATEGORIES,
   CATEGORY_MAP,
-  KNOWLEDGE_ITEMS,
+  STANDARD_ITEMS,
   getLevelBadgeClasses,
   getRankForXp,
 } from "@/lib/knowledge";
@@ -26,8 +27,15 @@ export default function DashboardPage() {
   const [spotlightRevealed, setSpotlightRevealed] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
 
-  const totalCards = KNOWLEDGE_ITEMS.length;
-  const seenCount = progress.seenIds.length;
+  const totalCards = STANDARD_ITEMS.length;
+  const advancedTotal = ADVANCED_ITEMS.length;
+  const seenStandardCount = STANDARD_ITEMS.filter((i) =>
+    progress.seenIds.includes(i.id)
+  ).length;
+  const seenAdvancedCount = ADVANCED_ITEMS.filter((i) =>
+    progress.seenIds.includes(i.id)
+  ).length;
+  const seenCount = seenStandardCount;
   const unseenCount = totalCards - seenCount;
   const seenPct = Math.round((seenCount / totalCards) * 100);
 
@@ -46,11 +54,11 @@ export default function DashboardPage() {
       ? Math.round((progress.totalCorrectAnswers / progress.totalAnswered) * 100)
       : null;
 
-  // Next unseen card for instant momentum
+  // Next unseen standard card for instant momentum (Advanced stays strictly opt-in)
   const spotlightItem =
     (hydrated
-      ? KNOWLEDGE_ITEMS.find((i) => !progress.seenIds.includes(i.id))
-      : null) ?? KNOWLEDGE_ITEMS[0];
+      ? STANDARD_ITEMS.find((i) => !progress.seenIds.includes(i.id))
+      : null) ?? STANDARD_ITEMS[0];
 
   const spotlightCat = CATEGORY_MAP[spotlightItem.categoryId];
   const spotlightIsSeen = hydrated && isSeen(spotlightItem.id);
@@ -69,7 +77,7 @@ export default function DashboardPage() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold">
-              Edition 01 • {totalCards} Concepts • 12 Tracks
+              Edition 01 • {totalCards} Core + {advancedTotal} Advanced Opt-in • 12 Tracks
             </p>
             <h1 className="font-editorial text-3xl sm:text-[42px] leading-[1.12] tracking-tight text-[var(--ink)]">
               Software Engineering,{" "}
@@ -335,6 +343,32 @@ export default function DashboardPage() {
         )}
       </section>
 
+      {/* Opt-In Advanced Deep-Dive Track */}
+      <section className="rounded-xl border border-[var(--accent)]/40 bg-[var(--surface)] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1.5 max-w-xl">
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-[var(--accent)] text-white">
+              Advanced • Opt-In Only
+            </span>
+            <span className="font-mono text-[11px] text-[var(--ink-muted)] tabular-nums">
+              {hydrated ? `${seenAdvancedCount}/${advancedTotal} seen` : `${advancedTotal} cards`}
+            </span>
+          </div>
+          <h2 className="font-editorial text-xl sm:text-2xl text-[var(--ink)]">
+            Advanced Deep-Dive Track
+          </h2>
+          <p className="text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed">
+            B-Tree vs LSM-Tree, MVCC, Raft, Fencing Tokens, Singleflight, Tail Latency Amplification, Kafka Zero-Copy, eBPF, Cell Architecture, hingga Lock-Free CAS. Hanya tampil jika kamu pilih level Advanced.
+          </p>
+        </div>
+        <Link
+          href="/cards?level=Advanced"
+          className="min-h-[44px] px-4 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-mono text-xs uppercase tracking-wider font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors active:scale-[0.98]"
+        >
+          Masuk Mode Advanced →
+        </Link>
+      </section>
+
       {/* 12 Curriculum Tracks — Editorial Table of Contents */}
       <section className="space-y-4">
         <div className="flex items-baseline justify-between gap-4">
@@ -356,7 +390,7 @@ export default function DashboardPage() {
 
         <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] divide-y divide-[var(--hairline)] overflow-hidden">
           {CATEGORIES.map((cat) => {
-            const catItems = KNOWLEDGE_ITEMS.filter(
+            const catItems = STANDARD_ITEMS.filter(
               (i) => i.categoryId === cat.id
             );
             const catSeen = hydrated

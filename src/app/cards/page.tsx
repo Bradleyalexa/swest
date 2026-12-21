@@ -19,9 +19,11 @@ import {
 } from "lucide-react";
 import { useStudy } from "@/components/StudyContext";
 import {
+  ADVANCED_ITEMS,
   CATEGORIES,
   CATEGORY_MAP,
   KNOWLEDGE_ITEMS,
+  STANDARD_ITEMS,
   getLevelBadgeClasses,
   shuffleArray,
 } from "@/lib/knowledge";
@@ -34,6 +36,12 @@ type ViewMode = "deck" | "grid";
 function CardsContent() {
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get("category") || "all";
+  const initialLevelParam = searchParams.get("level");
+  const initialLevel: EngineerLevel | "All" =
+    initialLevelParam &&
+    (LEVELS as readonly string[]).includes(initialLevelParam)
+      ? (initialLevelParam as EngineerLevel)
+      : "All";
 
   const {
     progress,
@@ -47,7 +55,7 @@ function CardsContent() {
 
   const [viewMode, setViewMode] = useState<ViewMode>("deck");
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
-  const [selectedLevel, setSelectedLevel] = useState<EngineerLevel | "All">("All");
+  const [selectedLevel, setSelectedLevel] = useState<EngineerLevel | "All">(initialLevel);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [shuffledOrder, setShuffledOrder] = useState<number[] | null>(null);
@@ -62,11 +70,19 @@ function CardsContent() {
 
   const filteredItems = useMemo<KnowledgeItem[]>(() => {
     const q = searchQuery.trim().toLowerCase();
-    const list = KNOWLEDGE_ITEMS.filter((item) => {
+    // Advanced items ONLY appear when the user explicitly selects level === "Advanced"
+    const sourcePool =
+      selectedLevel === "Advanced" ? ADVANCED_ITEMS : STANDARD_ITEMS;
+
+    const list = sourcePool.filter((item) => {
       if (selectedCategory !== "all" && item.categoryId !== selectedCategory) {
         return false;
       }
-      if (selectedLevel !== "All" && item.level !== selectedLevel) {
+      if (
+        selectedLevel !== "All" &&
+        selectedLevel !== "Advanced" &&
+        item.level !== selectedLevel
+      ) {
         return false;
       }
       if (hydrated) {
@@ -285,7 +301,7 @@ function CardsContent() {
         </div>
       </div>
 
-      {/* Quick One-Thumb Status Pills (always visible on mobile & desktop) */}
+      {/* Quick One-Thumb Status Pills + Explicit Advanced Opt-in Toggle */}
       <div className="flex items-center justify-between gap-3 overflow-x-auto no-scrollbar pb-0.5">
         <div className="flex items-center gap-1.5 shrink-0">
           {(
@@ -312,6 +328,25 @@ function CardsContent() {
               {tab.label}
             </button>
           ))}
+
+          <span className="h-4 w-px bg-[var(--hairline)] mx-0.5 shrink-0" />
+
+          <button
+            onClick={() => {
+              setSelectedLevel((prev) => (prev === "Advanced" ? "All" : "Advanced"));
+              setCurrentIndex(0);
+              setIsFlipped(false);
+            }}
+            className={`h-8 px-3 rounded-full font-mono text-[11px] font-semibold border transition-colors cursor-pointer shrink-0 ${
+              selectedLevel === "Advanced"
+                ? "bg-[var(--accent)] text-white border-[var(--accent)]"
+                : "bg-[var(--surface)] text-[var(--accent)] border-[var(--accent)]/40 hover:border-[var(--accent)]"
+            }`}
+          >
+            {selectedLevel === "Advanced"
+              ? `Advanced: ON (${ADVANCED_ITEMS.length})`
+              : `Advanced (${ADVANCED_ITEMS.length})`}
+          </button>
         </div>
 
         <div className="hidden sm:flex items-center gap-3 font-mono text-[11px] text-[var(--ink-muted)] shrink-0 tabular-nums">
@@ -383,10 +418,12 @@ function CardsContent() {
             }}
             className="w-full h-10 px-3 rounded-lg border border-[var(--hairline)] bg-[var(--paper)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
           >
-            <option value="All">Semua Level (Junior–Staff)</option>
+            <option value="All">Standard (Junior–Staff)</option>
             {LEVELS.map((lvl) => (
               <option key={lvl} value={lvl}>
-                Level: {lvl}
+                {lvl === "Advanced"
+                  ? `Advanced Deep-Dive (${ADVANCED_ITEMS.length})`
+                  : `Level: ${lvl}`}
               </option>
             ))}
           </select>

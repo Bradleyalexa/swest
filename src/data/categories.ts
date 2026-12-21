@@ -139,4 +139,5 @@ export const CATEGORY_MAP: Record<string, CategoryMeta> = Object.fromEntries(
   CATEGORIES.map((c) => [c.id, c])
 );
 
-export const LEVELS = ["Junior", "Mid", "Senior", "Staff"] as const;
+export const STANDARD_LEVELS = ["Junior", "Mid", "Senior", "Staff"] as const;
+export const LEVELS = ["Junior", "Mid", "Senior", "Staff", "Advanced"] as const;

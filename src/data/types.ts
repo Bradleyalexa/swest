@@ -1,4 +1,4 @@
-export type EngineerLevel = "Junior" | "Mid" | "Senior" | "Staff";
+export type EngineerLevel = "Junior" | "Mid" | "Senior" | "Staff" | "Advanced";
 
 export interface CategoryMeta {
   id: string;
