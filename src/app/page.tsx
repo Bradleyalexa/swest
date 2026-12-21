@@ -536,6 +536,27 @@ export default function DashboardPage() {
         </div>
       </section>
 
+      {/* Separate Portal Door: DSA & Algo Dojo */}
+      <section className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1.5 max-w-2xl">
+          <span className="font-mono text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded border border-[var(--accent)]/40 text-[var(--accent)]">
+            Pintu Terpisah • Progress Independen
+          </span>
+          <h2 className="font-editorial text-xl sm:text-2xl text-[var(--ink)]">
+            DSA &amp; Algo Dojo (Python Live Coding)
+          </h2>
+          <p className="text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed">
+            Tidak dicampur dengan materi SWE di atas. Berisi 22 soal latihan Brute Force vs Optimal dari catatan `belajarDSA`-mu (Hash Map, Two Pointers, Sliding Window, Stack, Binary Search), game Tebak Pola, dan Python Live Coding Playbook.
+          </p>
+        </div>
+        <Link
+          href="/dsa"
+          className="min-h-[44px] px-4 rounded-lg bg-[var(--ink)] text-[var(--paper)] hover:opacity-90 font-mono text-xs uppercase tracking-wider font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition-opacity active:scale-[0.98]"
+        >
+          Masuk DSA Dojo →
+        </Link>
+      </section>
+
       {/* Reset Controls: Clear Seen & Clear All Progress */}
       {hydrated && (
         <section className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

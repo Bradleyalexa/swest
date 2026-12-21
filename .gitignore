@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local DSA source notes/PDFs (structured into src/data/dsa.ts)
+belajarDSA/

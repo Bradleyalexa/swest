@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
+  Code2,
   Compass,
   Eye,
   Flame,
@@ -78,11 +79,25 @@ export function Navbar() {
           </nav>
 
           {/* Compact Metrics & Theme Toggle */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* Separate Portal Door for DSA Dojo */}
+            <Link
+              href="/dsa"
+              title="Pintu terpisah: DSA & Algo Dojo (Python Live Coding)"
+              className={`inline-flex items-center gap-1 px-2.5 h-8 rounded-md border text-[11px] font-mono font-semibold transition-colors ${
+                pathname.startsWith("/dsa")
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                  : "border-[var(--accent)]/40 bg-[var(--surface)] text-[var(--accent)] hover:border-[var(--accent)]"
+              }`}
+            >
+              <Code2 className="w-3.5 h-3.5" />
+              <span>DSA</span>
+            </Link>
+
             <Link
               href="/interview"
               title="Interview Playbook (micro1, Hello Interview, FDE)"
-              className={`md:hidden inline-flex items-center gap-1 px-2.5 h-8 rounded-md border text-[11px] font-mono font-medium transition-colors ${
+              className={`md:hidden inline-flex items-center gap-1 px-2 h-8 rounded-md border text-[11px] font-mono font-medium transition-colors ${
                 pathname.startsWith("/interview")
                   ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]"
                   : "border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink)]"
