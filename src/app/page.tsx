@@ -9,6 +9,7 @@ import {
   EyeOff,
   HelpCircle,
   RotateCcw,
+  Scale,
   Zap,
 } from "lucide-react";
 import { useStudy } from "@/components/StudyContext";
@@ -189,8 +190,8 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* 3 Study Modes — Clean, tactile, zero visual clutter */}
-      <section className="grid sm:grid-cols-3 gap-3.5">
+      {/* 4 Study Modes — Clean, tactile, zero visual clutter */}
+      <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <Link
           href="/cards"
           className="group rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-5 hover:border-[var(--ink)] transition-all active:scale-[0.99] flex flex-col justify-between gap-4"
@@ -205,12 +206,35 @@ export default function DashboardPage() {
                 Knowledge Cards
               </h2>
               <p className="text-xs sm:text-[13px] text-[var(--ink-muted)] mt-1 leading-relaxed">
-                Swipe & balik kartu. Dilengkapi analogi simpel, contoh kode, dan status Seen/Not Seen.
+                Swipe &amp; balik kartu dengan analogi simpel, contoh kode, dan status Seen/Not Seen.
               </p>
             </div>
           </div>
           <span className="font-mono text-[11px] text-[var(--accent)] font-medium">
             Buka Deck →
+          </span>
+        </Link>
+
+        <Link
+          href="/cases"
+          className="group rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-5 hover:border-[var(--ink)] transition-all active:scale-[0.99] flex flex-col justify-between gap-4"
+        >
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between text-[var(--ink-muted)]">
+              <Scale className="w-5 h-5 text-[var(--accent)]" strokeWidth={1.75} />
+              <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            </div>
+            <div>
+              <h2 className="font-semibold text-base text-[var(--ink)]">
+                Study Cases
+              </h2>
+              <p className="text-xs sm:text-[13px] text-[var(--ink-muted)] mt-1 leading-relaxed">
+                20 edge case &amp; trade-off nyata (GET vs POST search, UUIDv7, dll.) + Pros/Cons.
+              </p>
+            </div>
+          </div>
+          <span className="font-mono text-[11px] text-[var(--accent)] font-medium">
+            Uji Keputusan →
           </span>
         </Link>
 

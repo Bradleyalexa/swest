@@ -9,6 +9,7 @@ import {
   Flame,
   HelpCircle,
   Moon,
+  Scale,
   Sun,
   Zap,
 } from "lucide-react";
@@ -18,6 +19,7 @@ import { KNOWLEDGE_ITEMS, getRankForXp } from "@/lib/knowledge";
 const NAV_ITEMS = [
   { href: "/", label: "Overview", mobileLabel: "Home", icon: Compass },
   { href: "/cards", label: "Cards", mobileLabel: "Cards", icon: BookOpen },
+  { href: "/cases", label: "Cases", mobileLabel: "Cases", icon: Scale },
   { href: "/quiz", label: "Quiz", mobileLabel: "Quiz", icon: HelpCircle },
   { href: "/trivia", label: "Trivia", mobileLabel: "Trivia", icon: Zap },
 ];
@@ -110,7 +112,7 @@ export function Navbar() {
         aria-label="Navigasi utama mobile"
         className="md:hidden fixed bottom-0 inset-x-0 z-50 border-t border-[var(--hairline)] bg-[var(--surface)]/95 backdrop-blur-lg pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="grid grid-cols-4 h-16 max-w-md mx-auto">
+        <div className="grid grid-cols-5 h-16 max-w-md mx-auto">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active =

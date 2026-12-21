@@ -68,6 +68,7 @@ export interface KnowledgeItem {
 export interface StudyProgress {
   seenIds: number[];
   bookmarkedIds: number[];
+  solvedCaseIds?: number[];
   xp: number;
   streak: number;
   bestTriviaScore: number;

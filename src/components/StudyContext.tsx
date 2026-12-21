@@ -9,6 +9,7 @@ const THEME_KEY = "swestudy_theme_v1";
 const DEFAULT_PROGRESS: StudyProgress = {
   seenIds: [],
   bookmarkedIds: [],
+  solvedCaseIds: [],
   xp: 0,
   streak: 0,
   bestTriviaScore: 0,
@@ -28,6 +29,8 @@ interface StudyContextValue {
   toggleSeen: (id: number) => void;
   isBookmarked: (id: number) => boolean;
   toggleBookmark: (id: number) => void;
+  isCaseSolved: (id: number) => boolean;
+  markCaseSolved: (id: number, gotCorrect: boolean) => void;
   addXp: (amount: number) => void;
   recordQuizResult: (correct: number, total: number, xpEarned: number) => void;
   recordTriviaResult: (score: number, xpEarned: number) => void;
@@ -168,6 +171,28 @@ export function StudyProvider({ children }: { children: React.ReactNode }) {
     [persist]
   );
 
+  const isCaseSolved = useCallback(
+    (id: number) => (progress.solvedCaseIds ?? []).includes(id),
+    [progress.solvedCaseIds]
+  );
+
+  const markCaseSolved = useCallback(
+    (id: number, gotCorrect: boolean) => {
+      persist((prev) => {
+        const current = prev.solvedCaseIds ?? [];
+        const already = current.includes(id);
+        return {
+          ...prev,
+          solvedCaseIds: already ? current : [...current, id],
+          xp: already ? prev.xp : prev.xp + (gotCorrect ? 25 : 10),
+          streak: computeNextStreak(prev.lastStudiedDate, prev.streak),
+          lastStudiedDate: getTodayStr(),
+        };
+      });
+    },
+    [persist]
+  );
+
   const addXp = useCallback(
     (amount: number) => {
       persist((prev) => ({
@@ -229,6 +254,8 @@ export function StudyProvider({ children }: { children: React.ReactNode }) {
         toggleSeen,
         isBookmarked,
         toggleBookmark,
+        isCaseSolved,
+        markCaseSolved,
         addXp,
         recordQuizResult,
         recordTriviaResult,
