@@ -232,7 +232,7 @@ export default function DashboardPage() {
                 Study Cases
               </h2>
               <p className="text-xs sm:text-[13px] text-[var(--ink-muted)] mt-1 leading-relaxed">
-                20 edge case &amp; trade-off nyata (GET vs POST search, UUIDv7, dll.) + Pros/Cons.
+                24 edge case &amp; trade-off nyata (verify prod, CSV 10GB, GET vs POST, FDE) + Pros/Cons.
               </p>
             </div>
           </div>
@@ -371,30 +371,52 @@ export default function DashboardPage() {
         )}
       </section>
 
-      {/* Opt-In Advanced Deep-Dive Track */}
-      <section className="rounded-xl border border-[var(--accent)]/40 bg-[var(--surface)] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1.5 max-w-xl">
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-[var(--accent)] text-white">
-              Advanced • Opt-In Only
-            </span>
-            <span className="font-mono text-[11px] text-[var(--ink-muted)] tabular-nums">
-              {hydrated ? `${seenAdvancedCount}/${advancedTotal} seen` : `${advancedTotal} cards`}
-            </span>
+      {/* Opt-In Advanced Deep-Dive & Interview Playbook */}
+      <section className="grid md:grid-cols-2 gap-4">
+        <div className="rounded-xl border border-[var(--accent)]/40 bg-[var(--surface)] p-5 flex flex-col justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-[var(--accent)] text-white">
+                Advanced • Opt-In Only
+              </span>
+              <span className="font-mono text-[11px] text-[var(--ink-muted)] tabular-nums">
+                {hydrated ? `${seenAdvancedCount}/${advancedTotal} seen` : `${advancedTotal} cards`}
+              </span>
+            </div>
+            <h2 className="font-editorial text-xl text-[var(--ink)]">
+              Advanced Deep-Dive Track
+            </h2>
+            <p className="text-xs sm:text-[13px] text-[var(--ink-muted)] leading-relaxed">
+              B-Tree vs LSM, MVCC, Raft, Fencing Tokens, Singleflight, Tail Latency, Kafka Zero-Copy, eBPF, hingga Lock-Free CAS. Hanya tampil jika pilih level Advanced.
+            </p>
           </div>
-          <h2 className="font-editorial text-xl sm:text-2xl text-[var(--ink)]">
-            Advanced Deep-Dive Track
-          </h2>
-          <p className="text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed">
-            B-Tree vs LSM-Tree, MVCC, Raft, Fencing Tokens, Singleflight, Tail Latency Amplification, Kafka Zero-Copy, eBPF, Cell Architecture, hingga Lock-Free CAS. Hanya tampil jika kamu pilih level Advanced.
-          </p>
+          <Link
+            href="/cards?level=Advanced"
+            className="min-h-[42px] px-4 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-mono text-xs uppercase tracking-wider font-semibold inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98]"
+          >
+            Masuk Mode Advanced →
+          </Link>
         </div>
-        <Link
-          href="/cards?level=Advanced"
-          className="min-h-[44px] px-4 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-mono text-xs uppercase tracking-wider font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors active:scale-[0.98]"
-        >
-          Masuk Mode Advanced →
-        </Link>
+
+        <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-5 flex flex-col justify-between gap-4">
+          <div className="space-y-1.5">
+            <span className="font-mono text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded border border-[var(--hairline)] bg-[var(--paper)] text-[var(--ink)]">
+              micro1 AI • Hello Interview • FDE
+            </span>
+            <h2 className="font-editorial text-xl text-[var(--ink)]">
+              Interview Playbook &amp; Anti-Panik
+            </h2>
+            <p className="text-xs sm:text-[13px] text-[var(--ink-muted)] leading-relaxed">
+              Cara jawab AI interviewer (Zara), Delivery Framework System Design 40 menit, kerangka FDE Pushback/De-escalation, 5-Story STAR, dan kalimat penyelamat saat blank.
+            </p>
+          </div>
+          <Link
+            href="/interview"
+            className="min-h-[42px] px-4 rounded-lg bg-[var(--ink)] text-[var(--paper)] hover:opacity-90 font-mono text-xs uppercase tracking-wider font-semibold inline-flex items-center justify-center gap-1.5 transition-opacity active:scale-[0.98]"
+          >
+            Buka Interview Playbook →
+          </Link>
+        </div>
       </section>
 
       {/* 5 Clusters / 14 Curriculum Tracks — Grouped Editorial Table of Contents */}

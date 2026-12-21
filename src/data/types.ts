@@ -5,7 +5,8 @@ export type ClusterId =
   | "backend-api-security"
   | "data-storage-pipelines"
   | "architecture-distributed"
-  | "devops-prod-ai";
+  | "deployment-monitoring"
+  | "fde-sdlc-ai";
 
 export interface ClusterMeta {
   id: ClusterId;
@@ -38,7 +39,9 @@ export interface CategoryMeta {
     | "Compass"
     | "GitBranch"
     | "Layout"
-    | "Sparkles";
+    | "Sparkles"
+    | "Rocket"
+    | "Users";
 }
 
 export interface TriviaItem {

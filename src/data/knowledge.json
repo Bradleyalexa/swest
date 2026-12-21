@@ -6383,5 +6383,568 @@
       "isTrue": false,
       "explanation": "Salah! Penumpukan konteks bising memicu context rot, menurunkan akurasi perhatian model, dan menaikkan biaya/latency."
     }
+  },
+  {
+    "id": 296,
+    "part": 15,
+    "categoryId": "post-deploy-field-craft",
+    "level": "Mid",
+    "question": "Bagaimana cara memastikan perubahan kode benar-benar sudah live di Staging atau Production?",
+    "shortAnswer": "Cocokkan Git Commit SHA yang berjalan di server lewat endpoint `/version` atau header `X-App-Version`, cek image digest di CI/CD & Kubernetes (`kubectl rollout status`), verifikasi tag `service.version` di logs/Sentry, lalu jalankan smoke test.",
+    "answer": "Di dunia nyata, 'pipeline CI hijau' belum tentu berarti traffic user sudah dilayani kode baru (bisa saja pod masih CrashLoopBackOff, kena cache CDN, atau masih pakai tag `:latest` lama). Engineer berpengalaman selalu memverifikasi dari 4 lapis: Artefak Build, Infrastruktur Runtime, Observability, dan Perilaku End-to-End.",
+    "bulletPoints": [
+      "1. Expose `GIT_SHA` & `BUILD_TIME` di `/healthz` atau `/version` (atau response header `X-App-Version`).",
+      "2. Cek `kubectl rollout status` / `kubectl describe pod` untuk pastikan image digest baru sudah Ready & pod lama sudah terminate.",
+      "3. Cek logs/traces/Sentry apakah sudah muncul event dengan tag `service.version=<new_sha>`.",
+      "4. Jalankan smoke test / curl ke endpoint terdampak (bypass CDN cache jika frontend)."
+    ],
+    "codeSnippet": "# Cek versi yang aktif merespons di production\ncurl -s https://api.example.com/version\n# { \"env\": \"production\", \"git_sha\": \"489ec32\", \"built_at\": \"2026-12-21T16:00Z\" }",
+    "codeLang": "bash",
+    "analogy": "Seperti memastikan surat edaran baru sudah sampai ke cabang: jangan cuma percaya resi kurir 'terkirim' (CI hijau), tapi telepon cabang dan minta mereka membacakan nomor edisi di pojok kertasnya (`/version`).",
+    "keyTakeaway": "Selalu tanamkan Git Commit SHA ke dalam binary/container build agar kamu bisa membuktikan dalam 3 detik kode versi mana yang aktif berjalan.",
+    "tags": [
+      "deployment",
+      "verification",
+      "production"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Status pipeline CI/CD berwarna hijau saja sudah 100% menjamin seluruh user production sedang dilayani oleh versi kode terbaru.",
+      "isTrue": false,
+      "explanation": "Salah! Bisa terjadi rollout stuck, pod baru crash, traffic masih ke pod lama, atau aset tertahan cache CDN — selalu verifikasi runtime SHA, rollout, dan smoke test."
+    }
+  },
+  {
+    "id": 297,
+    "part": 15,
+    "categoryId": "post-deploy-field-craft",
+    "level": "Mid",
+    "question": "Mengapa memakai tag Docker `:latest` berbahaya saat memverifikasi deployment staging/prod?",
+    "shortAnswer": "Tag `:latest` bersifat mutable (bisa menunjuk ke image berbeda antar-node), sehingga mustahil memastikan versi persis yang berjalan dan membuat rollback tidak deterministik; selalu gunakan immutable Git SHA atau image digest.",
+    "answer": "Jika Pod A ditarik kemarin dan Pod B autoscaling hari ini dengan tag `:latest`, dua pod di cluster yang sama bisa menjalankan kode berbeda! Dengan tag `myapp:sha-489ec32` (atau `@sha256:...`), setiap node dijamin menjalankan artefak identik dan rollback cukup menunjuk ke SHA sebelumnya.",
+    "analogy": "Tag `:latest` seperti bilang 'buka file `laporan_final.pdf`' tanpa tanggal — tiap orang bisa membuka versi yang berbeda.",
+    "keyTakeaway": "Gunakan immutable tag berbasis Git Commit SHA (`app:<git-sha>`) di semua manifest staging dan production.",
+    "tags": [
+      "docker",
+      "deployment",
+      "immutable"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Menggunakan Docker tag `:latest` di Kubernetes memudahkan verifikasi versi dan menjamin rollback yang deterministik.",
+      "isTrue": false,
+      "explanation": "Salah! `:latest` bersifat mutable dan ambigu. Gunakan immutable Git SHA tag atau image digest (`@sha256:...`)."
+    }
+  },
+  {
+    "id": 298,
+    "part": 15,
+    "categoryId": "post-deploy-field-craft",
+    "level": "Mid",
+    "question": "Mengapa kode baru sudah ter-deploy di server tapi user masih melihat versi lama?",
+    "shortAnswer": "Penyebab paling umum adalah lapisan cache (CDN/Cloudflare, HTTP Browser Cache, Service Worker PWA), feature flag yang masih OFF, atau pod lama belum selesai drain saat rolling update.",
+    "answer": "Saat mendebug 'kok perubahannya belum muncul?', telusuri dari paling dekat ke user sampai ke backend: Hard refresh / cek DevTools Network (`CF-Cache-Status: HIT` atau `from ServiceWorker`) → cek header versi server → cek status feature flag → cek apakah request mengenai environment staging/prod yang benar.",
+    "analogy": "Seperti mengganti poster di kantor pusat, tapi papan pengumuman di cabang (CDN) dan fotokopi di meja karyawan (browser cache) masih menampilkan poster minggu lalu.",
+    "keyTakeaway": "Cek `X-App-Version` langsung ke origin vs lewat CDN untuk memisahkan masalah cache dari masalah deployment.",
+    "tags": [
+      "debugging",
+      "cdn",
+      "deployment"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Jika perubahan frontend tidak muncul setelah deploy sukses, salah satu penyebab tersering adalah cache CDN, cache browser, atau Service Worker lama.",
+      "isTrue": true,
+      "explanation": "Benar! Memeriksa header `Cache-Control` dan `CF-Cache-Status` di DevTools langsung mengungkap apakah respons berasal dari cache lama."
+    }
+  },
+  {
+    "id": 299,
+    "part": 15,
+    "categoryId": "post-deploy-field-craft",
+    "level": "Junior",
+    "question": "Bagaimana cara menangani koma (`,`), tanda kutip (`\"`), dan newline di dalam nilai kolom CSV?",
+    "shortAnswer": "Jangan pernah memakai `line.split(',')`; gunakan parser standar RFC 4180 (seperti `csv.reader` Python atau `csv-parse` Node.js) yang mengenali nilai ber-koma di dalam tanda kutip ganda (`\"Jakarta, Selatan\"`) dan escape kutip ganda (`\"\"`).",
+    "answer": "Pada format CSV standar (RFC 4180), jika sebuah field mengandung koma, tanda kutip, atau baris baru, field tersebut dibungkus tanda kutip ganda (`\"...\"`), dan tanda kutip di dalamnya ditulis ganda (`\"\"`). Memakai `split(',')` langsung menggeser seluruh kolom di sebelah kanan dan merusak data database!",
+    "codeSnippet": "# Contoh baris CSV valid (RFC 4180):\nid,name,address,note\n1,\"Budi Santoso\",\"Jl. Sudirman, Jakarta\",\"Pesan \"\"urgent\"\"\nbaris kedua\"\n\n# ✅ Python: selalu pakai module csv\nimport csv\nwith open(\"data.csv\", newline=\"\", encoding=\"utf-8-sig\") as f:\n    for row in csv.DictReader(f):\n        process(row)",
+    "codeLang": "python",
+    "analogy": "Memakai `split(',')` pada CSV seperti memotong kalimat setiap melihat tanda koma tanpa peduli apakah koma itu ada di dalam tanda petik kutipan alamat.",
+    "keyTakeaway": "Aturan mutlak CSV: JANGAN PERNAH parsing CSV dengan `.split(',')` — selalu pakai library RFC 4180 yang teruji.",
+    "tags": [
+      "csv",
+      "parsing",
+      "edge-cases"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Memecah baris CSV menggunakan `line.split(',')` aman dipakai di produksi selama semua kolom bertipe teks.",
+      "isTrue": false,
+      "explanation": "Salah! Alamat, nama perusahaan, atau deskripsi yang mengandung koma (`\"PT Maju, Tbk\"`) akan langsung memecah kolom secara keliru. Wajib pakai RFC 4180 CSV parser."
+    }
+  },
+  {
+    "id": 300,
+    "part": 15,
+    "categoryId": "post-deploy-field-craft",
+    "level": "Mid",
+    "question": "Bagaimana cara memproses file CSV raksasa (5GB–50GB) TANPA meledakkan memori (OOM)?",
+    "shortAnswer": "Gunakan streaming line-by-line (generator Python / `fs.createReadStream().pipe()` Node.js) dengan backpressure, proses dalam micro-batch (500–1.000 baris), simpan checkpoint untuk resume, dan hindari memuat seluruh file ke RAM sekaligus.",
+    "answer": "Memanggil `fs.readFileSync()`, `f.read()`, atau `pandas.read_csv()` polos pada file 10GB langsung membuat container OOMKilled! Dengan streaming, penggunaan RAM tetap konstan (mis. ~30MB) tak peduli file-nya 100MB atau 100GB. Untuk analitik lokal/transformasi berat, tools modern seperti **DuckDB** atau **Polars (`scan_csv`)** bisa memproses puluhan GB secara streaming & out-of-core.",
+    "codeSnippet": "# Node.js Streaming CSV tanpa OOM (memori O(1)):\nimport fs from \"node:fs\";\nimport { parse } from \"csv-parse\";\n\nconst stream = fs.createReadStream(\"huge_10gb.csv\").pipe(parse({ columns: true }));\nlet batch = [];\nfor await (const row of stream) {\n  batch.push(row);\n  if (batch.length >= 1000) {\n    await insertBatch(batch); // backpressure otomatis via for-await!\n    batch = [];\n  }\n}\nif (batch.length) await insertBatch(batch);",
+    "codeLang": "js",
+    "analogy": "Seperti mencuci 10.000 piring memakai ban berjalan (streaming): kamu cukup memegang 10 piring di bak cuci (batch kecil) pada satu waktu, bukan menumpuk 10.000 piring sekaligus di atas meja sampai patah (OOM).",
+    "keyTakeaway": "Kombinasi **Stream Reader + Backpressure (`for await` / generator) + Micro-Batch DB Insert/COPY** menjaga RAM konstan O(1) untuk file sebesar apa pun.",
+    "tags": [
+      "csv",
+      "streaming",
+      "memory"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Membaca file CSV 10GB menggunakan streaming (`for await` / generator) dan micro-batching membuat penggunaan memori tetap konstan dan mencegah OOM.",
+      "isTrue": true,
+      "explanation": "Benar! Hanya potongan buffer kecil yang berada di RAM pada satu waktu, sementara backpressure menahan kecepatan baca sesuai kecepatan proses."
+    }
+  },
+  {
+    "id": 301,
+    "part": 15,
+    "categoryId": "post-deploy-field-craft",
+    "level": "Mid",
+    "question": "Apa jebakan CSV dunia nyata dari file kiriman Excel klien (UTF-8 BOM, delimiter `;`, dan tipe angka)?",
+    "shortAnswer": "Excel sering menyisipkan karakter tak terlihat UTF-8 BOM (`\\ufeff`) di awal header kolom pertama, memakai titik koma (`;`) di Windows regional Indonesia/Eropa, dan menghilangkan angka nol di depan nomor HP/NIK (`0812` → `812`).",
+    "answer": "Bug paling bikin pusing saat integrasi klien: `row['id']` tiba-tiba `KeyError` padahal kolomnya jelas bernama `id` — ternyata aslinya `\\ufeffid`! Di Python, selalu buka CSV dengan `encoding='utf-8-sig'` untuk otomatis membuang BOM, lakukan sniffer/deteksi delimiter, dan validasi kolom wajib sebelum memproses baris.",
+    "analogy": "UTF-8 BOM seperti stiker transparan yang menempel di sampul depan dokumen — mata manusia tidak melihatnya, tapi mesin scanner langsung bingung membaca judulnya.",
+    "keyTakeaway": "Selalu strip UTF-8 BOM (`utf-8-sig`), deteksi delimiter (`,` vs `;`), dan perlakukan NIK/No HP/Kode Pos sebagai string, bukan integer.",
+    "tags": [
+      "csv",
+      "excel",
+      "data-hygiene"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Di Python, membuka file CSV ekspor Excel dengan `encoding='utf-8-sig'` otomatis menghapus karakter UTF-8 BOM yang sering merusak nama kolom pertama.",
+      "isTrue": true,
+      "explanation": "Benar! `utf-8-sig` menangani BOM secara transparan sehingga header pertama terbaca bersih."
+    }
+  },
+  {
+    "id": 302,
+    "part": 15,
+    "categoryId": "post-deploy-field-craft",
+    "level": "Senior",
+    "question": "Apa itu CSV Formula Injection saat fitur Export CSV dan bagaimana cara mencegahnya?",
+    "shortAnswer": "Jika input user dimulai dengan `=`, `+`, `-`, atau `@` (mis. `=HYPERLINK(...)` atau `=CMD|...`), Excel dapat mengeksekusinya sebagai formula saat admin membuka file CSV hasil export; cegah dengan sanitasi/prefix karakter aman.",
+    "answer": "Ini celah keamanan nyata pada dashboard admin/finance yang menyediakan tombol 'Export to CSV'. Jika penyerang mengisi nama akun dengan payload formula, saat tim finance mengunduh dan membuka CSV di Excel/Sheets, formula tersebut bisa mencuri data atau mengeksekusi perintah.",
+    "analogy": "Seperti menaruh instruksi kalkulator tersembunyi di kolom nama tamu — begitu akuntan membuka daftar tamu di Excel, Excel mengira itu rumus yang harus dijalankan.",
+    "keyTakeaway": "Saat men-generate CSV export dari input user, awali nilai yang dimulai dengan `=`, `+`, `-`, `@`, `\\t`, atau `\\r` dengan tanda petik tunggal (`'`) atau tab aman.",
+    "tags": [
+      "csv",
+      "security",
+      "export"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "CSV Formula Injection dapat terjadi ketika nilai sel yang dimulai dengan karakter `=` atau `+` dieksekusi sebagai rumus saat dibuka di Excel.",
+      "isTrue": true,
+      "explanation": "Benar! Selalu sanitasi sel yang berawalan karakter formula sebelum mengekspor CSV untuk pengguna."
+    }
+  },
+  {
+    "id": 303,
+    "part": 15,
+    "categoryId": "post-deploy-field-craft",
+    "level": "Mid",
+    "question": "Apa itu Smoke Test dan Post-Deployment Verification Checklist dalam 5 menit pertama setelah release?",
+    "shortAnswer": "Smoke Test adalah pengecekan cepat jalur paling kritikal (login, read, write utama, health check) tepat setelah deploy untuk memastikan tidak ada kerusakan fatal sebelum traffic penuh dialihkan.",
+    "answer": "Jangan langsung menutup laptop begitu CI selesai! 5 menit pertama pasca-deploy adalah jendela emas: cek error rate 5xx, P95/P99 latency, pod restart count, consumer lag, serta jalankan 1 transaksi uji/synthetic check di jalur inti.",
+    "bulletPoints": [
+      "Cek versi aktif (`/version`) sesuai commit yang baru di-merge.",
+      "Pantau grafik 5xx error rate & latency 5–10 menit dibanding baseline sebelum deploy.",
+      "Cek log error baru di Sentry/Datadog yang belum pernah muncul sebelumnya.",
+      "Pastikan tidak ada pod CrashLoopBackOff atau lonjakan memory/CPU."
+    ],
+    "analogy": "Seperti mekanik pesawat yang menyalakan mesin dan mengecek seluruh indikator kokpit setelah ganti suku cadang sebelum pesawat diizinkan terbang membawa penumpang.",
+    "keyTakeaway": "Deployment baru dianggap 'selesai' setelah kamu memverifikasi metrik kesehatan dan versi aktif di produksi — bukan saat tombol Merge diklik.",
+    "tags": [
+      "post-deployment",
+      "smoke-test",
+      "sre"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Smoke Test bertujuan menjalankan seluruh ribuan test case regresi selama 2 jam tepat setelah deployment.",
+      "isTrue": false,
+      "explanation": "Salah! Smoke Test adalah serangkaian pengecekan cepat (hitungan detik–menit) pada jalur paling kritikal untuk memverifikasi sistem tidak rusak fatal."
+    }
+  },
+  {
+    "id": 304,
+    "part": 15,
+    "categoryId": "post-deploy-field-craft",
+    "level": "Mid",
+    "question": "Apa itu Config Drift antara Staging dan Production, dan mengapa sering menyebabkan bug 'Works on Staging'?",
+    "shortAnswer": "Config Drift terjadi saat environment variable, versi dependency, feature flag, atau setting infra di Staging berbeda diam-diam dari Production karena perubahan manual (click-ops).",
+    "answer": "Contoh klasik: seseorang mengubah timeout Nginx atau menambah env var langsung di dashboard cloud Production tanpa mencatatnya di Terraform/Git, sehingga Staging tetap jalan normal sementara Production error saat deploy berikutnya.",
+    "analogy": "Seperti berlatih di dapur simulasi yang kompornya bersuhu 180°C, padahal kompor di restoran asli sudah diputar manual ke 250°C.",
+    "keyTakeaway": "Kelola konfigurasi dan infrastruktur lewat Git (IaC / GitOps) dan jalankan startup validation agar aplikasi langsung fail-fast jika env var wajib kosong.",
+    "tags": [
+      "config-drift",
+      "devops",
+      "staging-prod"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Memvalidasi seluruh environment variables wajib saat startup aplikasi (fail-fast) membantu mendeteksi config drift sebelum traffic user terkena error.",
+      "isTrue": true,
+      "explanation": "Benar! Aplikasi yang langsung gagal start jika config kurang mencegah pod rusak menerima traffic produksi."
+    }
+  },
+  {
+    "id": 305,
+    "part": 15,
+    "categoryId": "post-deploy-field-craft",
+    "level": "Senior",
+    "question": "Mengapa Rollback Kode jauh lebih mudah daripada Rollback Database Migration?",
+    "shortAnswer": "Rollback kode cukup mengembalikan container ke image SHA lama, sedangkan rollback migrasi destruktif (seperti `DROP COLUMN` atau ubah tipe data) bisa menghilangkan data produksi yang terlanjur masuk setelah deploy.",
+    "answer": "Karena itu, aturan emas produksi adalah membuat migrasi DB bersifat **forward-only & backward-compatible** (pola Expand-and-Contract): kode versi N-1 dan versi N harus bisa hidup berdampingan di skema yang sama selama masa transisi.",
+    "analogy": "Rollback kode seperti mengganti kaset lagu lama; rollback `DROP COLUMN` seperti mencoba menyatukan kembali kertas yang sudah masuk mesin penghancur.",
+    "keyTakeaway": "Rancang deployment agar kode bisa di-rollback dalam 1 menit tanpa harus menyentuh atau meng-undo skema database.",
+    "tags": [
+      "rollback",
+      "migration",
+      "deployment"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Menjalankan `DROP COLUMN` dalam rilis yang sama dengan kode baru membuat rollback aplikasi menjadi aman dan instan.",
+      "isTrue": false,
+      "explanation": "Salah! Jika kode perlu di-rollback ke versi lama yang masih membaca kolom tersebut, aplikasi akan langsung crash dan datanya sudah hilang."
+    }
+  },
+  {
+    "id": 306,
+    "part": 15,
+    "categoryId": "post-deploy-field-craft",
+    "level": "Senior",
+    "question": "Apa itu Canary Release, Dark Launch, dan Shadow Traffic untuk verifikasi rilis berisiko tinggi?",
+    "shortAnswer": "Canary mengalihkan 1–5% traffic nyata ke versi baru sambil memantau metrik; Dark Launch men-deploy fitur nonaktif di balik flag; Shadow Traffic menduplikasi traffic produksi ke versi baru secara diam-diam tanpa mengirim responsnya ke user.",
+    "answer": "Shadow Traffic sangat ampuh saat menulis ulang algoritma pricing atau migrasi database: kamu bisa membandingkan hasil & latency versi baru melawan versi lama menggunakan 100% beban traffic nyata dengan risiko 0% bagi pengguna!",
+    "analogy": "Shadow Traffic seperti melatih kasir baru menghitung belanjaan di mesin latihan paralel menggunakan struk pelanggan nyata — salah hitung tidak merugikan pelanggan sedikit pun.",
+    "keyTakeaway": "Untuk refactor backend berisiko tinggi, gunakan Shadow Traffic atau Canary 5% sebelum rollout 100%.",
+    "tags": [
+      "canary",
+      "shadow-traffic",
+      "release"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Shadow Traffic mengirim salinan request produksi ke versi layanan baru untuk menguji performa dan akurasi tanpa mengembalikan respons versi baru tersebut ke pengguna.",
+      "isTrue": true,
+      "explanation": "Benar! Respons yang diterima pengguna tetap berasal dari versi produksi stabil sambil versi baru divalidasi di belakang layar."
+    }
+  },
+  {
+    "id": 307,
+    "part": 15,
+    "categoryId": "post-deploy-field-craft",
+    "level": "Mid",
+    "question": "Bagaimana memverifikasi apakah cron job / background worker terbaru benar-benar sudah berjalan di produksi?",
+    "shortAnswer": "Cek log terstruktur berisi `job_name`, `git_sha`, `rows_processed`, dan `duration_ms`, pantau metrik last-success timestamp (dead man's switch), serta pastikan tidak ada stuck job di queue atau DLQ.",
+    "answer": "Berbeda dari HTTP API yang langsung terlihat saat dipanggil, background job sering 'gagal diam-diam' (silent failure). Pasang alert *Dead Man's Switch* (mis. jika job harian tidak melapor sukses sebelum jam 07:00, kirim alert otomatis).",
+    "analogy": "Seperti satpam keliling yang wajib menempelkan kartu di pos cek tiap jam — kalau tidak ada laporan masuk, sistem langsung tahu ada yang tidak beres.",
+    "keyTakeaway": "Untuk cron & worker, pantau bukan hanya error, tapi juga ketiadaan sinyal sukses (heartbeat / dead man's switch).",
+    "tags": [
+      "workers",
+      "monitoring",
+      "post-deployment"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Alert Dead Man's Switch berguna untuk mendeteksi cron job yang gagal berjalan sama sekali (silent failure) karena tidak ada laporan sukses dalam rentang waktu tertentu.",
+      "isTrue": true,
+      "explanation": "Benar! Jika worker mati total sebelum sempat menulis log error, dead man's switch tetap akan membunyikan alert."
+    }
+  },
+  {
+    "id": 308,
+    "part": 16,
+    "categoryId": "fde-sdlc-client",
+    "level": "Junior",
+    "question": "Apa peran Forward Deployed Engineer (FDE) dan bedanya dengan Software Engineer (SWE) murni?",
+    "shortAnswer": "FDE adalah software engineer yang bekerja langsung di garis depan bersama klien untuk mengurai masalah bisnis yang ambigu, mengintegrasikan produk ke lingkungan klien yang berantakan, dan membawa feedback nyata kembali ke tim Core Product.",
+    "answer": "Jika SWE inti fokus membangun platform generik jangka panjang, FDE fokus pada *time-to-value* di lapangan: menerjemahkan kebutuhan operasional klien, membangun integrasi/prototype cepat, mendebug data/infra klien secara langsung, dan memastikan solusi benar-benar dipakai end-user.",
+    "analogy": "Core SWE seperti perancang mesin pesawat di pabrik; FDE seperti insinyur penerbangan lapangan yang memastikan pesawat itu berhasil terbang mulus di bandara berkabut dengan landasan terbatas.",
+    "keyTakeaway": "FDE dinilai dari dua hal sekaligus: ketajaman teknis (coding, data, integrasi) DAN empati komunikasi/ownership terhadap hasil bisnis klien.",
+    "tags": [
+      "fde",
+      "career",
+      "client-eng"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Peran Forward Deployed Engineer (FDE) hanya melakukan presentasi sales tanpa menulis kode produksi atau menangani integrasi sistem.",
+      "isTrue": false,
+      "explanation": "Salah! FDE adalah engineer hands-on yang menulis kode, membangun pipeline/integrasi, mendebug produksi, sekaligus berinteraksi langsung dengan klien."
+    }
+  },
+  {
+    "id": 309,
+    "part": 16,
+    "categoryId": "fde-sdlc-client",
+    "level": "Mid",
+    "question": "Bagaimana cara FDE melakukan Requirement Discovery saat klien hanya menyampaikan keluhan bisnis yang samar?",
+    "shortAnswer": "Gunakan kerangka 4 lapis: klarifikasi Mission (target bisnis terukur), pahami User (siapa yang klik setiap hari), audit Data (seberapa kotor/tersebar datanya), baru rancang MVP iteratif.",
+    "answer": "Klien sering bilang 'kami butuh AI dashboard untuk logistik' padahal akar masalahnya adalah data Excel antar-gudang terlambat 3 hari. Jangan langsung mendesain arsitektur rumit sebelum mengonfirmasi metrik sukses, pengguna nyata, dan kondisi data asli di lapangan.",
+    "bulletPoints": [
+      "Mission: 'Keberhasilan 90 hari ke depan diukur dari angka apa?'",
+      "User: 'Siapa operator harian yang akan memakai alat ini dan apa SOP mereka sekarang?'",
+      "Data: 'Sumber data aslinya di mana, seberapa sering update, dan seberapa kotor?'",
+      "Constraints: 'Apa batasan keamanan, on-prem/cloud, dan SLA?'"
+    ],
+    "analogy": "Seperti dokter spesialis: jangan langsung memberi resep obat sebelum menanyakan gejala, riwayat alergi, dan mengecek hasil lab pasien.",
+    "keyTakeaway": "Di interview FDE, selalu mulai dengan 2–3 pertanyaan klarifikasi bisnis, user, dan data sebelum menggambar arsitektur.",
+    "tags": [
+      "fde",
+      "discovery",
+      "decomposition"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Saat menghadapi masalah klien yang samar di interview FDE, langkah pertama terbaik adalah langsung mengusulkan arsitektur microservices lengkap tanpa bertanya dulu.",
+      "isTrue": false,
+      "explanation": "Salah! Selalu mulai dari discovery: klarifikasi tujuan bisnis, profil end-user, kondisi data nyata, dan batasan keamanan."
+    }
+  },
+  {
+    "id": 310,
+    "part": 16,
+    "categoryId": "fde-sdlc-client",
+    "level": "Mid",
+    "question": "Bagaimana menyusun tahapan SDLC iteratif (MVP → Pilot → Production) yang efektif di proyek klien?",
+    "shortAnswer": "Hindari waterfall 6 bulan tanpa feedback; rilis MVP kecil dalam 1–2 minggu untuk membuktikan nilai dengan data nyata, lanjutkan pilot ke 1 tim kecil sambil melengkapi automasi & keamanan, lalu rollout bertahap ke seluruh organisasi.",
+    "answer": "Klien enterprise sering kehilangan kepercayaan jika tidak melihat hasil nyata selama berbulan-bulan. Pendekatan SDLC iteratif meminimalkan risiko salah bangun karena user asli langsung memberi umpan balik sejak minggu kedua.",
+    "bulletPoints": [
+      "Fase 1 (Minggu 1–2): Thin-slice MVP (mis. read-only view dengan sampel CSV/API) untuk validasi workflow.",
+      "Fase 2 (Minggu 3–6): Otomasi pipeline, auth/RBAC, testing, CI/CD, dan pilot ke 10–20 user percontohan.",
+      "Fase 3 (Bulan 2+): Rollout penuh, monitoring/alerting, runbook, dan handover."
+    ],
+    "analogy": "Daripada membangun stadion penuh lalu baru tahu rumputnya salah jenis, uji dulu di satu lapangan latihan kecil bersama pemain aslinya.",
+    "keyTakeaway": "Deliver thin vertical slice lebih awal agar asumsi bisnis dan kualitas data teruji di minggu pertama, bukan bulan keenam.",
+    "tags": [
+      "sdlc",
+      "mvp",
+      "fde"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Dalam proyek FDE, membangun seluruh fitur selama 9 bulan sebelum ditunjukkan ke end-user lebih aman daripada merilis MVP kecil di minggu ke-2.",
+      "isTrue": false,
+      "explanation": "Salah! SDLC iteratif (MVP → Pilot → Full Rollout) jauh lebih aman karena cepat memvalidasi asumsi bisnis dan data nyata."
+    }
+  },
+  {
+    "id": 311,
+    "part": 16,
+    "categoryId": "fde-sdlc-client",
+    "level": "Mid",
+    "question": "Bagaimana cara melakukan Pushback yang profesional saat VP klien meminta fitur custom mendadak (Scope Creep)?",
+    "shortAnswer": "Jangan langsung bilang 'tidak bisa' atau langsung mengiyakan tanpa pikir panjang: validasi urgensi bisnisnya, transparan soal dampak timeline/stabilitas, lalu tawarkan 2 opsi terukur (workaround cepat vs masuk sprint berikutnya).",
+    "answer": "FDE harus menjaga hubungan baik sekaligus melindungi stabilitas produksi. Contoh respons efektif: 'Saya paham fitur ini penting untuk rapat minggu depan. Kalau kita paksakan masuk rilis besok tanpa uji penuh, ada risiko mengganggu alur checkout. Opsi A: kita sediakan export laporan manual untuk rapat minggu depan; Opsi B: kita tunda fitur X agar fitur ini masuk dengan testing lengkap.'",
+    "analogy": "Seperti pilot yang menjelaskan dengan tenang mengapa pesawat perlu memutar 10 menit demi menghindari badai — penumpang tetap merasa didengar dan keselamatannya dijaga.",
+    "keyTakeaway": "Ubah penolakan ('No') menjadi pilihan trade-off yang transparan ('Yes, if...' / Opsi A vs Opsi B) agar klien ikut memegang keputusan.",
+    "tags": [
+      "client-interaction",
+      "pushback",
+      "fde"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Cara terbaik menangani permintaan fitur dadakan dari klien adalah langsung mengiyakan semua permintaan tanpa membahas dampaknya pada kualitas atau jadwal.",
+      "isTrue": false,
+      "explanation": "Salah! Mengiyakan secara buta memicu burnout dan outage produksi; jelaskan trade-off-nya secara transparan dan tawarkan opsi bertahap."
+    }
+  },
+  {
+    "id": 312,
+    "part": 16,
+    "categoryId": "fde-sdlc-client",
+    "level": "Mid",
+    "question": "Bagaimana menangani De-escalation saat klien menuduh sistem kita rusak padahal data upstream mereka yang berubah?",
+    "shortAnswer": "Gunakan pola 3 langkah: Validate (empati terhadap dampak bisnis mereka), Diagnose bersama secara objektif lewat bukti log/payload, lalu Pivot ke solusi mitigasi cepat + guardrail jangka panjang (schema validation / data contract).",
+    "answer": "Saat situasi panas, berdebat 'itu salah tim kalian' hanya memperburuk kepercayaan. Fokuskan energi ke pemulihan layanan: tunjukkan timestamp & payload di log tanpa nada menyalahkan, perbaiki atau aktifkan fallback agar operasional klien jalan lagi, lalu sepakati mekanisme validasi agar tidak terulang.",
+    "analogy": "Saat dapur berasap, padamkan api dulu bersama-sama dan pastikan tamu tetap terlayani — baru setelah tenang diskusikan SOP agar kompor tidak lupa dimatikan lagi.",
+    "keyTakeaway": "Blameless collaboration berlaku juga ke klien: empati dulu, tunjukkan fakta log dengan tenang, lalu fokus pada solusi.",
+    "tags": [
+      "de-escalation",
+      "incident",
+      "fde"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Saat klien marah karena pipeline gagal akibat perubahan format CSV dari sisi mereka, respons terbaik adalah langsung membuktikan kesalahan mereka dengan nada defensif.",
+      "isTrue": false,
+      "explanation": "Salah! Validasi dulu dampak bisnis mereka, tunjukkan bukti log secara objektif tanpa menyalahkan, lalu fokus ke mitigasi cepat dan pencegahan."
+    }
+  },
+  {
+    "id": 313,
+    "part": 16,
+    "categoryId": "fde-sdlc-client",
+    "level": "Senior",
+    "question": "Aplikasi sudah live 90 hari di klien tapi adopsi user hanya 12%. Bagaimana FDE mendiagnosis dan memperbaikinya?",
+    "shortAnswer": "Jangan hanya melihat metrik server; duduk langsung bersama end-user (shadowing), cek funnel analytics untuk melihat titik drop-off, periksa kualitas data, lalu potong friksi UX terbesar dalam iterasi cepat.",
+    "answer": "Adopsi rendah biasanya bukan karena server down, melainkan: (1) alur kerja aplikasi tidak cocok dengan SOP nyata user sehingga mereka balik ke Excel, (2) data di dashboard dianggap tidak akurat/telat sehingga user tidak percaya, atau (3) terlalu banyak klik / butuh login berulang.",
+    "analogy": "Seperti membangun jembatan penyeberangan megah tapi sepi karena tangganya terlalu curam dan letaknya 300 meter dari halte — kamu harus turun ke jalan melihat kebiasaan pejalan kaki.",
+    "keyTakeaway": "Software yang tidak dipakai tidak menghasilkan nilai — observasi langsung (user shadowing) sering mengungkap masalah dalam 30 menit.",
+    "tags": [
+      "adoption",
+      "product-mindset",
+      "fde"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Jika adopsi aplikasi di klien sangat rendah meski uptime 99.9%, FDE perlu mengamati workflow harian end-user dan mengecek kepercayaan mereka terhadap akurasi data.",
+      "isTrue": true,
+      "explanation": "Benar! Masalah adopsi paling sering berasal dari friksi UX, ketidaksesuaian SOP, atau ketidakpercayaan terhadap data."
+    }
+  },
+  {
+    "id": 314,
+    "part": 16,
+    "categoryId": "fde-sdlc-client",
+    "level": "Senior",
+    "question": "Bagaimana merancang integrasi ke lingkungan enterprise klien yang berantakan (on-prem SQL, SFTP CSV, API tak stabil)?",
+    "shortAnswer": "Pasang lapisan Anti-Corruption / Adapter Layer yang memisahkan format kotor klien dari domain model inti kita, lengkapi dengan schema validation, idempotency, retry + backoff, dan Dead Letter Queue untuk baris rusak.",
+    "answer": "Lingkungan klien jarang serapi textbook: SFTP bisa terlambat 2 jam, kolom CSV bisa berubah urutan, dan API legacy bisa down tiap tengah malam. Dengan adapter terisolasi + staging/quarantine table, 1 baris rusak di CSV tidak menggagalkan seluruh file dan mudah di-replay setelah diperbaiki.",
+    "analogy": "Seperti memasang stabilizer dan filter air di pintu masuk rumah agar arus listrik naik-turun atau air keruh dari luar tidak merusak peralatan elektronik di dalam rumah.",
+    "keyTakeaway": "Asumsikan semua input dari sistem eksternal klien bisa kotor, duplikat, atau terlambat — rancang ingestion yang defensif dan mudah di-replay.",
+    "tags": [
+      "integration",
+      "anti-corruption",
+      "fde"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Anti-Corruption Layer (adapter) melindungi model domain inti aplikasi dari format data legacy klien yang tidak konsisten.",
+      "isTrue": true,
+      "explanation": "Benar! Semua translasi dan sanitasi data kotor terisolasi di adapter sehingga sistem inti tetap bersih."
+    }
+  },
+  {
+    "id": 315,
+    "part": 16,
+    "categoryId": "fde-sdlc-client",
+    "level": "Mid",
+    "question": "Apa tahapan inti SDLC dan jebakan paling umum di setiap tahapnya?",
+    "shortAnswer": "SDLC mencakup Requirements → Design → Implementation → Testing → Deployment → Maintenance; jebakan terbesarnya adalah melewatkan validasi requirement di awal dan mengabaikan observability serta maintenance pasca-rilis.",
+    "answer": "Biaya memperbaiki kesalahan yang ditemukan saat Production bisa 10x–50x lebih mahal dibanding saat tahap Design/Requirement. Engineer yang matang melihat SDLC sebagai siklus umpan balik berkelanjutan (continuous feedback), bukan serah-terima kaku antar divisi.",
+    "bulletPoints": [
+      "Requirements: ambigu / tidak bicara ke end-user.",
+      "Design: over-engineering atau lupa non-functional requirements (auth, scale, failure).",
+      "Testing: hanya test happy-path, lupa edge case & data kotor.",
+      "Deployment & Maintenance: tidak ada rollback plan, alert, atau monitoring pasca-rilis."
+    ],
+    "analogy": "SDLC seperti membangun dan merawat gedung: 80% biaya sepanjang umur gedung ada pada operasional & perawatan setelah diresmikan, bukan cuma saat mengecor beton.",
+    "keyTakeaway": "Shift-left quality (tangkap bug sedini mungkin di Design/CI) dan perlakukan Maintenance/Observability sebagai warga kelas satu SDLC.",
+    "tags": [
+      "sdlc",
+      "engineering-process",
+      "fundamentals"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Dalam SDLC, biaya memperbaiki kesalahan desain umumnya paling murah ketika baru ditemukan di lingkungan Production.",
+      "isTrue": false,
+      "explanation": "Salah! Semakin akhir bug ditemukan (apalagi di Production), semakin mahal biaya perbaikan, dampak bisnis, dan risikonya."
+    }
+  },
+  {
+    "id": 316,
+    "part": 16,
+    "categoryId": "fde-sdlc-client",
+    "level": "Mid",
+    "question": "Bagaimana menyeimbangkan 'Quick Prototype untuk Pilot Klien' vs 'Production-Grade Code'?",
+    "shortAnswer": "Bangun prototype secara eksplisit terisolasi (time-boxed, di balik feature flag atau repo/modul terpisah) untuk memvalidasi nilai bisnis cepat, lalu jadwalkan hardening (testing, error handling, observability, security) sebelum masuk ke traffic produksi penuh.",
+    "answer": "Bahaya terbesar di FDE adalah 'temporary prototype' yang diam-diam menjadi sistem produksi permanen selama 2 tahun tanpa test dan tanpa alert. Selalu bedakan kontrak ekspektasi: Pilot = validasi nilai; Production = SLA, keamanan, dan maintainability.",
+    "analogy": "Seperti rumah contoh dari tripleks di pameran properti: sangat bagus untuk menguji selera pembeli dalam 1 minggu, tapi jangan pernah langsung dihuni tanpa membangun pondasi beton dulu.",
+    "keyTakeaway": "Kecepatan prototype itu aset, selama ada gerbang 'Production Readiness Checklist' sebelum dibuka ke seluruh pengguna.",
+    "tags": [
+      "prototyping",
+      "tech-debt",
+      "fde"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Prototype cepat untuk pilot klien sebaiknya selalu dipisahkan ekspektasinya dan melewati hardening (testing, security, monitoring) sebelum dibuka untuk produksi penuh.",
+      "isTrue": true,
+      "explanation": "Benar! Tanpa tahap hardening, prototype cepat berubah menjadi sumber insiden produksi berkepanjangan."
+    }
+  },
+  {
+    "id": 317,
+    "part": 16,
+    "categoryId": "fde-sdlc-client",
+    "level": "Senior",
+    "question": "Kapan permintaan klien sebaiknya dibuat sebagai konfigurasi kustom vs diusulkan ke Core Product Roadmap?",
+    "shortAnswer": "Jika permintaan sangat spesifik hanya untuk 1 klien (format laporan unik/SOP khusus), jadikan konfigurasi atau plugin terisolasi; jika pola yang sama muncul di 2–3+ klien, abstraksikan dan dorong masuk ke Core Product Roadmap.",
+    "answer": "Menaruh terlalu banyak `if (client === 'ACME')` di dalam core codebase akan menghancurkan maintainability produk. FDE yang hebat mengenali pola berulang lintas klien lalu merumuskan proposal abstraksi bersih ke tim Core Product.",
+    "analogy": "Jangan memodifikasi mesin mobil standar pabrik hanya karena 1 pembeli ingin warna jok khusus — cukup sediakan opsi sarung jok (config), kecuali semua pembeli mulai meminta fitur yang sama (masuk standar pabrik).",
+    "keyTakeaway": "Hindari hardcoding `if (tenantId === ...)` di core logic — gunakan config/extensibility point, dan generalisasikan pola yang berulang lintas klien.",
+    "tags": [
+      "product-engineering",
+      "multi-tenant",
+      "fde"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Menambahkan banyak percabangan `if (clientName === 'X')` langsung di dalam core business logic adalah praktik terbaik untuk mendukung banyak klien enterprise.",
+      "isTrue": false,
+      "explanation": "Salah! Itu menciptakan codebase rapuh yang sulit diuji dan di-scale; gunakan konfigurasi, feature flags, atau extension points."
+    }
+  },
+  {
+    "id": 318,
+    "part": 16,
+    "categoryId": "fde-sdlc-client",
+    "level": "Mid",
+    "question": "Apa yang perlu disiapkan FDE saat Handover agar proyek tetap berjalan stabil setelah FDE pindah ke klien baru?",
+    "shortAnswer": "Siapkan Runbook operasional (cara restart, cek log, tangani DLQ), dashboard monitoring & alert yang actionable, dokumentasi arsitektur/kontrak integrasi, serta sesi knowledge transfer dengan tim support/klien.",
+    "answer": "Kesuksesan FDE bukan diukur dari seberapa bergantungnya klien pada dirimu secara pribadi, melainkan seberapa mandiri sistem itu berjalan setelah kamu selesai melakukan deployment.",
+    "analogy": "Seperti arsitek yang menyerahkan gedung lengkap dengan cetak biru jalur listrik, buku panduan genset, dan pelatihan teknisi gedung.",
+    "keyTakeaway": "Deployment yang sehat selalu diakhiri dengan Runbook + Alerting + Knowledge Transfer, bukan ketergantungan pada satu orang.",
+    "tags": [
+      "handover",
+      "runbook",
+      "fde"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Runbook operasional yang menjelaskan langkah mitigasi insiden umum adalah bagian penting dari handover proyek FDE.",
+      "isTrue": true,
+      "explanation": "Benar! Runbook memungkinkan tim support atau engineer lain menangani insiden rutin tanpa harus selalu menghubungi pembuat awal."
+    }
+  },
+  {
+    "id": 319,
+    "part": 16,
+    "categoryId": "fde-sdlc-client",
+    "level": "Mid",
+    "question": "Bagaimana menerjemahkan masalah teknis ke stakeholder non-teknis (bisnis/eksekutif) secara efektif?",
+    "shortAnswer": "Mulai dari dampak bisnis dan risiko (uang, waktu, pengalaman pelanggan), hindari jargon mentah tanpa konteks, lalu sajikan rekomendasi jelas beserta pilihan trade-off-nya.",
+    "answer": "Alih-alih berkata 'Connection pool PgBouncer kita saturasi karena N+1 query di ORM', katakan: 'Halaman checkout melambat 4 detik saat jam ramai sehingga berisiko menurunkan konversi; kami butuh 2 hari perbaikan query agar kembali di bawah 300ms.'",
+    "analogy": "Eksekutif ingin tahu kapan pesawat mendarat dan apakah cuaca aman — bukan detail tekanan oli di silinder nomor 4.",
+    "keyTakeaway": "Rumus komunikasi eksekutif: **Dampak Bisnis → Opsi & Trade-off → Rekomendasi & Estimasi**.",
+    "tags": [
+      "communication",
+      "stakeholders",
+      "fde"
+    ],
+    "source": "curated-bonus",
+    "trivia": {
+      "statement": "Saat melapor ke stakeholder bisnis, menjelaskan dampak pengguna dan opsi solusi lebih efektif dibanding memaparkan detail stack trace mentah.",
+      "isTrue": true,
+      "explanation": "Benar! Bahasa dampak bisnis membantu stakeholder mengambil keputusan prioritas dengan cepat."
+    }
   }
 ]

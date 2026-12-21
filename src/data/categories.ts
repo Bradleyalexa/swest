@@ -34,12 +34,20 @@ export const CLUSTERS: ClusterMeta[] = [
       "System design, microservices, caching, Kafka/RabbitMQ, konsensus, dan sistem terdistribusi.",
   },
   {
-    id: "devops-prod-ai",
+    id: "deployment-monitoring",
     order: 5,
-    title: "DevOps, Production & AI Engineering",
-    shortTitle: "DevOps & AI",
+    title: "Deployment, Post-Deployment & Monitoring",
+    shortTitle: "Deploy & Ops",
     description:
-      "Docker/Kubernetes, CI/CD, observability, debugging produksi, dan AI/LLM Engineering.",
+      "Docker/Kubernetes, CI/CD, verifikasi release staging/prod, observability, CSV/file streaming, dan production craft.",
+  },
+  {
+    id: "fde-sdlc-ai",
+    order: 6,
+    title: "FDE, SDLC & AI Engineering",
+    shortTitle: "FDE & AI",
+    description:
+      "Forward Deployed Engineering, client interaction, SDLC decomposition, enterprise integration, dan AI/LLM Engineering.",
   },
 ];
 
@@ -182,7 +190,7 @@ export const CATEGORIES: CategoryMeta[] = [
   },
   {
     id: "devops-infra",
-    clusterId: "devops-prod-ai",
+    clusterId: "deployment-monitoring",
     part: 9,
     title: "DevOps, Deployment & Infra",
     shortTitle: "DevOps & Infra",
@@ -194,7 +202,7 @@ export const CATEGORIES: CategoryMeta[] = [
   },
   {
     id: "monitoring-prod",
-    clusterId: "devops-prod-ai",
+    clusterId: "deployment-monitoring",
     part: 10,
     title: "Monitoring & Production Eng",
     shortTitle: "Observability",
@@ -205,16 +213,40 @@ export const CATEGORIES: CategoryMeta[] = [
     iconName: "Activity",
   },
   {
+    id: "post-deploy-field-craft",
+    clusterId: "deployment-monitoring",
+    part: 15,
+    title: "Post-Deployment & Field Craft",
+    shortTitle: "Post-Deploy & CSV",
+    description:
+      "Verifikasi rilis staging/prod, immutable SHA, smoke test, parsing CSV (koma/RFC 4180), dan streaming file besar tanpa OOM.",
+    color: "stone",
+    accentHex: "#c2410c",
+    iconName: "Rocket",
+  },
+  {
     id: "ai-llm-engineering",
-    clusterId: "devops-prod-ai",
+    clusterId: "fde-sdlc-ai",
     part: 14,
     title: "AI & LLM Engineering",
     shortTitle: "AI / LLM Eng",
     description:
       "Tokens, embeddings, RAG, structured outputs, tool calling/agents, evals, guardrails, dan MCP.",
     color: "stone",
-    accentHex: "#c2410c",
+    accentHex: "#57534e",
     iconName: "Sparkles",
+  },
+  {
+    id: "fde-sdlc-client",
+    clusterId: "fde-sdlc-ai",
+    part: 16,
+    title: "FDE, SDLC & Client Engineering",
+    shortTitle: "FDE & SDLC",
+    description:
+      "Client discovery, pushback scope creep, de-escalation insiden, SDLC iteratif, dan integrasi sistem enterprise klien.",
+    color: "stone",
+    accentHex: "#c2410c",
+    iconName: "Users",
   },
 ];
 

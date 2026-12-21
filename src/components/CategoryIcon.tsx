@@ -9,9 +9,11 @@ import {
   Globe,
   Layers,
   Layout,
+  Rocket,
   Server,
   ShieldCheck,
   Sparkles,
+  Users,
   Workflow,
 } from "lucide-react";
 import { CategoryMeta } from "@/data/types";
@@ -52,5 +54,9 @@ export function CategoryIcon({
       return <Layout className={className} />;
     case "Sparkles":
       return <Sparkles className={className} />;
+    case "Rocket":
+      return <Rocket className={className} />;
+    case "Users":
+      return <Users className={className} />;
   }
 }

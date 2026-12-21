@@ -15,7 +15,8 @@ export interface StudyCase {
     | "Architecture"
     | "Security"
     | "Concurrency"
-    | "Data & Infra";
+    | "Data & Infra"
+    | "FDE & Deploy";
   level: Exclude<EngineerLevel, "Advanced">;
   title: string;
   scenario: string;
@@ -34,6 +35,7 @@ export const CASE_DOMAINS = [
   "Security",
   "Concurrency",
   "Data & Infra",
+  "FDE & Deploy",
 ] as const;
 
 export const STUDY_CASES: StudyCase[] = [
@@ -1063,5 +1065,208 @@ export const STUDY_CASES: StudyCase[] = [
     ],
     proTip:
       "Selalu pisahkan kredensial user DB khusus reporting (`readonly_analytics`) dengan batas `statement_timeout = '30s'` agar satu query lupa `WHERE` tidak menghabiskan CPU replica.",
+  },
+  {
+    id: 21,
+    domain: "FDE & Deploy",
+    level: "Mid",
+    title: "Memastikan Perubahan Kode Benar-Benar Sudah Live di Staging / Production",
+    scenario:
+      "Kamu baru saja merge hotfix ke branch main dan pipeline CI/CD selesai hijau. Namun QA/user melaporkan bug-nya masih terasa. Kamu perlu membuktikan secara pasti apakah kode baru sudah melayani traffic di Staging/Prod.",
+    question:
+      "Kombinasi pengecekan lapangan mana yang paling andal untuk memverifikasi deployment?",
+    options: [
+      {
+        id: "A",
+        label: "Cek commit SHA aktif di `/version` atau header `X-App-Version` + cek image digest & `rollout status` di orchestrator + cek `service.version` di log/Sentry + smoke test (bypass CDN cache)",
+        isRecommended: true,
+        feedback:
+          "Tepat! Ini membuktikan artefak yang benar sudah berjalan di runtime, menerima traffic, dan bukan respons lama dari CDN/pod usang.",
+      },
+      {
+        id: "B",
+        label: "Cukup lihat tanda centang hijau di GitHub Actions / GitLab CI — kalau hijau pasti sudah live",
+        isRecommended: false,
+        feedback:
+          "Jebakan umum! CI hijau sering kali hanya berarti build/push selesai, sementara pod di cluster bisa saja CrashLoopBackOff atau tertahan readiness probe.",
+      },
+      {
+        id: "C",
+        label: "Cek apakah file sudah berubah di branch `main` GitHub",
+        isRecommended: false,
+        feedback:
+          "Kode di Git tidak menjamin deployment sudah selesai atau environment sedang menjalankan commit tersebut.",
+      },
+      {
+        id: "D",
+        label: "Restart manual semua server produksi sampai bug-nya terasa hilang",
+        isRecommended: false,
+        feedback:
+          "Restart membabi-buta justru berisiko menyebabkan downtime dan tidak menjelaskan apakah image yang ditarik benar-benar versi baru.",
+      },
+    ],
+    bestPractice:
+      "Biasakan menanamkan **immutable Git Commit SHA** saat build (bukan tag `:latest`), mengeksposnya di endpoint `/version` atau header `X-App-Version`, serta menempelkan `service.version` pada setiap log & Sentry release.",
+    pros: [
+      "Dalam hitungan detik kamu bisa membedakan masalah 'belum ter-deploy', 'kena cache CDN', atau 'fix-nya memang belum menyelesaikan bug'.",
+      "Rollback deterministik karena setiap rilis punya SHA yang jelas.",
+    ],
+    cons: [
+      "Perlu disiplin konfigurasi build-args CI/CD sejak awal (usaha kecil 15 menit, manfaat seumur proyek).",
+    ],
+    proTip:
+      "Jangan tampilkan detail sensitif (versi OS/library) di endpoint `/version` publik — cukup commit SHA pendek (`489ec32`) dan environment name.",
+  },
+  {
+    id: 22,
+    domain: "FDE & Deploy",
+    level: "Mid",
+    title: "Memproses File CSV 10GB Tanpa OOM & Menangani Koma di Dalam Teks",
+    scenario:
+      "Klien mengirim file CSV transaksi harian berukuran 10GB ke SFTP. Beberapa kolom alamat mengandung koma (`\"Jl. Thamrin, Jakarta\"`) dan container worker kamu hanya punya RAM 512MB.",
+    question:
+      "Cara memproses file CSV ini yang paling aman dari OOM dan bug pergeseran kolom adalah?",
+    options: [
+      {
+        id: "A",
+        label: "Baca secara streaming line-by-line dengan parser standar RFC 4180 (`csv.DictReader` / `csv-parse`), proses dalam micro-batch 1.000 baris (backpressure), dan insert bulk/COPY ke DB",
+        isRecommended: true,
+        feedback:
+          "Tepat! RAM tetap konstan ~30MB meski file 10GB, koma di dalam tanda kutip tertangani rapi oleh parser RFC 4180, dan throughput tetap sangat tinggi.",
+      },
+      {
+        id: "B",
+        label: "Muat seluruh file dengan `fs.readFileSync()` / `pandas.read_csv()` lalu pecah tiap baris dengan `.split(',')`",
+        isRecommended: false,
+        feedback:
+          "Dua bencana sekaligus: container 512MB langsung mati OOMKilled, dan `.split(',')` akan memecah `\"Jl. Thamrin, Jakarta\"` menjadi dua kolom berbeda!",
+      },
+      {
+        id: "C",
+        label: "Naikkan RAM container menjadi 32GB supaya `readFileSync` muat",
+        isRecommended: false,
+        feedback:
+          "Boros biaya infrastruktur dan akan jebol lagi begitu ukuran file klien tumbuh menjadi 40GB bulan depan.",
+      },
+      {
+        id: "D",
+        label: "Hapus semua tanda koma di dalam file pakai `replace(',', '')` sebelum diparsing",
+        isRecommended: false,
+        feedback:
+          "Menghapus koma akan menghancurkan delimiter kolom CSV itu sendiri!",
+      },
+    ],
+    bestPractice:
+      "Selalu perlakukan file besar dengan **Streaming + Backpressure + Micro-Batching** (RAM O(1)), gunakan **RFC 4180 CSV parser** (jangan pernah `.split(',')`), tangani UTF-8 BOM (`utf-8-sig`), dan kirim baris yang gagal validasi ke tabel/file *quarantine/DLQ* agar 1 baris kotor tidak menghentikan 10 juta baris lainnya.",
+    pros: [
+      "Penggunaan memori konstan O(1) — jalan mulus di container 512MB untuk file puluhan GB.",
+      "Aman dari koma, tanda kutip ganda, dan newline di dalam teks.",
+      "Mudah ditambahkan checkpoint nomor baris agar bisa resume jika worker restart.",
+    ],
+    cons: [
+      "Perlu perhatian ekstra pada penanganan partial failure (catat batch/offset yang sudah sukses agar idempotent saat rerun).",
+    ],
+    proTip:
+      "Jika ditanya di interview cara proses CSV tanpa memuat ke memori, sebutkan 3 kata kunci emas: **Streaming (generator / ReadStream)**, **Backpressure**, dan **RFC 4180 Parser + Micro-batch DB COPY**.",
+  },
+  {
+    id: 23,
+    domain: "FDE & Deploy",
+    level: "Mid",
+    title: "FDE Pushback: VP Klien Minta Fitur Custom Mendadak Sebelum Rilis",
+    scenario:
+      "Dua hari sebelum jadwal go-live, VP klien menelepon dan meminta tambahan fitur integrasi laporan kustom baru agar langsung masuk rilis minggu ini — padahal belum pernah diuji dan berisiko mengganggu modul utama.",
+    question: "Respons FDE mana yang paling profesional dan efektif?",
+    options: [
+      {
+        id: "A",
+        label: "Validasi urgensi bisnisnya, jelaskan risiko stabilitas jika dipaksakan tanpa uji penuh, lalu tawarkan 2 opsi terukur (mis. export sementara untuk minggu ini + implementasi penuh teruji di sprint berikutnya)",
+        isRecommended: true,
+        feedback:
+          "Tepat! Klien merasa didengar, kualitas produksi tetap terlindungi, dan mereka tetap mendapat solusi praktis untuk kebutuhan mendesaknya.",
+      },
+      {
+        id: "B",
+        label: "Langsung iyakan dan lembur sampai pagi tanpa testing demi menyenangkan VP klien",
+        isRecommended: false,
+        feedback:
+          "Jika rilis hari Jumat crash di produksi, kepercayaan klien justru hancur lebih parah dibanding menunda 1 fitur tambahan.",
+      },
+      {
+        id: "C",
+        label: "Tolak mentah-mentah: 'Tidak bisa, itu di luar kontrak dan sprint sudah dikunci'",
+        isRecommended: false,
+        feedback:
+          "Terlalu kaku dan defensif — merusak kemitraan tanpa membantu klien mencari jalan keluar untuk masalah bisnisnya.",
+      },
+      {
+        id: "D",
+        label: "Diam saja dan pura-pura tidak dengar sampai rilis selesai",
+        isRecommended: false,
+        feedback:
+          "Menghindari komunikasi dengan stakeholder kunci adalah kesalahan fatal bagi seorang FDE.",
+      },
+    ],
+    bestPractice:
+      "Prinsip FDE saat menghadapi scope creep: **Empathy first, transparent trade-offs, options over flat 'no'**. Biarkan klien melihat risiko nyata dan memilih antara Opsi A (workaround cepat & aman) atau Opsi B (geser jadwal rilis).",
+    pros: [
+      "Menjaga stabilitas go-live sekaligus mempertahankan kepercayaan eksekutif klien.",
+      "Mengubah percakapan dari 'konflik' menjadi 'kolaborasi prioritas bersama'.",
+    ],
+    cons: [
+      "Membutuhkan ketenangan dan persiapan data dampak yang jelas saat berbicara di bawah tekanan.",
+    ],
+    proTip:
+      "Kalimat ampuh untuk interview FDE: *'I want to make sure your Monday meeting has the numbers you need without putting our Friday launch at risk. Here are two options we can do...'*",
+  },
+  {
+    id: 24,
+    domain: "FDE & Deploy",
+    level: "Mid",
+    title: "FDE De-escalation: Klien Menuduh Sistem Kita Error Padahal Data Upstream Mereka Berubah",
+    scenario:
+      "Pipeline sinkronisasi klien gagal pagi ini dan manajer operasional klien marah di Slack sambil mengancam eskalasi. Dari log, ternyata tim IT mereka diam-diam mengubah nama kolom CSV dari `cust_id` menjadi `customer_code` tanpa pemberitahuan.",
+    question: "Bagaimana langkah FDE mengelola insiden sekaligus menjaga hubungan klien?",
+    options: [
+      {
+        id: "A",
+        label: "Validasi dampak bisnis mereka dulu, tunjukkan bukti log & perubahan header secara objektif tanpa nada menyalahkan, aktifkan mitigasi/mapping sementara agar data jalan hari ini, lalu sepakati Data Contract & alert skema",
+        isRecommended: true,
+        feedback:
+          "Tepat! Blameless de-escalation: fokus pulihkan operasional klien dulu, lalu bangun guardrail agar perubahan format tidak memecahkan pipeline lagi.",
+      },
+      {
+        id: "B",
+        label: "Balas di Slack publik sambil me-mention bos mereka bahwa ini 100% kesalahan tim IT mereka yang tidak memberi tahu",
+        isRecommended: false,
+        feedback:
+          "Menyudutkan tim IT klien di depan umum menciptakan musuh internal yang akan menghambat seluruh kerja sama ke depan.",
+      },
+      {
+        id: "C",
+        label: "Diam-diam ubah kode kita tanpa memberi tahu klien agar mereka tidak marah",
+        isRecommended: false,
+        feedback:
+          "Tanpa komunikasi transparan dan kesepakatan skema, masalah serupa pasti terulang lagi bulan depan.",
+      },
+      {
+        id: "D",
+        label: "Tunggu tiket resmi masuk ke backlog minggu depan karena penyebabnya dari sisi klien",
+        isRecommended: false,
+        feedback:
+          "Kurang ownership — FDE dinilai dari keberhasilan operasional klien, bukan sekadar melempar tanggung jawab.",
+      },
+    ],
+    bestPractice:
+      "Terapkan **3-Step De-escalation**: (1) **Validate** dampaknya, (2) **Diagnose** bersama pakai fakta log yang netral, (3) **Pivot to Solution** (mitigasi cepat hari ini + pencegahan jangka panjang lewat schema validation / data contract).",
+    pros: [
+      "Meredakan tensi dalam menit dan mengubah tim IT klien menjadi sekutu teknis.",
+      "Mencegah insiden berulang lewat kontrak skema yang jelas.",
+    ],
+    cons: [
+      "Membutuhkan kedewasaan emosional untuk tidak terpancing defensif saat disalahkan.",
+    ],
+    proTip:
+      "Ganti kata *'Tim kalian mengubah kolomnya...'* dengan kalimat netral berbasis fakta: *'Di log jam 06:00 terlihat header file berubah dari `cust_id` ke `customer_code` — mari kita pasang mapping sementara sekarang supaya laporan pagi ini tetap jalan.'*",
   },
 ];

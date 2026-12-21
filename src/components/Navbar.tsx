@@ -8,6 +8,7 @@ import {
   Eye,
   Flame,
   HelpCircle,
+  Mic,
   Moon,
   Scale,
   Sun,
@@ -22,6 +23,11 @@ const NAV_ITEMS = [
   { href: "/cases", label: "Cases", mobileLabel: "Cases", icon: Scale },
   { href: "/quiz", label: "Quiz", mobileLabel: "Quiz", icon: HelpCircle },
   { href: "/trivia", label: "Trivia", mobileLabel: "Trivia", icon: Zap },
+];
+
+const DESKTOP_NAV_ITEMS = [
+  ...NAV_ITEMS,
+  { href: "/interview", label: "Interview", mobileLabel: "Prep", icon: Mic },
 ];
 
 export function Navbar() {
@@ -47,7 +53,7 @@ export function Navbar() {
 
           {/* Desktop Navigation — minimal underline tabs */}
           <nav className="hidden md:flex items-center gap-1 h-full">
-            {NAV_ITEMS.map((item) => {
+            {DESKTOP_NAV_ITEMS.map((item) => {
               const active =
                 item.href === "/"
                   ? pathname === "/"
@@ -73,6 +79,19 @@ export function Navbar() {
 
           {/* Compact Metrics & Theme Toggle */}
           <div className="flex items-center gap-2">
+            <Link
+              href="/interview"
+              title="Interview Playbook (micro1, Hello Interview, FDE)"
+              className={`md:hidden inline-flex items-center gap-1 px-2.5 h-8 rounded-md border text-[11px] font-mono font-medium transition-colors ${
+                pathname.startsWith("/interview")
+                  ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]"
+                  : "border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink)]"
+              }`}
+            >
+              <Mic className="w-3.5 h-3.5 text-[var(--accent)]" />
+              <span>Prep</span>
+            </Link>
+
             {hydrated && (
               <>
                 <Link
