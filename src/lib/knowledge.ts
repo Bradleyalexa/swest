@@ -56,7 +56,70 @@ export function shuffleArray<T>(items: T[]): T[] {
 
 export interface QuizQuestion {
   item: KnowledgeItem;
+  prompt: string;
+  promptQuote?: string;
+  quizFormat: "identify-term" | "compare-xy" | "best-answer";
   options: { text: string; isCorrect: boolean; sourceId: number }[];
+}
+
+function extractConceptTerm(question: string): string | null {
+  const m = question.match(/^Apa itu\s+(.+?)\??$/i);
+  if (!m) return null;
+  let term = m[1].trim();
+  // Strip trailing contextual phrases like "dalam Python", "pada database", "di Kafka"
+  term = term
+    .replace(/\s+(dalam|pada|di)\s+[A-Za-z0-9\s/().-]+$/i, "")
+    .replace(/\s+dan\s+(mengapa|bagaimana|kapan|apa).+$/i, "")
+    .trim();
+  if (term.length < 2 || term.length > 55) return null;
+  return term;
+}
+
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function maskTermInText(text: string, term: string): string {
+  let masked = text;
+  // Build variants: full term, part before parentheses, part inside parentheses
+  const variants = new Set<string>([term]);
+  const parenMatch = term.match(/^(.+?)\s*\((.+?)\)$/);
+  if (parenMatch) {
+    variants.add(parenMatch[1].trim());
+    variants.add(parenMatch[2].trim());
+  }
+  // Sort longest first so partial replacements don't break longer phrases
+  const sorted = Array.from(variants)
+    .filter((v) => v.length >= 2)
+    .sort((a, b) => b.length - a.length);
+
+  for (const v of sorted) {
+    const re = new RegExp(`\\b${escapeRegExp(v)}\\b`, "gi");
+    masked = masked.replace(re, "[ ___ ]");
+  }
+  return masked;
+}
+
+function extractComparisonPair(question: string): [string, string] | null {
+  const m = question.match(/^Apa perbedaan\s+(.+?)\s+dan\s+(.+?)\??$/i);
+  if (!m) return null;
+  const a = m[1].trim();
+  const b = m[2]
+    .replace(/\s+(dalam|pada|di)\s+[A-Za-z0-9\s/().-]+$/i, "")
+    .trim();
+  if (!a || !b || a.includes(",") || b.length > 40) return null;
+  return [a, b];
+}
+
+function swapPairInText(text: string, a: string, b: string): string | null {
+  const reA = new RegExp(`\\b${escapeRegExp(a)}\\b`, "gi");
+  const reB = new RegExp(`\\b${escapeRegExp(b)}\\b`, "gi");
+  if (!reA.test(text) || !reB.test(text)) return null;
+  const placeholder = "__SWAP_TMP__";
+  return text
+    .replace(new RegExp(`\\b${escapeRegExp(a)}\\b`, "gi"), placeholder)
+    .replace(new RegExp(`\\b${escapeRegExp(b)}\\b`, "gi"), a)
+    .replaceAll(placeholder, b);
 }
 
 export function generateQuizSession(params: {
@@ -93,36 +156,167 @@ export function generateQuizSession(params: {
 
   const selected = ordered.slice(0, Math.min(params.count, ordered.length));
 
-  return selected.map((item) => {
-    // Keep distractors in the same tier (Advanced vs Standard) so options match depth
-    const sameCat = basePool.filter(
-      (other) =>
-        other.id !== item.id &&
-        other.categoryId === item.categoryId &&
-        other.shortAnswer !== item.shortAnswer
-    );
-    const otherCat = basePool.filter(
-      (other) =>
-        other.id !== item.id &&
-        other.categoryId !== item.categoryId &&
-        other.shortAnswer !== item.shortAnswer
-    );
+  // Pre-extract all concept terms in basePool for crisp term-identification distractors
+  const termEntries = basePool
+    .map((it) => ({ item: it, term: extractConceptTerm(it.question) }))
+    .filter((e): e is { item: KnowledgeItem; term: string } => e.term !== null);
 
-    const distractors = [
-      ...shuffleArray(sameCat).slice(0, 3),
-      ...shuffleArray(otherCat),
-    ].slice(0, 3);
+  return selected.map((item) => {
+    const term = extractConceptTerm(item.question);
+    const pair = extractComparisonPair(item.question);
+
+    // FORMAT 1: "Apa itu X?" -> Masked Definition -> Pick the Concept Term (zero keyword leak!)
+    if (term) {
+      const itemCluster = CATEGORY_MAP[item.categoryId]?.clusterId;
+      const sameCatTerms = termEntries.filter(
+        (e) =>
+          e.item.id !== item.id &&
+          e.item.categoryId === item.categoryId &&
+          e.term.toLowerCase() !== term.toLowerCase()
+      );
+      const sameClusterTerms = termEntries.filter(
+        (e) =>
+          e.item.id !== item.id &&
+          e.item.categoryId !== item.categoryId &&
+          CATEGORY_MAP[e.item.categoryId]?.clusterId === itemCluster &&
+          e.term.toLowerCase() !== term.toLowerCase()
+      );
+      const otherTerms = termEntries.filter(
+        (e) =>
+          e.item.id !== item.id &&
+          CATEGORY_MAP[e.item.categoryId]?.clusterId !== itemCluster &&
+          e.term.toLowerCase() !== term.toLowerCase()
+      );
+
+      const pickedDistractors = [
+        ...shuffleArray(sameCatTerms).slice(0, 3),
+        ...shuffleArray(sameClusterTerms),
+        ...shuffleArray(otherTerms),
+      ].slice(0, 3);
+
+      const maskedDef = maskTermInText(item.shortAnswer, term);
+      const options = shuffleArray([
+        { text: term, isCorrect: true, sourceId: item.id },
+        ...pickedDistractors.map((d) => ({
+          text: d.term,
+          isCorrect: false,
+          sourceId: d.item.id,
+        })),
+      ]);
+
+      return {
+        item,
+        prompt: "Konsep atau mekanisme manakah yang sesuai dengan penjelasan berikut?",
+        promptQuote: maskedDef,
+        quizFormat: "identify-term",
+        options,
+      };
+    }
+
+    // FORMAT 2: "Apa perbedaan X dan Y?" -> All 4 options explicitly discuss X & Y!
+    if (pair) {
+      const [x, y] = pair;
+      const distractorTexts: string[] = [];
+
+      // Distractor 1: Use curated False trivia if available, otherwise swap X <-> Y!
+      if (!item.trivia.isTrue) {
+        distractorTexts.push(item.trivia.statement);
+      } else {
+        const swapped = swapPairInText(item.shortAnswer, x, y);
+        if (swapped && swapped !== item.shortAnswer) {
+          distractorTexts.push(swapped);
+        }
+      }
+
+      // Additional plausible X/Y traps
+      const pairTraps = shuffleArray([
+        `${x} dan ${y} memiliki perilaku serta semantik yang identik; perbedaannya hanya pada penamaan di dokumentasi tiap framework.`,
+        `Keduanya (${x} dan ${y}) tidak lagi direkomendasikan di sistem modern karena seluruh kasusnya sudah digantikan oleh satu mekanisme tunggal.`,
+        `${x} hanya boleh dipakai saat tahap development/testing lokal, sedangkan ${y} wajib dipakai di seluruh lingkungan production.`,
+        `${y} selalu lebih cepat dan hemat resource daripada ${x} di semua skenario tanpa ada trade-off teknis.`,
+      ]);
+
+      for (const trap of pairTraps) {
+        if (distractorTexts.length >= 3) break;
+        if (!distractorTexts.includes(trap)) distractorTexts.push(trap);
+      }
+
+      const options = shuffleArray([
+        { text: item.shortAnswer, isCorrect: true, sourceId: item.id },
+        ...distractorTexts.slice(0, 3).map((txt, idx) => ({
+          text: txt,
+          isCorrect: false,
+          sourceId: -(item.id * 10 + idx + 1),
+        })),
+      ]);
+
+      return {
+        item,
+        prompt: item.question,
+        quizFormat: "compare-xy",
+        options,
+      };
+    }
+
+    // FORMAT 3: Scenario / "Bagaimana / Kapan / Mengapa" -> Length-matched & same-cluster distractors + false trivia trap
+    const itemCluster = CATEGORY_MAP[item.categoryId]?.clusterId;
+    const targetLen = item.shortAnswer.length;
+
+    const distractorList: { text: string; isCorrect: boolean; sourceId: number }[] = [];
+
+    // Include the item's own plausible false misconception if it has one!
+    if (!item.trivia.isTrue) {
+      distractorList.push({
+        text: item.trivia.statement,
+        isCorrect: false,
+        sourceId: -item.id,
+      });
+    }
+
+    const candidates = basePool
+      .filter(
+        (other) =>
+          other.id !== item.id &&
+          other.shortAnswer !== item.shortAnswer &&
+          !/^Apa itu /i.test(other.question)
+      )
+      .sort((a, b) => {
+        const aSameCat = a.categoryId === item.categoryId ? 0 : 1;
+        const bSameCat = b.categoryId === item.categoryId ? 0 : 1;
+        if (aSameCat !== bSameCat) return aSameCat - bSameCat;
+        const aSameCluster =
+          CATEGORY_MAP[a.categoryId]?.clusterId === itemCluster ? 0 : 1;
+        const bSameCluster =
+          CATEGORY_MAP[b.categoryId]?.clusterId === itemCluster ? 0 : 1;
+        if (aSameCluster !== bSameCluster) return aSameCluster - bSameCluster;
+        return (
+          Math.abs(a.shortAnswer.length - targetLen) -
+          Math.abs(b.shortAnswer.length - targetLen)
+        );
+      });
+
+    // Pick randomly from top 8 closest candidates so quiz stays varied yet balanced in length
+    const topPool = shuffleArray(candidates.slice(0, 10));
+    for (const c of topPool) {
+      if (distractorList.length >= 3) break;
+      distractorList.push({
+        text: c.shortAnswer,
+        isCorrect: false,
+        sourceId: c.id,
+      });
+    }
 
     const options = shuffleArray([
       { text: item.shortAnswer, isCorrect: true, sourceId: item.id },
-      ...distractors.map((d) => ({
-        text: d.shortAnswer,
-        isCorrect: false,
-        sourceId: d.id,
-      })),
+      ...distractorList.slice(0, 3),
     ]);
 
-    return { item, options };
+    return {
+      item,
+      prompt: item.question,
+      quizFormat: "best-answer",
+      options,
+    };
   });
 }
 

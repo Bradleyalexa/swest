@@ -417,11 +417,26 @@ export default function QuizPage() {
             >
               {activeQ.item.level}
             </span>
+            <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--paper)] border border-[var(--hairline)] text-[var(--ink-muted)]">
+              {activeQ.quizFormat === "identify-term"
+                ? "Tebak Konsep"
+                : activeQ.quizFormat === "compare-xy"
+                  ? "Bandingkan"
+                  : "Analisis"}
+            </span>
           </div>
 
-          <h2 className="font-editorial text-xl sm:text-2xl text-[var(--ink)] leading-snug">
-            {activeQ.item.question}
-          </h2>
+          <div className="space-y-3">
+            <h2 className="font-editorial text-xl sm:text-2xl text-[var(--ink)] leading-snug">
+              {activeQ.prompt}
+            </h2>
+
+            {activeQ.promptQuote && (
+              <blockquote className="rounded-xl bg-[var(--paper)] border-l-2 border-[var(--accent)] px-4 py-3.5 text-sm sm:text-[15px] text-[var(--ink)] leading-relaxed">
+                &ldquo;{activeQ.promptQuote}&rdquo;
+              </blockquote>
+            )}
+          </div>
 
           {/* Options — 48px+ tactile mobile buttons */}
           <div className="space-y-2.5">
