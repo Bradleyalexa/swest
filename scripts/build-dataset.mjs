@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { PYTHON_ENRICHMENTS } from "./python-enrichments.mjs";
 
 const rawPath = path.resolve("knowledge_from_gpt.txt");
 const outPath = path.resolve("src/data/knowledge.json");
@@ -491,11 +492,19 @@ const enriched200 = parsed.map((item) => {
     }
   }
 
+  const pyExtra = PYTHON_ENRICHMENTS[item.id];
   const answer =
+    pyExtra?.answer ||
     textParagraphs.join("\n\n") ||
     (bullets.length > 0 ? bullets.join("\n") : "");
-  const shortAnswer = extractShortAnswer(textParagraphs[0] || answer, bullets);
-  const codeObj = CODE_OVERRIDES[item.id];
+  const shortAnswer = extractShortAnswer(
+    pyExtra?.answer || textParagraphs[0] || answer,
+    bullets
+  );
+  const finalBullets = pyExtra?.bulletPoints || bullets;
+  const codeObj = pyExtra?.code
+    ? { code: pyExtra.code, lang: "python" }
+    : CODE_OVERRIDES[item.id];
 
   return {
     id: item.id,
@@ -505,9 +514,9 @@ const enriched200 = parsed.map((item) => {
     question: item.question,
     shortAnswer,
     answer,
-    ...(bullets.length > 0 ? { bulletPoints: bullets } : {}),
+    ...(finalBullets.length > 0 ? { bulletPoints: finalBullets } : {}),
     ...(codeObj ? { codeSnippet: codeObj.code, codeLang: codeObj.lang } : {}),
-    analogy: ANALOGIES[item.id] || CATEGORY_TIPS[catId],
+    analogy: pyExtra?.analogy || ANALOGIES[item.id] || CATEGORY_TIPS[catId],
     keyTakeaway: shortAnswer,
     tags: deriveTags(catId, item.question),
     source: "gpt-200",
