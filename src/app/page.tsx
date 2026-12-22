@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useStudy } from "@/components/StudyContext";
 import { CategoryIcon } from "@/components/CategoryIcon";
+import { SyncPanel } from "@/components/SyncPanel";
 import {
   ADVANCED_ITEMS,
   CATEGORIES,
@@ -556,6 +557,9 @@ export default function DashboardPage() {
           Masuk DSA Dojo →
         </Link>
       </section>
+
+      {/* Device Sync / Transfer (No Account Needed) */}
+      <SyncPanel />
 
       {/* Reset Controls: Clear Seen & Clear All Progress */}
       {hydrated && (

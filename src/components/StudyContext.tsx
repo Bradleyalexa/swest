@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { StudyProgress } from "@/data/types";
+import { mergeStudyProgress } from "@/lib/sync";
 
 const STORAGE_KEY = "swestudy_progress_v1";
 const THEME_KEY = "swestudy_theme_v1";
@@ -34,6 +35,7 @@ interface StudyContextValue {
   addXp: (amount: number) => void;
   recordQuizResult: (correct: number, total: number, xpEarned: number) => void;
   recordTriviaResult: (score: number, xpEarned: number) => void;
+  importProgress: (incoming: StudyProgress, mode: "merge" | "replace") => void;
   clearSeen: () => void;
   resetProgress: () => void;
 }
@@ -234,6 +236,15 @@ export function StudyProvider({ children }: { children: React.ReactNode }) {
     [persist]
   );
 
+  const importProgress = useCallback(
+    (incoming: StudyProgress, mode: "merge" | "replace") => {
+      persist((prev) =>
+        mode === "merge" ? mergeStudyProgress(prev, incoming) : { ...DEFAULT_PROGRESS, ...incoming }
+      );
+    },
+    [persist]
+  );
+
   const clearSeen = useCallback(() => {
     persist((prev) => ({
       ...prev,
@@ -267,6 +278,7 @@ export function StudyProvider({ children }: { children: React.ReactNode }) {
         addXp,
         recordQuizResult,
         recordTriviaResult,
+        importProgress,
         clearSeen,
         resetProgress,
       }}
