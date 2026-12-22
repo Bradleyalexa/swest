@@ -58,7 +58,7 @@ export interface QuizQuestion {
   item: KnowledgeItem;
   prompt: string;
   promptQuote?: string;
-  quizFormat: "identify-term" | "compare-xy" | "best-answer";
+  quizFormat: "identify-term" | "compare-xy" | "match-scenario";
   options: { text: string; isCorrect: boolean; sourceId: number }[];
 }
 
@@ -228,12 +228,12 @@ export function generateQuizSession(params: {
         }
       }
 
-      // Additional plausible X/Y traps
+      // Additional plausible, subtle X/Y technical traps
       const pairTraps = shuffleArray([
-        `${x} dan ${y} memiliki perilaku serta semantik yang identik; perbedaannya hanya pada penamaan di dokumentasi tiap framework.`,
-        `Keduanya (${x} dan ${y}) tidak lagi direkomendasikan di sistem modern karena seluruh kasusnya sudah digantikan oleh satu mekanisme tunggal.`,
-        `${x} hanya boleh dipakai saat tahap development/testing lokal, sedangkan ${y} wajib dipakai di seluruh lingkungan production.`,
-        `${y} selalu lebih cepat dan hemat resource daripada ${x} di semua skenario tanpa ada trade-off teknis.`,
+        `${x} dan ${y} memiliki semantik yang identik; perbedaannya hanya pada cara penulisan di tiap bahasa atau framework.`,
+        `${y} merupakan pengganti penuh dari ${x}, sehingga pada sistem produksi modern keduanya tidak pernah digunakan bersamaan.`,
+        `${x} hanya relevan pada sisi client/frontend, sedangkan ${y} secara eksklusif hanya berlaku di layer database.`,
+        `${x} selalu memberikan performa lebih rendah dibanding ${y} di seluruh skenario tanpa trade-off konsistensi atau memori.`,
       ]);
 
       for (const trap of pairTraps) {
@@ -258,63 +258,60 @@ export function generateQuizSession(params: {
       };
     }
 
-    // FORMAT 3: Scenario / "Bagaimana / Kapan / Mengapa" -> Length-matched & same-cluster distractors + false trivia trap
+    // FORMAT 3: Scenario / "Bagaimana / Kapan / Mengapa" -> Reverse Match (Show Solution -> Pick which Scenario/Problem it solves!)
     const itemCluster = CATEGORY_MAP[item.categoryId]?.clusterId;
-    const targetLen = item.shortAnswer.length;
+    const toScenarioLabel = (q: string) =>
+      q
+        .replace(
+          /^(Bagaimana cara |Bagaimana |Kapan sebaiknya memilih |Kapan menggunakan |Kapan memilih |Kapan |Mengapa |Apa yang perlu dicek ketika |Apa yang harus dipertimbangkan saat |Apa kekurangan |Apa penyebab |Apa bahaya |Apa jebakan |Apa kelemahan |Apa trade-off )/i,
+          ""
+        )
+        .replace(/\?$/, "")
+        .replace(/^./, (c) => c.toUpperCase())
+        .trim();
 
-    const distractorList: { text: string; isCorrect: boolean; sourceId: number }[] = [];
+    const correctLabel = toScenarioLabel(item.question);
+    const samePoolScenarios = basePool.filter(
+      (other) =>
+        other.id !== item.id &&
+        !/^Apa itu /i.test(other.question) &&
+        !/^Apa perbedaan /i.test(other.question)
+    );
 
-    // Include the item's own plausible false misconception if it has one!
-    if (!item.trivia.isTrue) {
-      distractorList.push({
-        text: item.trivia.statement,
-        isCorrect: false,
-        sourceId: -item.id,
-      });
-    }
+    const sameCat = samePoolScenarios.filter(
+      (o) => o.categoryId === item.categoryId
+    );
+    const sameCluster = samePoolScenarios.filter(
+      (o) =>
+        o.categoryId !== item.categoryId &&
+        CATEGORY_MAP[o.categoryId]?.clusterId === itemCluster
+    );
+    const rest = samePoolScenarios.filter(
+      (o) => CATEGORY_MAP[o.categoryId]?.clusterId !== itemCluster
+    );
 
-    const candidates = basePool
-      .filter(
-        (other) =>
-          other.id !== item.id &&
-          other.shortAnswer !== item.shortAnswer &&
-          !/^Apa itu /i.test(other.question)
-      )
-      .sort((a, b) => {
-        const aSameCat = a.categoryId === item.categoryId ? 0 : 1;
-        const bSameCat = b.categoryId === item.categoryId ? 0 : 1;
-        if (aSameCat !== bSameCat) return aSameCat - bSameCat;
-        const aSameCluster =
-          CATEGORY_MAP[a.categoryId]?.clusterId === itemCluster ? 0 : 1;
-        const bSameCluster =
-          CATEGORY_MAP[b.categoryId]?.clusterId === itemCluster ? 0 : 1;
-        if (aSameCluster !== bSameCluster) return aSameCluster - bSameCluster;
-        return (
-          Math.abs(a.shortAnswer.length - targetLen) -
-          Math.abs(b.shortAnswer.length - targetLen)
-        );
-      });
-
-    // Pick randomly from top 8 closest candidates so quiz stays varied yet balanced in length
-    const topPool = shuffleArray(candidates.slice(0, 10));
-    for (const c of topPool) {
-      if (distractorList.length >= 3) break;
-      distractorList.push({
-        text: c.shortAnswer,
-        isCorrect: false,
-        sourceId: c.id,
-      });
-    }
+    const pickedScenarios = [
+      ...shuffleArray(sameCat).slice(0, 3),
+      ...shuffleArray(sameCluster),
+      ...shuffleArray(rest),
+    ]
+      .filter((o) => toScenarioLabel(o.question) !== correctLabel)
+      .slice(0, 3);
 
     const options = shuffleArray([
-      { text: item.shortAnswer, isCorrect: true, sourceId: item.id },
-      ...distractorList.slice(0, 3),
+      { text: correctLabel, isCorrect: true, sourceId: item.id },
+      ...pickedScenarios.map((d) => ({
+        text: toScenarioLabel(d.question),
+        isCorrect: false,
+        sourceId: d.id,
+      })),
     ]);
 
     return {
       item,
-      prompt: item.question,
-      quizFormat: "best-answer",
+      prompt: "Pendekatan / jawaban di bawah ini paling tepat untuk skenario yang mana?",
+      promptQuote: item.shortAnswer,
+      quizFormat: "match-scenario",
       options,
     };
   });

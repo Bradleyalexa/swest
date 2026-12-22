@@ -422,7 +422,7 @@ export default function QuizPage() {
                 ? "Tebak Konsep"
                 : activeQ.quizFormat === "compare-xy"
                   ? "Bandingkan"
-                  : "Analisis"}
+                  : "Cocokkan Skenario"}
             </span>
           </div>
 
