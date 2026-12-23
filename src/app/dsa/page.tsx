@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   BookOpen,
   Check,
@@ -21,14 +22,32 @@ const DSA_STORAGE_KEY = "swest_dsa_progress_v1";
 
 type DsaTab = "dojo" | "drill" | "playbook";
 
-export default function DsaDojoPage() {
+function DsaDojoContent() {
+  const searchParams = useSearchParams();
+  const problemParam = searchParams.get("problem");
   const [activeTab, setActiveTab] = useState<DsaTab>("dojo");
   const [solvedIds, setSolvedIds] = useState<number[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
   // Problem Dojo state
   const [selectedPattern, setSelectedPattern] = useState<string>("all");
-  const [selectedId, setSelectedId] = useState<number>(DSA_PROBLEMS[0].id);
+  const [selectedId, setSelectedId] = useState<number>(() => {
+    if (!problemParam) return DSA_PROBLEMS[0].id;
+    const id = parseInt(problemParam, 10);
+    return DSA_PROBLEMS.some((p) => p.id === id) ? id : DSA_PROBLEMS[0].id;
+  });
+
+  useEffect(() => {
+    if (!problemParam) return;
+    const id = parseInt(problemParam, 10);
+    if (DSA_PROBLEMS.some((p) => p.id === id)) {
+      queueMicrotask(() => {
+        setActiveTab("dojo");
+        setSelectedPattern("all");
+        setSelectedId(id);
+      });
+    }
+  }, [problemParam]);
   const [showHint, setShowHint] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
   const [codeTab, setCodeTab] = useState<"optimal" | "brute">("optimal");
@@ -736,5 +755,19 @@ intervals.sort(key=lambda x: x[0]) # Sort custom berdasarkan elemen pertama`}</c
         </div>
       )}
     </div>
+  );
+}
+
+export default function DsaDojoPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="py-12 text-center font-mono text-xs text-[var(--ink-muted)]">
+          Memuat DSA Dojo...
+        </div>
+      }
+    >
+      <DsaDojoContent />
+    </Suspense>
   );
 }

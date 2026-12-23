@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Check,
   ChevronLeft,
@@ -22,13 +23,32 @@ function getOrderedOptions(studyCase: StudyCase) {
   return [...opts.slice(shift), ...opts.slice(0, shift)];
 }
 
-export default function CasesPage() {
+function CasesContent() {
+  const searchParams = useSearchParams();
+  const caseParam = searchParams.get("case");
   const { progress, hydrated, isCaseSolved, markCaseSolved } = useStudy();
 
   const [selectedDomain, setSelectedDomain] = useState<string>("all");
   const [showList, setShowList] = useState(false);
-  const [currentIdx, setCurrentIdx] = useState(0);
+  const [currentIdx, setCurrentIdx] = useState(() => {
+    if (!caseParam) return 0;
+    const id = parseInt(caseParam, 10);
+    const idx = STUDY_CASES.findIndex((c) => c.id === id);
+    return idx >= 0 ? idx : 0;
+  });
   const [pickedMap, setPickedMap] = useState<Record<number, string>>({});
+
+  useEffect(() => {
+    if (!caseParam) return;
+    const id = parseInt(caseParam, 10);
+    const idx = STUDY_CASES.findIndex((c) => c.id === id);
+    if (idx >= 0) {
+      queueMicrotask(() => {
+        setSelectedDomain("all");
+        setCurrentIdx(idx);
+      });
+    }
+  }, [caseParam]);
 
   const filteredCases = useMemo(() => {
     if (selectedDomain === "all") return STUDY_CASES;
@@ -387,5 +407,19 @@ export default function CasesPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function CasesPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="py-12 text-center font-mono text-xs text-[var(--ink-muted)]">
+          Memuat study cases...
+        </div>
+      }
+    >
+      <CasesContent />
+    </Suspense>
   );
 }

@@ -40,6 +40,7 @@ function CardsContent() {
   const searchParams = useSearchParams();
   const initialCluster = searchParams.get("cluster") || "all";
   const initialCategory = searchParams.get("category") || "all";
+  const initialCardIdParam = searchParams.get("card");
   const initialLevelParam = searchParams.get("level");
   const initialLevel: EngineerLevel | "All" =
     initialLevelParam &&
@@ -70,8 +71,37 @@ function CardsContent() {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
 
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(() => {
+    if (!initialCardIdParam) return 0;
+    const targetId = parseInt(initialCardIdParam, 10);
+    const pool = initialLevel === "Advanced" ? ADVANCED_ITEMS : STANDARD_ITEMS;
+    const idx = pool.findIndex((i) => i.id === targetId);
+    return idx >= 0 ? idx : 0;
+  });
   const [isFlipped, setIsFlipped] = useState(false);
+
+  // Sync deep-link ?card= or ?level= when navigating from Global Quick Search while already on /cards
+  useEffect(() => {
+    if (!initialCardIdParam) return;
+    const targetId = parseInt(initialCardIdParam, 10);
+    queueMicrotask(() => {
+      const isAdv = ADVANCED_ITEMS.some((i) => i.id === targetId);
+      const nextLevel: EngineerLevel | "All" = isAdv ? "Advanced" : "All";
+      setSelectedLevel(nextLevel);
+      setSelectedCluster("all");
+      setSelectedCategory("all");
+      setStatusFilter("all");
+      setSearchQuery("");
+      setShuffledOrder(null);
+      const pool = isAdv ? ADVANCED_ITEMS : STANDARD_ITEMS;
+      const idx = pool.findIndex((i) => i.id === targetId);
+      if (idx >= 0) {
+        setCurrentIndex(idx);
+        setIsFlipped(false);
+        setViewMode("deck");
+      }
+    });
+  }, [initialCardIdParam]);
 
   // Touch swipe tracking for mobile deck
   const touchStartX = useRef<number | null>(null);
@@ -115,9 +145,10 @@ function CardsContent() {
         }
       }
       if (q) {
+        const tokens = q.split(/\s+/).filter(Boolean);
         const hay =
-          `${item.question} ${item.answer} ${item.shortAnswer} ${item.tags.join(" ")}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+          `${item.question} ${item.answer} ${item.shortAnswer} ${item.analogy} ${item.codeSnippet ?? ""} ${item.tags.join(" ")}`.toLowerCase();
+        if (!tokens.every((t) => hay.includes(t))) return false;
       }
       return true;
     });
@@ -343,6 +374,31 @@ function CardsContent() {
         </div>
       </div>
 
+      {/* Always-Visible Keyword Search Bar (Mobile & Desktop) */}
+      <div className="relative">
+        <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => {
+            setSearchQuery(e.target.value);
+            setCurrentIndex(0);
+            setIsFlipped(false);
+          }}
+          placeholder="Cari card by keyword (mis. deep copy, GIL, CSV, TCP, Kafka)..."
+          className="w-full h-11 pl-10 pr-10 rounded-xl border border-[var(--hairline)] bg-[var(--surface)] text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--ink)]"
+        />
+        {searchQuery && (
+          <button
+            onClick={() => setSearchQuery("")}
+            aria-label="Hapus pencarian"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+
       {/* Cluster Pill Strip — 1-tap domain grouping */}
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
         <button
@@ -478,30 +534,7 @@ function CardsContent() {
           mobileFiltersOpen ? "block" : "hidden md:block"
         } rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-3.5 sm:p-4`}
       >
-        <div className="grid sm:grid-cols-3 gap-2.5">
-          <div className="relative">
-            <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setCurrentIndex(0);
-                setIsFlipped(false);
-              }}
-              placeholder="Cari konsep (GIL, ACID, CDC, Kafka)..."
-              className="w-full h-10 pl-9 pr-8 rounded-lg border border-[var(--hairline)] bg-[var(--paper)] text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--ink)]"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-
+        <div className="grid sm:grid-cols-2 gap-2.5">
           <select
             value={selectedCategory}
             onChange={(e) => {

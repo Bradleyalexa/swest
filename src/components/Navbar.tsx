@@ -16,6 +16,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useStudy } from "./StudyContext";
+import { QuickSearch } from "./QuickSearch";
 import { KNOWLEDGE_ITEMS, getRankForXp } from "@/lib/knowledge";
 
 const NAV_ITEMS = [
@@ -80,6 +81,9 @@ export function Navbar() {
 
           {/* Compact Metrics & Theme Toggle */}
           <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* Global Keyword Search (Cmd+K) */}
+            <QuickSearch />
+
             {/* Separate Portal Door for DSA Dojo */}
             <Link
               href="/dsa"
