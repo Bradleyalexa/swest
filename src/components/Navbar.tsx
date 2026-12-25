@@ -9,6 +9,7 @@ import {
   Eye,
   Flame,
   HelpCircle,
+  Lock,
   MessageSquareQuote,
   Mic,
   Moon,
@@ -148,6 +149,19 @@ export function Navbar() {
                 </div>
               </>
             )}
+
+            <Link
+              href="/vault"
+              title="Personal Vault (PIN Locked)"
+              aria-label="Personal Vault"
+              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-md border flex items-center justify-center transition-colors ${
+                pathname.startsWith("/vault")
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                  : "border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)]"
+              }`}
+            >
+              <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            </Link>
 
             <button
               onClick={toggleDarkMode}
