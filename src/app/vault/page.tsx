@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  AlertTriangle,
   Check,
+  Cloud,
+  CloudOff,
   Copy,
   Delete,
   Download,
@@ -13,8 +16,10 @@ import {
   FileText,
   FolderUp,
   HardDrive,
+  Loader2,
   Lock,
   Plus,
+  RefreshCw,
   Search,
   ShieldCheck,
   StickyNote,
@@ -32,12 +37,31 @@ import {
   importVaultJson,
   putVaultItem,
 } from "@/lib/vaultDb";
+import type { CloudVaultItem } from "@/lib/vaultAuth";
 
-const VAULT_PIN = "4137";
-const SESSION_KEY = "swest_vault_session_v1";
 const TAG_OPTIONS = ["Personal", "Document", "Interview", "Media", "Snippet"] as const;
+const MAX_CLOUD_BYTES = 4.4 * 1024 * 1024;
 
 type FilterKind = "all" | "file" | "note";
+
+interface UnifiedVaultItem {
+  id: string;
+  kind: "file" | "note";
+  title: string;
+  tag: string;
+  createdAt: number;
+  updatedAt: number;
+  content?: string;
+  fileName?: string;
+  mimeType?: string;
+  size?: number;
+  // Cloud fields
+  fileUrl?: string;
+  downloadUrl?: string;
+  metaUrl?: string;
+  // Local fallback field
+  blob?: Blob;
+}
 
 function getFileIcon(mimeType?: string) {
   if (!mimeType) return FileIcon;
@@ -58,19 +82,24 @@ function formatDate(ts: number) {
 }
 
 export default function PersonalVaultPage() {
-  const [hydrated, setHydrated] = useState(false);
+  const [checkingAuth, setCheckingAuth] = useState(true);
   const [unlocked, setUnlocked] = useState(false);
+  const [blobConfigured, setBlobConfigured] = useState(false);
 
   // PIN gate state
   const [pinInput, setPinInput] = useState("");
-  const [pinError, setPinError] = useState(false);
+  const [pinVerifying, setPinVerifying] = useState(false);
+  const [pinError, setPinError] = useState<string | null>(null);
 
   // Vault state
-  const [items, setItems] = useState<VaultItem[]>([]);
+  const [items, setItems] = useState<UnifiedVaultItem[]>([]);
   const [loadingItems, setLoadingItems] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [savingNote, setSavingNote] = useState(false);
   const [filterKind, setFilterKind] = useState<FilterKind>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Add panels
   const [showNoteForm, setShowNoteForm] = useState(false);
@@ -81,7 +110,7 @@ export default function PersonalVaultPage() {
   const [isDragging, setIsDragging] = useState(false);
 
   // Preview & actions
-  const [previewItem, setPreviewItem] = useState<VaultItem | null>(null);
+  const [previewItem, setPreviewItem] = useState<UnifiedVaultItem | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewText, setPreviewText] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -91,112 +120,194 @@ export default function PersonalVaultPage() {
   const importInputRef = useRef<HTMLInputElement | null>(null);
 
   const showToast = useCallback((msg: string) => {
+    setErrorMessage(null);
     setStatusMessage(msg);
     setTimeout(() => {
       setStatusMessage((curr) => (curr === msg ? null : curr));
-    }, 2800);
+    }, 3000);
   }, []);
 
-  const loadVault = useCallback(async () => {
-    setLoadingItems(true);
-    try {
-      const all = await getAllVaultItems();
-      setItems(all);
-    } catch {
-      showToast("Gagal membaca penyimpanan lokal browser.");
-    } finally {
-      setLoadingItems(false);
-    }
-  }, [showToast]);
+  const showError = useCallback((msg: string) => {
+    setStatusMessage(null);
+    setErrorMessage(msg);
+  }, []);
 
-  // Restore session unlock state
+  const loadVault = useCallback(
+    async (isCloud: boolean) => {
+      setLoadingItems(true);
+      setErrorMessage(null);
+      try {
+        if (isCloud) {
+          const res = await fetch("/api/vault/items", { cache: "no-store" });
+          if (res.status === 401) {
+            setUnlocked(false);
+            return;
+          }
+          if (!res.ok) {
+            const data = (await res.json().catch(() => ({}))) as { error?: string };
+            throw new Error(data.error || "Gagal memuat data cloud vault.");
+          }
+          const data = (await res.json()) as { items: CloudVaultItem[] };
+          setItems(data.items ?? []);
+        } else {
+          const localItems = await getAllVaultItems();
+          setItems(localItems);
+        }
+      } catch (err) {
+        showError(
+          err instanceof Error ? err.message : "Gagal membaca isi vault."
+        );
+      } finally {
+        setLoadingItems(false);
+      }
+    },
+    [showError]
+  );
+
+  // Check server-side cookie session on mount
   useEffect(() => {
-    try {
-      const isOpen = sessionStorage.getItem(SESSION_KEY) === "unlocked";
-      setUnlocked(isOpen);
-    } catch {
-      setUnlocked(false);
-    }
-    setHydrated(true);
+    let active = true;
+    fetch("/api/vault/auth", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data: { authenticated?: boolean; blobConfigured?: boolean }) => {
+        if (!active) return;
+        const isAuthed = Boolean(data.authenticated);
+        const hasBlob = Boolean(data.blobConfigured);
+        setUnlocked(isAuthed);
+        setBlobConfigured(hasBlob);
+      })
+      .catch(() => {
+        if (!active) return;
+        setUnlocked(false);
+        setBlobConfigured(false);
+      })
+      .finally(() => {
+        if (active) setCheckingAuth(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
-    if (unlocked) {
-      loadVault();
+    if (!checkingAuth && unlocked) {
+      loadVault(blobConfigured);
     }
-  }, [unlocked, loadVault]);
+  }, [checkingAuth, unlocked, blobConfigured, loadVault]);
 
-  // Manage Object URL for file previews
+  // Preview URL / Text loader
   useEffect(() => {
-    if (!previewItem || previewItem.kind !== "file" || !previewItem.blob) {
+    if (!previewItem || previewItem.kind !== "file") {
       setPreviewUrl(null);
       setPreviewText(null);
       return;
     }
 
     const mime = previewItem.mimeType || "";
-    if (
+    const isTextLike =
       mime.startsWith("text/") ||
       mime.includes("json") ||
-      previewItem.fileName?.endsWith(".md")
-    ) {
-      let cancelled = false;
-      previewItem.blob.text().then((txt) => {
-        if (!cancelled) setPreviewText(txt);
-      });
-      setPreviewUrl(null);
-      return () => {
-        cancelled = true;
-      };
+      previewItem.fileName?.endsWith(".md");
+
+    if (previewItem.fileUrl) {
+      if (isTextLike) {
+        let cancelled = false;
+        fetch(previewItem.fileUrl)
+          .then((r) => r.text())
+          .then((txt) => {
+            if (!cancelled) setPreviewText(txt);
+          })
+          .catch(() => {
+            if (!cancelled) setPreviewText("Gagal memuat isi teks file.");
+          });
+        setPreviewUrl(null);
+        return () => {
+          cancelled = true;
+        };
+      }
+      setPreviewUrl(previewItem.fileUrl);
+      setPreviewText(null);
+      return;
     }
 
-    const url = URL.createObjectURL(previewItem.blob);
-    setPreviewUrl(url);
-    setPreviewText(null);
-    return () => {
-      URL.revokeObjectURL(url);
-    };
+    if (previewItem.blob) {
+      if (isTextLike) {
+        let cancelled = false;
+        previewItem.blob.text().then((txt) => {
+          if (!cancelled) setPreviewText(txt);
+        });
+        setPreviewUrl(null);
+        return () => {
+          cancelled = true;
+        };
+      }
+      const url = URL.createObjectURL(previewItem.blob);
+      setPreviewUrl(url);
+      setPreviewText(null);
+      return () => {
+        URL.revokeObjectURL(url);
+      };
+    }
   }, [previewItem]);
 
-  // Handle PIN digit entry
+  const verifyPinWithServer = useCallback(async (pin: string) => {
+    setPinVerifying(true);
+    setPinError(null);
+    try {
+      const res = await fetch("/api/vault/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        blobConfigured?: boolean;
+        error?: string;
+      };
+
+      if (res.ok && data.ok) {
+        setBlobConfigured(Boolean(data.blobConfigured));
+        setUnlocked(true);
+        setPinInput("");
+      } else {
+        setPinError(data.error || "PIN salah. Coba lagi.");
+        setTimeout(() => {
+          setPinInput("");
+        }, 380);
+      }
+    } catch {
+      setPinError("Gagal terhubung ke server.");
+      setPinInput("");
+    } finally {
+      setPinVerifying(false);
+    }
+  }, []);
+
   const submitPinDigit = useCallback(
     (digit: string) => {
-      setPinError(false);
+      if (pinVerifying) return;
+      setPinError(null);
       setPinInput((prev) => {
         if (prev.length >= 4) return prev;
         const next = prev + digit;
         if (next.length === 4) {
-          if (next === VAULT_PIN) {
-            try {
-              sessionStorage.setItem(SESSION_KEY, "unlocked");
-            } catch {
-              // Ignore sessionStorage error
-            }
-            setUnlocked(true);
-            return "";
-          } else {
-            setPinError(true);
-            setTimeout(() => {
-              setPinInput("");
-              setPinError(false);
-            }, 450);
-            return next;
-          }
+          void verifyPinWithServer(next);
         }
         return next;
       });
     },
-    []
+    [pinVerifying, verifyPinWithServer]
   );
 
   const backspacePin = useCallback(() => {
-    setPinError(false);
+    if (pinVerifying) return;
+    setPinError(null);
     setPinInput((prev) => prev.slice(0, -1));
-  }, []);
+  }, [pinVerifying]);
 
   // Desktop keyboard support on PIN screen
   useEffect(() => {
-    if (!hydrated || unlocked) return;
+    if (checkingAuth || unlocked) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key >= "0" && e.key <= "9") {
         e.preventDefault();
@@ -206,52 +317,91 @@ export default function PersonalVaultPage() {
         backspacePin();
       } else if (e.key === "Escape") {
         setPinInput("");
-        setPinError(false);
+        setPinError(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [hydrated, unlocked, submitPinDigit, backspacePin]);
+  }, [checkingAuth, unlocked, submitPinDigit, backspacePin]);
 
-  const handleLock = () => {
+  const handleLock = async () => {
     try {
-      sessionStorage.removeItem(SESSION_KEY);
+      await fetch("/api/vault/auth", { method: "DELETE" });
     } catch {
       // Ignore
     }
     setPreviewItem(null);
+    setItems([]);
     setUnlocked(false);
     setPinInput("");
-    setPinError(false);
+    setPinError(null);
   };
 
   const handleFilesSelected = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
     const files = Array.from(fileList);
-    const now = Date.now();
+    setUploading(true);
+    setErrorMessage(null);
 
     try {
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const item: VaultItem = {
-          id: `file_${now}_${i}_${Math.random().toString(36).slice(2, 7)}`,
-          kind: "file",
-          title: file.name,
-          tag: uploadTag,
-          createdAt: now + i,
-          updatedAt: now + i,
-          fileName: file.name,
-          mimeType: file.type || "application/octet-stream",
-          size: file.size,
-          blob: file,
-        };
-        await putVaultItem(item);
+      if (blobConfigured) {
+        let uploadedCount = 0;
+        for (const file of files) {
+          if (file.size > MAX_CLOUD_BYTES) {
+            showError(
+              `"${file.name}" melebihi batas 4.4 MB untuk upload cloud.`
+            );
+            continue;
+          }
+          const form = new FormData();
+          form.append("file", file);
+          form.append("tag", uploadTag);
+
+          const res = await fetch("/api/vault/items", {
+            method: "POST",
+            body: form,
+          });
+          if (res.status === 401) {
+            setUnlocked(false);
+            return;
+          }
+          if (!res.ok) {
+            const data = (await res.json().catch(() => ({}))) as { error?: string };
+            throw new Error(data.error || `Gagal mengupload ${file.name}`);
+          }
+          uploadedCount += 1;
+        }
+        await loadVault(true);
+        if (uploadedCount > 0) {
+          showToast(
+            `${uploadedCount} file tersimpan ke Vercel Blob (otomatis sync di semua device).`
+          );
+        }
+      } else {
+        const now = Date.now();
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const item: VaultItem = {
+            id: `file_${now}_${i}_${Math.random().toString(36).slice(2, 7)}`,
+            kind: "file",
+            title: file.name,
+            tag: uploadTag,
+            createdAt: now + i,
+            updatedAt: now + i,
+            fileName: file.name,
+            mimeType: file.type || "application/octet-stream",
+            size: file.size,
+            blob: file,
+          };
+          await putVaultItem(item);
+        }
+        await loadVault(false);
+        showToast(`${files.length} file tersimpan lokal di browser ini.`);
       }
-      await loadVault();
-      showToast(`${files.length} file tersimpan ke Personal Vault.`);
-    } catch {
-      showToast("Gagal menyimpan file. Cek sisa kuota penyimpanan browser.");
+    } catch (err) {
+      showError(err instanceof Error ? err.message : "Gagal mengupload file.");
     } finally {
+      setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
@@ -259,43 +409,112 @@ export default function PersonalVaultPage() {
   const handleSaveNote = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!noteTitle.trim() && !noteContent.trim()) return;
-    const now = Date.now();
-    const item: VaultItem = {
-      id: `note_${now}_${Math.random().toString(36).slice(2, 7)}`,
-      kind: "note",
-      title: noteTitle.trim() || "Catatan Tanpa Judul",
-      tag: noteTag,
-      createdAt: now,
-      updatedAt: now,
-      content: noteContent.trim(),
-    };
-    await putVaultItem(item);
-    setNoteTitle("");
-    setNoteContent("");
-    setShowNoteForm(false);
-    await loadVault();
-    showToast("Catatan tersimpan di Personal Vault.");
+    setSavingNote(true);
+    setErrorMessage(null);
+
+    try {
+      if (blobConfigured) {
+        const res = await fetch("/api/vault/items", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: noteTitle.trim() || "Catatan Tanpa Judul",
+            tag: noteTag,
+            content: noteContent.trim(),
+          }),
+        });
+        if (res.status === 401) {
+          setUnlocked(false);
+          return;
+        }
+        if (!res.ok) {
+          const data = (await res.json().catch(() => ({}))) as { error?: string };
+          throw new Error(data.error || "Gagal menyimpan catatan.");
+        }
+        await loadVault(true);
+        showToast("Catatan tersimpan ke Vercel Blob (auto-sync HP ↔ Laptop).");
+      } else {
+        const now = Date.now();
+        const item: VaultItem = {
+          id: `note_${now}_${Math.random().toString(36).slice(2, 7)}`,
+          kind: "note",
+          title: noteTitle.trim() || "Catatan Tanpa Judul",
+          tag: noteTag,
+          createdAt: now,
+          updatedAt: now,
+          content: noteContent.trim(),
+        };
+        await putVaultItem(item);
+        await loadVault(false);
+        showToast("Catatan tersimpan lokal di browser ini.");
+      }
+      setNoteTitle("");
+      setNoteContent("");
+      setShowNoteForm(false);
+    } catch (err) {
+      showError(
+        err instanceof Error ? err.message : "Gagal menyimpan catatan."
+      );
+    } finally {
+      setSavingNote(false);
+    }
   };
 
-  const handleDelete = async (id: string) => {
-    await deleteVaultItem(id);
-    if (previewItem?.id === id) setPreviewItem(null);
-    setConfirmDeleteId(null);
-    await loadVault();
-    showToast("Item dihapus dari vault.");
+  const handleDelete = async (item: UnifiedVaultItem) => {
+    setErrorMessage(null);
+    try {
+      if (blobConfigured) {
+        const res = await fetch("/api/vault/items", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: item.id,
+            metaUrl: item.metaUrl,
+            fileUrl: item.fileUrl,
+          }),
+        });
+        if (res.status === 401) {
+          setUnlocked(false);
+          return;
+        }
+        if (!res.ok) {
+          throw new Error("Gagal menghapus item dari Vercel Blob.");
+        }
+        await loadVault(true);
+      } else {
+        await deleteVaultItem(item.id);
+        await loadVault(false);
+      }
+      if (previewItem?.id === item.id) setPreviewItem(null);
+      setConfirmDeleteId(null);
+      showToast("Item dihapus dari vault.");
+    } catch (err) {
+      showError(err instanceof Error ? err.message : "Gagal menghapus item.");
+    }
   };
 
-  const handleDownloadFile = (item: VaultItem) => {
-    if (item.kind !== "file" || !item.blob) return;
-    const url = URL.createObjectURL(item.blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = item.fileName || item.title;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const handleDownloadFile = (item: UnifiedVaultItem) => {
+    if (item.kind !== "file") return;
+    if (item.downloadUrl || item.fileUrl) {
+      const a = document.createElement("a");
+      a.href = item.downloadUrl || item.fileUrl || "";
+      a.download = item.fileName || item.title;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.click();
+      return;
+    }
+    if (item.blob) {
+      const url = URL.createObjectURL(item.blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = item.fileName || item.title;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
   };
 
-  const handleCopyNote = async (item: VaultItem) => {
+  const handleCopyNote = async (item: UnifiedVaultItem) => {
     if (!item.content) return;
     try {
       await navigator.clipboard.writeText(item.content);
@@ -306,7 +525,7 @@ export default function PersonalVaultPage() {
     }
   };
 
-  const handleExportBackup = async () => {
+  const handleExportLocalBackup = async () => {
     try {
       const json = await exportVaultJson();
       const blob = new Blob([json], { type: "application/json" });
@@ -316,22 +535,24 @@ export default function PersonalVaultPage() {
       a.download = `swest-vault-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast("Backup vault berhasil diunduh.");
+      showToast("Backup lokal berhasil diunduh.");
     } catch {
-      showToast("Gagal membuat backup vault.");
+      showError("Gagal membuat backup lokal.");
     }
   };
 
-  const handleImportBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImportLocalBackup = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
       const text = await file.text();
       const count = await importVaultJson(text);
-      await loadVault();
-      showToast(`${count} item berhasil diimpor ke vault.`);
+      await loadVault(false);
+      showToast(`${count} item berhasil diimpor ke vault lokal.`);
     } catch {
-      showToast("File backup tidak valid atau rusak.");
+      showError("File backup tidak valid atau rusak.");
     } finally {
       if (importInputRef.current) importInputRef.current.value = "";
     }
@@ -362,12 +583,15 @@ export default function PersonalVaultPage() {
   );
 
   // =========================================================================
-  // PIN LOCK SCREEN
+  // LOADING / PIN LOCK SCREEN
   // =========================================================================
-  if (!hydrated) {
+  if (checkingAuth) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <p className="font-mono text-xs text-[var(--ink-muted)]">Memuat vault...</p>
+        <div className="inline-flex items-center gap-2 font-mono text-xs text-[var(--ink-muted)]">
+          <Loader2 className="w-4 h-4 animate-spin text-[var(--accent)]" />
+          <span>Memeriksa sesi vault...</span>
+        </div>
       </div>
     );
   }
@@ -381,13 +605,13 @@ export default function PersonalVaultPage() {
               <Lock className="w-5 h-5 text-[var(--accent)]" />
             </div>
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent)] font-semibold">
-              Personal Vault • Local Only
+              Personal Vault • {blobConfigured ? "Vercel Blob Sync" : "Local Fallback"}
             </p>
             <h1 className="font-editorial text-2xl text-[var(--ink)]">
               Masukkan PIN 4 Digit
             </h1>
             <p className="text-xs text-[var(--ink-muted)]">
-              Tersimpan lokal di browser tanpa database. Sesi terbuka sampai tab ditutup atau dikunci manual.
+              PIN diverifikasi di server dengan cookie terenkripsi (HttpOnly).
             </p>
           </div>
 
@@ -425,7 +649,9 @@ export default function PersonalVaultPage() {
                 pinError ? "text-[var(--accent)]" : "text-[var(--ink-muted)]"
               }`}
             >
-              {pinError ? "PIN salah. Coba lagi." : "Ketik angka atau tap keypad"}
+              {pinVerifying
+                ? "Memverifikasi PIN..."
+                : pinError || "Ketik angka atau tap keypad"}
             </p>
           </div>
 
@@ -435,17 +661,19 @@ export default function PersonalVaultPage() {
               <button
                 key={digit}
                 type="button"
+                disabled={pinVerifying}
                 onClick={() => submitPinDigit(digit)}
-                className="h-13 rounded-xl border border-[var(--hairline)] bg-[var(--paper)] hover:bg-[var(--surface-muted)] font-mono text-lg font-semibold text-[var(--ink)] transition-colors cursor-pointer active:scale-95"
+                className="h-13 rounded-xl border border-[var(--hairline)] bg-[var(--paper)] hover:bg-[var(--surface-muted)] disabled:opacity-50 font-mono text-lg font-semibold text-[var(--ink)] transition-colors cursor-pointer active:scale-95"
               >
                 {digit}
               </button>
             ))}
             <button
               type="button"
+              disabled={pinVerifying}
               onClick={() => {
                 setPinInput("");
-                setPinError(false);
+                setPinError(null);
               }}
               className="h-13 rounded-xl border border-[var(--hairline)] bg-[var(--surface-muted)]/60 font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors cursor-pointer active:scale-95"
             >
@@ -453,13 +681,15 @@ export default function PersonalVaultPage() {
             </button>
             <button
               type="button"
+              disabled={pinVerifying}
               onClick={() => submitPinDigit("0")}
-              className="h-13 rounded-xl border border-[var(--hairline)] bg-[var(--paper)] hover:bg-[var(--surface-muted)] font-mono text-lg font-semibold text-[var(--ink)] transition-colors cursor-pointer active:scale-95"
+              className="h-13 rounded-xl border border-[var(--hairline)] bg-[var(--paper)] hover:bg-[var(--surface-muted)] disabled:opacity-50 font-mono text-lg font-semibold text-[var(--ink)] transition-colors cursor-pointer active:scale-95"
             >
               0
             </button>
             <button
               type="button"
+              disabled={pinVerifying}
               onClick={backspacePin}
               aria-label="Hapus digit"
               className="h-13 rounded-xl border border-[var(--hairline)] bg-[var(--surface-muted)]/60 text-[var(--ink-muted)] hover:text-[var(--ink)] flex items-center justify-center transition-colors cursor-pointer active:scale-95"
@@ -480,42 +710,72 @@ export default function PersonalVaultPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[var(--hairline)]">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#1f6e4a] dark:text-[#34a874] font-semibold">
-            <Unlock className="w-3.5 h-3.5" />
-            <span>Vault Terbuka • Sesi Lokal</span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#1f6e4a] dark:text-[#34a874] font-semibold">
+              <Unlock className="w-3.5 h-3.5" />
+              <span>Vault Terbuka</span>
+            </span>
+            <span className="text-[var(--hairline)]">•</span>
+            {blobConfigured ? (
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-[#eef5f0] text-[#1f5e42] dark:bg-[#172820] dark:text-[#6cc49a] font-semibold">
+                <Cloud className="w-3 h-3" />
+                <span>Vercel Blob Sync (HP ↔ Laptop)</span>
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--accent)]/12 text-[var(--accent)] font-semibold">
+                <CloudOff className="w-3 h-3" />
+                <span>Mode Lokal (Blob Belum Aktif)</span>
+              </span>
+            )}
           </div>
           <h1 className="font-editorial text-3xl sm:text-4xl text-[var(--ink)]">
             Personal Vault
           </h1>
           <p className="text-xs sm:text-sm text-[var(--ink-muted)] max-w-xl leading-relaxed">
-            Simpan file (PDF, gambar, audio, dokumen) dan catatan pribadi langsung di browser ini tanpa database.
+            {blobConfigured
+              ? "Semua file & catatan tersimpan di Vercel Blob dan otomatis sinkron antara HP dan laptop."
+              : "Saat ini memakai penyimpanan lokal browser. Hubungkan Vercel Blob di dashboard Vercel untuk auto-sync HP ↔ Laptop."}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={handleExportBackup}
-            disabled={items.length === 0}
-            className="h-9 px-3 rounded-lg border border-[var(--hairline)] bg-[var(--surface)] text-xs font-medium text-[var(--ink)] hover:border-[var(--ink-muted)] disabled:opacity-40 inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Backup</span>
-          </button>
-
-          <button
-            onClick={() => importInputRef.current?.click()}
-            className="h-9 px-3 rounded-lg border border-[var(--hairline)] bg-[var(--surface)] text-xs font-medium text-[var(--ink)] hover:border-[var(--ink-muted)] inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <FolderUp className="w-3.5 h-3.5" />
-            <span>Import</span>
-          </button>
-          <input
-            ref={importInputRef}
-            type="file"
-            accept="application/json,.json"
-            onChange={handleImportBackup}
-            className="hidden"
-          />
+          {blobConfigured ? (
+            <button
+              onClick={() => loadVault(true)}
+              disabled={loadingItems}
+              className="h-9 px-3 rounded-lg border border-[var(--hairline)] bg-[var(--surface)] text-xs font-medium text-[var(--ink)] hover:border-[var(--ink-muted)] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${loadingItems ? "animate-spin" : ""}`}
+              />
+              <span>Sync</span>
+            </button>
+          ) : (
+            <>
+              <button
+                onClick={handleExportLocalBackup}
+                disabled={items.length === 0}
+                className="h-9 px-3 rounded-lg border border-[var(--hairline)] bg-[var(--surface)] text-xs font-medium text-[var(--ink)] hover:border-[var(--ink-muted)] disabled:opacity-40 inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Backup</span>
+              </button>
+              <button
+                onClick={() => importInputRef.current?.click()}
+                className="h-9 px-3 rounded-lg border border-[var(--hairline)] bg-[var(--surface)] text-xs font-medium text-[var(--ink)] hover:border-[var(--ink-muted)] inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <FolderUp className="w-3.5 h-3.5" />
+                <span>Import</span>
+              </button>
+              <input
+                ref={importInputRef}
+                type="file"
+                accept="application/json,.json"
+                onChange={handleImportLocalBackup}
+                className="hidden"
+              />
+            </>
+          )}
 
           <button
             onClick={handleLock}
@@ -527,7 +787,25 @@ export default function PersonalVaultPage() {
         </div>
       </div>
 
-      {/* Toast Notification */}
+      {/* Setup Banner when BLOB_READ_WRITE_TOKEN is not yet connected */}
+      {!blobConfigured && (
+        <div className="rounded-xl border border-[#c84b28]/30 bg-[#c84b28]/6 dark:bg-[#e06543]/10 p-4 flex items-start gap-3">
+          <AlertTriangle className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+          <div className="text-xs text-[var(--ink)] leading-relaxed space-y-1">
+            <p className="font-semibold">
+              Aktifkan Auto-Sync HP ↔ Laptop di Vercel (1 menit):
+            </p>
+            <p className="text-[var(--ink-muted)]">
+              Buka project ini di{" "}
+              <strong className="text-[var(--ink)]">Vercel Dashboard → Storage → Create Database → Blob (Public) → Connect to Project</strong>, lalu redeploy. Variabel{" "}
+              <code className="font-mono text-[var(--ink)]">BLOB_READ_WRITE_TOKEN</code>{" "}
+              otomatis terpasang dan Vault langsung beralih ke mode Cloud Sync.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Toast / Error Notification */}
       {statusMessage && (
         <div className="rounded-xl border border-[#1f6e4a]/30 bg-[#eef5f0] dark:bg-[#172820] px-4 py-2.5 text-xs font-medium text-[#1f5e42] dark:text-[#6cc49a] flex items-center justify-between gap-2">
           <span>{statusMessage}</span>
@@ -536,8 +814,16 @@ export default function PersonalVaultPage() {
           </button>
         </div>
       )}
+      {errorMessage && (
+        <div className="rounded-xl border border-[#c84b28]/35 bg-[#c84b28]/10 px-4 py-2.5 text-xs font-medium text-[var(--accent)] flex items-center justify-between gap-2">
+          <span>{errorMessage}</span>
+          <button onClick={() => setErrorMessage(null)} className="cursor-pointer">
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
-      {/* Storage Stats + Action Bar */}
+      {/* Storage Stats + Upload Card */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
         {/* Dropzone Upload Card */}
         <div
@@ -563,7 +849,9 @@ export default function PersonalVaultPage() {
               <span>Upload File ke Vault</span>
             </div>
             <p className="text-xs text-[var(--ink-muted)]">
-              Drag &amp; drop atau pilih file apa saja (PDF, gambar, CV, audio, catatan). Tersimpan permanen di IndexedDB browser ini.
+              {blobConfigured
+                ? "PDF, gambar, CV, audio, atau dokumen (maks 4.4 MB/file). Langsung sync ke HP & laptop."
+                : "Drag & drop atau pilih file apa saja (tersimpan lokal sampai Vercel Blob dihubungkan)."}
             </p>
             <div className="flex items-center gap-1.5 pt-1 flex-wrap">
               <span className="font-mono text-[10px] text-[var(--ink-muted)]">Tag:</span>
@@ -586,11 +874,21 @@ export default function PersonalVaultPage() {
 
           <button
             type="button"
+            disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
-            className="h-10 px-4 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer active:scale-95 transition-colors"
+            className="h-10 px-4 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-white text-xs font-medium inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer active:scale-95 transition-colors"
           >
-            <Upload className="w-3.5 h-3.5" />
-            <span>Pilih File</span>
+            {uploading ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <span>Mengupload...</span>
+              </>
+            ) : (
+              <>
+                <Upload className="w-3.5 h-3.5" />
+                <span>Pilih File</span>
+              </>
+            )}
           </button>
           <input
             ref={fileInputRef}
@@ -606,8 +904,12 @@ export default function PersonalVaultPage() {
           <div className="space-y-1">
             <div className="flex items-center justify-between text-xs text-[var(--ink-muted)]">
               <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider">
-                <HardDrive className="w-3.5 h-3.5" />
-                Local Storage
+                {blobConfigured ? (
+                  <Cloud className="w-3.5 h-3.5 text-[#1f6e4a] dark:text-[#34a874]" />
+                ) : (
+                  <HardDrive className="w-3.5 h-3.5" />
+                )}
+                {blobConfigured ? "Cloud Vault" : "Local Storage"}
               </span>
               <span className="font-mono text-[11px] font-semibold text-[var(--ink)] tabular-nums">
                 {formatBytes(totalStorageBytes)}
@@ -688,9 +990,11 @@ export default function PersonalVaultPage() {
             </button>
             <button
               type="submit"
-              className="h-9 px-4 rounded-lg bg-[var(--accent)] text-white text-xs font-medium cursor-pointer hover:bg-[var(--accent-hover)]"
+              disabled={savingNote}
+              className="h-9 px-4 rounded-lg bg-[var(--accent)] text-white text-xs font-medium cursor-pointer hover:bg-[var(--accent-hover)] disabled:opacity-60 inline-flex items-center gap-1.5"
             >
-              Simpan Catatan
+              {savingNote && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              <span>{savingNote ? "Menyimpan..." : "Simpan Catatan"}</span>
             </button>
           </div>
         </form>
@@ -749,7 +1053,10 @@ export default function PersonalVaultPage() {
       {/* Vault Items List */}
       {loadingItems ? (
         <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface)] p-10 text-center">
-          <p className="font-mono text-xs text-[var(--ink-muted)]">Membaca isi vault...</p>
+          <div className="inline-flex items-center gap-2 font-mono text-xs text-[var(--ink-muted)]">
+            <Loader2 className="w-4 h-4 animate-spin text-[var(--accent)]" />
+            <span>Menyinkronkan isi vault...</span>
+          </div>
         </div>
       ) : filteredItems.length === 0 ? (
         <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface)] p-10 text-center space-y-2">
@@ -759,7 +1066,7 @@ export default function PersonalVaultPage() {
           </p>
           <p className="text-xs text-[var(--ink-muted)] max-w-sm mx-auto">
             {items.length === 0
-              ? "Upload file pertama atau tulis catatan pribadi di atas. Semuanya tersimpan aman secara lokal di browser ini."
+              ? "Upload file pertama atau tulis catatan pribadi di atas."
               : "Coba ubah kata kunci pencarian atau filter tipe item."}
           </p>
         </div>
@@ -845,7 +1152,7 @@ export default function PersonalVaultPage() {
                   {isConfirming ? (
                     <div className="flex items-center gap-1">
                       <button
-                        onClick={() => handleDelete(item.id)}
+                        onClick={() => handleDelete(item)}
                         className="h-8 px-2.5 rounded-lg bg-[var(--accent)] text-white text-[11px] font-medium cursor-pointer"
                       >
                         Hapus?
@@ -872,14 +1179,6 @@ export default function PersonalVaultPage() {
           })}
         </div>
       )}
-
-      {/* Local-Only Info Note */}
-      <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface-muted)]/50 p-3.5 text-[11px] text-[var(--ink-muted)] leading-relaxed">
-        <strong className="text-[var(--ink)]">Cara kerja tanpa DB:</strong> File dan catatan disimpan lokal di{" "}
-        <span className="font-mono">IndexedDB</span> browser (kapasitas jauh lebih besar dari cookie 4 KB), sedangkan status terbuka PIN disimpan di{" "}
-        <span className="font-mono">sessionStorage</span> sehingga otomatis terkunci lagi saat tab ditutup. Data hanya ada di perangkat/browser ini—pakai tombol{" "}
-        <strong className="text-[var(--ink)]">Backup</strong> jika ingin pindah perangkat.
-      </div>
 
       {/* Preview Modal */}
       {previewItem && (
