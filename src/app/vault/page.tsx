@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  AlertTriangle,
   Check,
   Cloud,
   CloudOff,
@@ -786,24 +785,6 @@ export default function PersonalVaultPage() {
           </button>
         </div>
       </div>
-
-      {/* Setup Banner when BLOB_READ_WRITE_TOKEN is not yet connected */}
-      {!blobConfigured && (
-        <div className="rounded-xl border border-[#c84b28]/30 bg-[#c84b28]/6 dark:bg-[#e06543]/10 p-4 flex items-start gap-3">
-          <AlertTriangle className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
-          <div className="text-xs text-[var(--ink)] leading-relaxed space-y-1">
-            <p className="font-semibold">
-              Aktifkan Auto-Sync HP ↔ Laptop di Vercel (1 menit):
-            </p>
-            <p className="text-[var(--ink-muted)]">
-              Buka project ini di{" "}
-              <strong className="text-[var(--ink)]">Vercel Dashboard → Storage → Create Database → Blob (Public) → Connect to Project</strong>, lalu redeploy. Variabel{" "}
-              <code className="font-mono text-[var(--ink)]">BLOB_READ_WRITE_TOKEN</code>{" "}
-              otomatis terpasang dan Vault langsung beralih ke mode Cloud Sync.
-            </p>
-          </div>
-        </div>
-      )}
 
       {/* Toast / Error Notification */}
       {statusMessage && (
