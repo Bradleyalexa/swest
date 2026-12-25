@@ -200,6 +200,69 @@ export async function POST(request: Request) {
   }
 }
 
+export async function PATCH(request: Request) {
+  const denied = await ensureAuthorized();
+  if (denied) return denied;
+
+  try {
+    const body = (await request.json()) as {
+      id?: string;
+      title?: string;
+      tag?: string;
+      content?: string;
+      createdAt?: number;
+    };
+
+    const id = (body.id || "").trim();
+    if (!id || !id.startsWith("note_")) {
+      return NextResponse.json(
+        { error: "ID catatan tidak valid." },
+        { status: 400 }
+      );
+    }
+
+    const title = (body.title || "").trim() || "Catatan Tanpa Judul";
+    const tag = (body.tag || "Personal").trim().slice(0, 40) || "Personal";
+    const content = (body.content || "").trim();
+    const now = Date.now();
+
+    const updatedItem: CloudVaultItem = {
+      id,
+      kind: "note",
+      title,
+      tag,
+      createdAt: typeof body.createdAt === "number" ? body.createdAt : now,
+      updatedAt: now,
+      content,
+    };
+
+    const metaBlob = await put(
+      `${META_PREFIX}${id}.json`,
+      JSON.stringify(updatedItem),
+      {
+        access: "public",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: "application/json",
+      }
+    );
+
+    return NextResponse.json({
+      item: {
+        ...updatedItem,
+        metaUrl: metaBlob.url,
+        metaPathname: metaBlob.pathname,
+      },
+    });
+  } catch (err) {
+    console.error("[vault PATCH]", err);
+    return NextResponse.json(
+      { error: "Gagal memperbarui catatan di Vercel Blob." },
+      { status: 500 }
+    );
+  }
+}
+
 export async function DELETE(request: Request) {
   const denied = await ensureAuthorized();
   if (denied) return denied;

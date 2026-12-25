@@ -17,6 +17,7 @@ import {
   HardDrive,
   Loader2,
   Lock,
+  Pencil,
   Plus,
   RefreshCw,
   Search,
@@ -104,8 +105,9 @@ export default function PersonalVaultPage() {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Add panels
+  // Add / Edit note panel
   const [showNoteForm, setShowNoteForm] = useState(false);
+  const [editingNote, setEditingNote] = useState<UnifiedVaultItem | null>(null);
   const [noteTitle, setNoteTitle] = useState("");
   const [noteTag, setNoteTag] = useState<string>("Personal");
   const [noteContent, setNoteContent] = useState("");
@@ -457,22 +459,62 @@ export default function PersonalVaultPage() {
     }
   };
 
+  const startNewNote = () => {
+    setEditingNote(null);
+    setNoteTitle("");
+    setNoteTag("Personal");
+    setNoteContent("");
+    setShowNoteForm(true);
+  };
+
+  const startEditNote = (item: UnifiedVaultItem) => {
+    if (item.kind !== "note") return;
+    setPreviewItem(null);
+    setEditingNote(item);
+    setNoteTitle(item.title);
+    setNoteTag(item.tag || "Personal");
+    setNoteContent(item.content || "");
+    setShowNoteForm(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const closeNoteForm = () => {
+    setShowNoteForm(false);
+    setEditingNote(null);
+    setNoteTitle("");
+    setNoteContent("");
+  };
+
   const handleSaveNote = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!noteTitle.trim() && !noteContent.trim()) return;
     setSavingNote(true);
     setErrorMessage(null);
 
+    const isEditing = Boolean(editingNote);
+    const titleVal = noteTitle.trim() || "Catatan Tanpa Judul";
+    const contentVal = noteContent.trim();
+
     try {
       if (blobConfigured) {
         const res = await fetch("/api/vault/items", {
-          method: "POST",
+          method: isEditing ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            title: noteTitle.trim() || "Catatan Tanpa Judul",
-            tag: noteTag,
-            content: noteContent.trim(),
-          }),
+          body: JSON.stringify(
+            isEditing && editingNote
+              ? {
+                  id: editingNote.id,
+                  title: titleVal,
+                  tag: noteTag,
+                  content: contentVal,
+                  createdAt: editingNote.createdAt,
+                }
+              : {
+                  title: titleVal,
+                  tag: noteTag,
+                  content: contentVal,
+                }
+          ),
         });
         if (res.status === 401) {
           setUnlocked(false);
@@ -482,26 +524,36 @@ export default function PersonalVaultPage() {
           const data = (await res.json().catch(() => ({}))) as { error?: string };
           throw new Error(data.error || "Gagal menyimpan catatan.");
         }
-        await loadVault(true);
-        showToast("Catatan tersimpan ke Vercel Blob (auto-sync HP ↔ Laptop).");
+        await loadVault(true, { silent: true });
+        showToast(
+          isEditing
+            ? "Perubahan catatan tersimpan & tersinkron."
+            : "Catatan tersimpan ke Vercel Blob (auto-sync HP ↔ Laptop)."
+        );
       } else {
         const now = Date.now();
         const item: VaultItem = {
-          id: `note_${now}_${Math.random().toString(36).slice(2, 7)}`,
+          id:
+            isEditing && editingNote
+              ? editingNote.id
+              : `note_${now}_${Math.random().toString(36).slice(2, 7)}`,
           kind: "note",
-          title: noteTitle.trim() || "Catatan Tanpa Judul",
+          title: titleVal,
           tag: noteTag,
-          createdAt: now,
+          createdAt:
+            isEditing && editingNote ? editingNote.createdAt : now,
           updatedAt: now,
-          content: noteContent.trim(),
+          content: contentVal,
         };
         await putVaultItem(item);
-        await loadVault(false);
-        showToast("Catatan tersimpan lokal di browser ini.");
+        await loadVault(false, { silent: true });
+        showToast(
+          isEditing
+            ? "Perubahan catatan tersimpan lokal."
+            : "Catatan tersimpan lokal di browser ini."
+        );
       }
-      setNoteTitle("");
-      setNoteContent("");
-      setShowNoteForm(false);
+      closeNoteForm();
     } catch (err) {
       showError(
         err instanceof Error ? err.message : "Gagal menyimpan catatan."
@@ -970,7 +1022,7 @@ export default function PersonalVaultPage() {
 
           <button
             type="button"
-            onClick={() => setShowNoteForm((v) => !v)}
+            onClick={() => (showNoteForm ? closeNoteForm() : startNewNote())}
             className="w-full h-10 px-3.5 rounded-xl border border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)] text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -979,7 +1031,7 @@ export default function PersonalVaultPage() {
         </div>
       </div>
 
-      {/* Add Note Form */}
+      {/* Add / Edit Note Form */}
       {showNoteForm && (
         <form
           onSubmit={handleSaveNote}
@@ -987,11 +1039,11 @@ export default function PersonalVaultPage() {
         >
           <div className="flex items-center justify-between">
             <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)] font-semibold">
-              Catatan Pribadi Baru
+              {editingNote ? "Edit Catatan Pribadi" : "Catatan Pribadi Baru"}
             </p>
             <button
               type="button"
-              onClick={() => setShowNoteForm(false)}
+              onClick={closeNoteForm}
               className="text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -1030,7 +1082,7 @@ export default function PersonalVaultPage() {
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              onClick={() => setShowNoteForm(false)}
+              onClick={closeNoteForm}
               className="h-9 px-3.5 rounded-lg border border-[var(--hairline)] text-xs text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
             >
               Batal
@@ -1041,7 +1093,13 @@ export default function PersonalVaultPage() {
               className="h-9 px-4 rounded-lg bg-[var(--accent)] text-white text-xs font-medium cursor-pointer hover:bg-[var(--accent-hover)] disabled:opacity-60 inline-flex items-center gap-1.5"
             >
               {savingNote && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              <span>{savingNote ? "Menyimpan..." : "Simpan Catatan"}</span>
+              <span>
+                {savingNote
+                  ? "Menyimpan..."
+                  : editingNote
+                  ? "Simpan Perubahan"
+                  : "Simpan Catatan"}
+              </span>
             </button>
           </div>
         </form>
@@ -1177,22 +1235,31 @@ export default function PersonalVaultPage() {
                         <span>Unduh</span>
                       </button>
                     ) : (
-                      <button
-                        onClick={() => handleCopyNote(item)}
-                        className="h-8 px-2.5 rounded-lg border border-[var(--hairline)] bg-[var(--paper)] text-[11px] font-medium text-[var(--ink)] hover:border-[var(--ink-muted)] inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        {copiedId === item.id ? (
-                          <>
-                            <Check className="w-3.5 h-3.5 text-[#1f6e4a] dark:text-[#34a874]" />
-                            <span>Tersalin</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3.5 h-3.5" />
-                            <span>Salin</span>
-                          </>
-                        )}
-                      </button>
+                      <>
+                        <button
+                          onClick={() => startEditNote(item)}
+                          className="h-8 px-2.5 rounded-lg border border-[var(--hairline)] bg-[var(--paper)] text-[11px] font-medium text-[var(--ink)] hover:border-[var(--ink-muted)] inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          onClick={() => handleCopyNote(item)}
+                          className="h-8 px-2.5 rounded-lg border border-[var(--hairline)] bg-[var(--paper)] text-[11px] font-medium text-[var(--ink)] hover:border-[var(--ink-muted)] inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          {copiedId === item.id ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-[#1f6e4a] dark:text-[#34a874]" />
+                              <span>Tersalin</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3.5 h-3.5" />
+                              <span>Salin</span>
+                            </>
+                          )}
+                        </button>
+                      </>
                     )}
                   </div>
 
@@ -1249,12 +1316,23 @@ export default function PersonalVaultPage() {
                   {previewItem.title}
                 </h2>
               </div>
-              <button
-                onClick={() => setPreviewItem(null)}
-                className="w-8 h-8 rounded-lg border border-[var(--hairline)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer shrink-0"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {previewItem.kind === "note" && (
+                  <button
+                    onClick={() => startEditNote(previewItem)}
+                    className="h-8 px-2.5 rounded-lg border border-[var(--hairline)] text-xs font-medium text-[var(--ink)] hover:border-[var(--ink-muted)] inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    <span>Edit</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => setPreviewItem(null)}
+                  className="w-8 h-8 rounded-lg border border-[var(--hairline)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             <div className="p-4 sm:p-5 overflow-y-auto flex-1">
