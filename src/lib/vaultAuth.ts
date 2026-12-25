@@ -27,13 +27,16 @@ export function getVaultPin(): string {
 }
 
 export function isBlobConfigured(): boolean {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+  return Boolean(
+    process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID
+  );
 }
 
 function getSigningSecret(): string {
   return (
     process.env.VAULT_SESSION_SECRET ||
     process.env.BLOB_READ_WRITE_TOKEN ||
+    process.env.BLOB_WEBHOOK_PUBLIC_KEY ||
     `swest-local-vault-secret-${getVaultPin()}`
   );
 }
