@@ -40,8 +40,8 @@ import type { CloudVaultItem } from "@/lib/vaultAuth";
 
 const TAG_OPTIONS = ["Personal", "Document", "Interview", "Media", "Snippet"] as const;
 const MAX_CLOUD_BYTES = 4.4 * 1024 * 1024;
-const AUTO_SYNC_INTERVAL_MS = 30_000;
-const FOCUS_SYNC_COOLDOWN_MS = 4_000;
+const AUTO_SYNC_INTERVAL_MS = 300_000; // 5 minutes (only while visible)
+const FOCUS_SYNC_COOLDOWN_MS = 10_000;
 
 type FilterKind = "all" | "file" | "note";
 
@@ -217,8 +217,8 @@ export default function PersonalVaultPage() {
   }, [checkingAuth, unlocked, blobConfigured, loadVault]);
 
   // Smart Auto-Sync:
-  // 1) Instant silent sync when returning to the tab / focusing window / reconnecting online (4s cooldown)
-  // 2) Gentle 30s polling ONLY while tab is visible (0 requests in background or while locked)
+  // 1) Instant silent sync when returning to the tab / focusing window / reconnecting online (10s cooldown)
+  // 2) Gentle 5-minute polling ONLY while tab is visible (0 requests in background or while locked)
   useEffect(() => {
     if (checkingAuth || !unlocked || !blobConfigured) return;
 
