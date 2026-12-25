@@ -40,6 +40,8 @@ import type { CloudVaultItem } from "@/lib/vaultAuth";
 
 const TAG_OPTIONS = ["Personal", "Document", "Interview", "Media", "Snippet"] as const;
 const MAX_CLOUD_BYTES = 4.4 * 1024 * 1024;
+const AUTO_SYNC_INTERVAL_MS = 30_000;
+const FOCUS_SYNC_COOLDOWN_MS = 4_000;
 
 type FilterKind = "all" | "file" | "note";
 
@@ -93,6 +95,8 @@ export default function PersonalVaultPage() {
   // Vault state
   const [items, setItems] = useState<UnifiedVaultItem[]>([]);
   const [loadingItems, setLoadingItems] = useState(false);
+  const [syncingBg, setSyncingBg] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
   const [savingNote, setSavingNote] = useState(false);
   const [filterKind, setFilterKind] = useState<FilterKind>("all");
@@ -117,6 +121,8 @@ export default function PersonalVaultPage() {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
+  const lastSyncAttemptRef = useRef<number>(0);
+  const syncInFlightRef = useRef<boolean>(false);
 
   const showToast = useCallback((msg: string) => {
     setErrorMessage(null);
@@ -132,9 +138,19 @@ export default function PersonalVaultPage() {
   }, []);
 
   const loadVault = useCallback(
-    async (isCloud: boolean) => {
-      setLoadingItems(true);
-      setErrorMessage(null);
+    async (isCloud: boolean, options?: { silent?: boolean }) => {
+      const silent = Boolean(options?.silent);
+      if (syncInFlightRef.current) return;
+      syncInFlightRef.current = true;
+      lastSyncAttemptRef.current = Date.now();
+
+      if (silent) {
+        setSyncingBg(true);
+      } else {
+        setLoadingItems(true);
+        setErrorMessage(null);
+      }
+
       try {
         if (isCloud) {
           const res = await fetch("/api/vault/items", { cache: "no-store" });
@@ -148,16 +164,22 @@ export default function PersonalVaultPage() {
           }
           const data = (await res.json()) as { items: CloudVaultItem[] };
           setItems(data.items ?? []);
+          setLastSyncedAt(Date.now());
         } else {
           const localItems = await getAllVaultItems();
           setItems(localItems);
+          setLastSyncedAt(Date.now());
         }
       } catch (err) {
-        showError(
-          err instanceof Error ? err.message : "Gagal membaca isi vault."
-        );
+        if (!silent) {
+          showError(
+            err instanceof Error ? err.message : "Gagal membaca isi vault."
+          );
+        }
       } finally {
+        syncInFlightRef.current = false;
         setLoadingItems(false);
+        setSyncingBg(false);
       }
     },
     [showError]
@@ -192,6 +214,36 @@ export default function PersonalVaultPage() {
     if (!checkingAuth && unlocked) {
       loadVault(blobConfigured);
     }
+  }, [checkingAuth, unlocked, blobConfigured, loadVault]);
+
+  // Smart Auto-Sync:
+  // 1) Instant silent sync when returning to the tab / focusing window / reconnecting online (4s cooldown)
+  // 2) Gentle 30s polling ONLY while tab is visible (0 requests in background or while locked)
+  useEffect(() => {
+    if (checkingAuth || !unlocked || !blobConfigured) return;
+
+    const triggerFocusSync = () => {
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - lastSyncAttemptRef.current < FOCUS_SYNC_COOLDOWN_MS) return;
+      void loadVault(true, { silent: true });
+    };
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void loadVault(true, { silent: true });
+      }
+    }, AUTO_SYNC_INTERVAL_MS);
+
+    document.addEventListener("visibilitychange", triggerFocusSync);
+    window.addEventListener("focus", triggerFocusSync);
+    window.addEventListener("online", triggerFocusSync);
+
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", triggerFocusSync);
+      window.removeEventListener("focus", triggerFocusSync);
+      window.removeEventListener("online", triggerFocusSync);
+    };
   }, [checkingAuth, unlocked, blobConfigured, loadVault]);
 
   // Preview URL / Text loader
@@ -740,14 +792,28 @@ export default function PersonalVaultPage() {
         <div className="flex flex-wrap items-center gap-2">
           {blobConfigured ? (
             <button
-              onClick={() => loadVault(true)}
-              disabled={loadingItems}
+              onClick={() => loadVault(true, { silent: items.length > 0 })}
+              disabled={loadingItems || syncingBg}
+              title={
+                lastSyncedAt
+                  ? `Terakhir sync: ${new Date(lastSyncedAt).toLocaleTimeString("id-ID")}`
+                  : "Sinkronkan sekarang"
+              }
               className="h-9 px-3 rounded-lg border border-[var(--hairline)] bg-[var(--surface)] text-xs font-medium text-[var(--ink)] hover:border-[var(--ink-muted)] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
             >
               <RefreshCw
-                className={`w-3.5 h-3.5 ${loadingItems ? "animate-spin" : ""}`}
+                className={`w-3.5 h-3.5 ${loadingItems || syncingBg ? "animate-spin" : ""}`}
               />
-              <span>Sync</span>
+              <span>
+                {syncingBg
+                  ? "Syncing..."
+                  : lastSyncedAt
+                  ? `Sync • ${new Date(lastSyncedAt).toLocaleTimeString("id-ID", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}`
+                  : "Sync"}
+              </span>
             </button>
           ) : (
             <>
