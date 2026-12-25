@@ -4,11 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowUpRight,
   Award,
   Check,
   CheckSquare,
   HelpCircle,
   Layers,
+  MessageSquareQuote,
   Mic,
   ShieldAlert,
   Square,
@@ -186,17 +188,46 @@ export default function InterviewPlaybookPage() {
 
   return (
     <div className="space-y-6">
+      {/* Unified Interview Section Switcher (Playbook <-> Q&A) */}
+      <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl border border-[var(--hairline)] bg-[var(--surface)] max-w-md">
+        <Link
+          href="/interview"
+          className="min-h-[40px] px-3 rounded-lg bg-[var(--ink)] text-[var(--paper)] text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
+        >
+          <Mic className="w-3.5 h-3.5" />
+          <span>Playbook &amp; Tips</span>
+        </Link>
+        <Link
+          href="/interview/qa"
+          className="min-h-[40px] px-3 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink)] text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
+        >
+          <MessageSquareQuote className="w-3.5 h-3.5 text-[var(--accent)]" />
+          <span>Bank Q&amp;A (20)</span>
+        </Link>
+      </div>
+
       {/* Editorial Header */}
-      <div className="space-y-2 pb-5 border-b border-[var(--hairline)]">
-        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold">
-          Interview Playbook • STAR • micro1 AI • Hello Interview • FDE
-        </p>
-        <h1 className="font-editorial text-3xl sm:text-4xl text-[var(--ink)]">
-          Tips &amp; Framework Interview
-        </h1>
-        <p className="text-sm text-[var(--ink-muted)] max-w-2xl leading-relaxed">
-          Panduan lengkap menjawab pertanyaan behavioral (STAR+L), menghadapi AI interviewer (micro1 Zara), menyusun System Design 40 menit ala Hello Interview, skenario FDE, hingga kalimat penyelamat saat blank.
-        </p>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[var(--hairline)]">
+        <div className="space-y-2">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold">
+            Interview Playbook • STAR • micro1 AI • Hello Interview • FDE
+          </p>
+          <h1 className="font-editorial text-3xl sm:text-4xl text-[var(--ink)]">
+            Tips &amp; Framework Interview
+          </h1>
+          <p className="text-sm text-[var(--ink-muted)] max-w-2xl leading-relaxed">
+            Panduan lengkap menjawab pertanyaan behavioral (STAR+L), menghadapi AI interviewer (micro1 Zara), menyusun System Design 40 menit ala Hello Interview, skenario FDE, hingga kalimat penyelamat saat blank.
+          </p>
+        </div>
+
+        <Link
+          href="/interview/qa"
+          className="hidden md:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent)]/8 hover:bg-[var(--accent)]/14 text-xs font-medium text-[var(--ink)] transition-colors shrink-0"
+        >
+          <MessageSquareQuote className="w-4 h-4 text-[var(--accent)]" />
+          <span>Bank Pertanyaan Q&amp;A (20)</span>
+          <ArrowUpRight className="w-3.5 h-3.5 text-[var(--accent)]" />
+        </Link>
       </div>
 
       {/* Scrollable Tab Strip */}

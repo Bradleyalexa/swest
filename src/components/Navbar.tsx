@@ -9,6 +9,7 @@ import {
   Eye,
   Flame,
   HelpCircle,
+  MessageSquareQuote,
   Mic,
   Moon,
   Scale,
@@ -30,6 +31,7 @@ const NAV_ITEMS = [
 const DESKTOP_NAV_ITEMS = [
   ...NAV_ITEMS,
   { href: "/interview", label: "Interview", mobileLabel: "Prep", icon: Mic },
+  { href: "/interview/qa", label: "Q&A", mobileLabel: "Q&A", icon: MessageSquareQuote },
 ];
 
 export function Navbar() {
@@ -57,8 +59,8 @@ export function Navbar() {
           <nav className="hidden md:flex items-center gap-1 h-full">
             {DESKTOP_NAV_ITEMS.map((item) => {
               const active =
-                item.href === "/"
-                  ? pathname === "/"
+                item.href === "/" || item.href === "/interview"
+                  ? pathname === item.href
                   : pathname.startsWith(item.href);
               return (
                 <Link
@@ -102,8 +104,8 @@ export function Navbar() {
               href="/interview"
               title="Interview Playbook (micro1, Hello Interview, FDE)"
               className={`md:hidden inline-flex items-center gap-1 px-2 h-8 rounded-md border text-[11px] font-mono font-medium transition-colors ${
-                pathname.startsWith("/interview")
-                  ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]"
+                pathname === "/interview"
+                  ? "border-[var(--accent)] bg-[var(--accent)]/12 text-[var(--accent)]"
                   : "border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink)]"
               }`}
             >
@@ -111,12 +113,25 @@ export function Navbar() {
               <span>Prep</span>
             </Link>
 
+            <Link
+              href="/interview/qa"
+              title="Bank Pertanyaan Umum Interview (20 Q&A)"
+              className={`md:hidden inline-flex items-center gap-1 px-2 h-8 rounded-md border text-[11px] font-mono font-medium transition-colors ${
+                pathname.startsWith("/interview/qa")
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                  : "border-[var(--accent)]/40 bg-[var(--surface)] text-[var(--accent)]"
+              }`}
+            >
+              <MessageSquareQuote className="w-3.5 h-3.5" />
+              <span>Q&amp;A</span>
+            </Link>
+
             {hydrated && (
               <>
                 <Link
                   href="/cards"
                   title="Kartu yang sudah dilihat"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--hairline)] bg-[var(--surface)] text-[11px] font-mono tabular-nums text-[var(--ink)] hover:border-[var(--ink-muted)] transition-colors"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--hairline)] bg-[var(--surface)] text-[11px] font-mono tabular-nums text-[var(--ink)] hover:border-[var(--ink-muted)] transition-colors"
                 >
                   <Eye className="w-3.5 h-3.5 text-[#1f6e4a] dark:text-[#34a874]" />
                   <span>
