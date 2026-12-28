@@ -1,5 +1,9 @@
 export type EngineerLevel = "Junior" | "Mid" | "Senior" | "Staff" | "Advanced";
 
+export type LevelTier = "junior" | "intermediate" | "advanced";
+
+export type CardPriority = "must-know" | "extended";
+
 export type ClusterId =
   | "language-cs-web"
   | "backend-api-security"
@@ -65,7 +69,8 @@ export interface KnowledgeItem {
   analogy: string;
   keyTakeaway: string;
   tags: string[];
-  source: "gpt-200" | "curated-bonus";
+  source: string;
+  priority?: CardPriority;
   trivia: TriviaItem;
 }
 

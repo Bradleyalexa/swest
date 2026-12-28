@@ -24,7 +24,8 @@
       "statement": "Di Python, Tuple bersifat mutable sehingga elemennya bisa diubah langsung dengan method .append().",
       "isTrue": false,
       "explanation": "Salah! List yang bersifat mutable dan punya .append(), sedangkan Tuple bersifat immutable."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 2,
@@ -51,7 +52,8 @@
       "statement": "Set di Python menyimpan data dalam bentuk pasangan key-value dan mengizinkan elemen duplikat.",
       "isTrue": false,
       "explanation": "Salah! Dictionary menyimpan key-value, sedangkan Set menyimpan elemen unik tanpa duplikat."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 3,
@@ -78,7 +80,8 @@
       "statement": "Perintah print() di dalam function akan mengembalikan nilai ke pemanggil dan menghentikan eksekusi function.",
       "isTrue": false,
       "explanation": "Salah! Itu tugas return. print() hanya menampilkan teks ke output dan mengembalikan None."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 4,
@@ -104,7 +107,8 @@
       "statement": "Terkait \"mutable dan immutable\": mutable berarti isi objek bisa dimodifikasi langsung di alamat memori yang sama (`list`, `dict`, `set`).",
       "isTrue": true,
       "explanation": "Benar! Mutable berarti isi objek bisa dimodifikasi langsung di alamat memori yang sama (`list`, `dict`, `set`)."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 5,
@@ -131,7 +135,8 @@
       "statement": "Operator == dan is di Python selalu menghasilkan nilai boolean yang sama untuk dua list identik.",
       "isTrue": false,
       "explanation": "Salah! == membandingkan nilai (True untuk [1,2] == [1,2]), sedangkan is mengecek identitas objek di memori (False)."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 6,
@@ -157,7 +162,8 @@
       "statement": "Terkait \"*args dan **kwargs\": `*args` memungkinkan function menerima jumlah argumen posisi (positional) yang fleksibel dan mengumpulkannya sebagai `tuple`.",
       "isTrue": true,
       "explanation": "Benar! `*args` memungkinkan function menerima jumlah argumen posisi (positional) yang fleksibel dan mengumpulkannya sebagai `tuple`."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 7,
@@ -183,7 +189,8 @@
       "statement": "Terkait \"lambda function\": `lambda` adalah cara membuat function mini satu baris tanpa nama (`anonymous function`).",
       "isTrue": true,
       "explanation": "Benar! `lambda` adalah cara membuat function mini satu baris tanpa nama (`anonymous function`)."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 8,
@@ -210,7 +217,8 @@
       "statement": "Terkait \"break, continue, dan pass\": ketiganya mengatur alur eksekusi di dalam loop (atau blok kode), tapi efeknya sangat berbeda: `break` keluar total dari loop, `continue` melompati sisa iterasi saat ini...",
       "isTrue": true,
       "explanation": "Benar! Ketiganya mengatur alur eksekusi di dalam loop (atau blok kode), tapi efeknya sangat berbeda: `break` keluar total dari loop, `continue` melompati sisa iterasi saat ini..."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 9,
@@ -237,7 +245,8 @@
       "statement": "List comprehension adalah cara khas Python ('Pythonic') untuk membuat list baru dari iterable (seperti list/range) hanya dalam satu baris yang ringkas, mudah dibaca, dan...",
       "isTrue": true,
       "explanation": "Benar! List comprehension adalah cara khas Python ('Pythonic') untuk membuat list baru dari iterable (seperti list/range) hanya dalam satu baris yang ringkas, mudah dibaca, dan..."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 10,
@@ -265,7 +274,8 @@
       "statement": "Exception handling (`try / except / else / finally`) mencegah program langsung crash saat terjadi error runtime (mis.",
       "isTrue": true,
       "explanation": "Benar! Exception handling (`try / except / else / finally`) mencegah program langsung crash saat terjadi error runtime (mis."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 11,
@@ -292,7 +302,8 @@
       "statement": "Method append() menambahkan setiap elemen dari sebuah iterable satu per satu ke akhir list.",
       "isTrue": false,
       "explanation": "Salah! Itu adalah perilaku extend(). append() menambahkan seluruh objek sebagai satu elemen tunggal."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 12,
@@ -318,7 +329,8 @@
       "statement": "Terkait \"scope dalam Python\": scope menentukan di bagian kode mana sebuah variabel bisa dibaca atau diubah.",
       "isTrue": true,
       "explanation": "Benar! Scope menentukan di bagian kode mana sebuah variabel bisa dibaca atau diubah."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 13,
@@ -344,7 +356,8 @@
       "statement": "Decorator adalah function yang membungkus function lain untuk menambahkan fitur ekstra (seperti logging, cek autentikasi, caching, atau mengukur waktu eksekusi) **tanpa...",
       "isTrue": true,
       "explanation": "Benar! Decorator adalah function yang membungkus function lain untuk menambahkan fitur ekstra (seperti logging, cek autentikasi, caching, atau mengukur waktu eksekusi) **tanpa..."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 14,
@@ -371,7 +384,8 @@
       "statement": "Generator adalah function khusus yang memakai `yield` untuk menghasilkan nilai **satu per satu saat diminta (lazy evaluation)**, bukan menghitung dan menumpuk semua...",
       "isTrue": true,
       "explanation": "Benar! Generator adalah function khusus yang memakai `yield` untuk menghasilkan nilai **satu per satu saat diminta (lazy evaluation)**, bukan menghitung dan menumpuk semua..."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 15,
@@ -397,7 +411,8 @@
       "statement": "Keyword yield mengakhiri function secara permanen dan membuang seluruh state lokalnya seperti return.",
       "isTrue": false,
       "explanation": "Salah! yield menghasilkan nilai sementara sambil mempertahankan state generator agar bisa dilanjutkan."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 16,
@@ -423,7 +438,8 @@
       "statement": "Shallow copy menyalin semua objek nested secara rekursif sehingga perubahan di dalam nested object tidak memengaruhi salinannya.",
       "isTrue": false,
       "explanation": "Salah! Itu adalah deep copy. Shallow copy tetap mempertahankan referensi ke objek nested yang sama."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 17,
@@ -452,7 +468,8 @@
       "statement": "OOP (Object-Oriented Programming) mengelompokkan data (atribut/state) dan perilaku (method) ke dalam cetakan bernama `class` yang melahirkan `object`.",
       "isTrue": true,
       "explanation": "Benar! OOP (Object-Oriented Programming) mengelompokkan data (atribut/state) dan perilaku (method) ke dalam cetakan bernama `class` yang melahirkan `object`."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 18,
@@ -478,7 +495,8 @@
       "statement": "Terkait \"self\": `self` adalah referensi ke **object (instance) itu sendiri** yang sedang memanggil method.",
       "isTrue": true,
       "explanation": "Benar! `self` adalah referensi ke **object (instance) itu sendiri** yang sedang memanggil method."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 19,
@@ -504,7 +522,8 @@
       "statement": "Terkait \"class variable dan instance variable\": **Class variable** didefinisikan langsung di dalam class dan **dipakai bersama** oleh semua object dari class tersebut.",
       "isTrue": true,
       "explanation": "Benar! **Class variable** didefinisikan langsung di dalam class dan **dipakai bersama** oleh semua object dari class tersebut."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 20,
@@ -531,7 +550,8 @@
       "statement": "Terkait \"synchronous dan asynchronous programming\": pada kode **Synchronous**, tugas dijalankan berurutan satu per satu — jika tugas A sedang menunggu respons HTTP/database selama 2 detik, seluruh program ikut diam menunggu.",
       "isTrue": true,
       "explanation": "Benar! Pada kode **Synchronous**, tugas dijalankan berurutan satu per satu — jika tugas A sedang menunggu respons HTTP/database selama 2 detik, seluruh program ikut diam menunggu."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 21,
@@ -558,7 +578,8 @@
       "statement": "GIL (Global Interpreter Lock) pada CPython tradisional membuat multithreading sangat cepat untuk tugas CPU-bound.",
       "isTrue": false,
       "explanation": "Salah! GIL justru membatasi eksekusi bytecode Python ke satu thread pada satu waktu, sehingga kurang efektif untuk CPU-bound."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 22,
@@ -586,7 +607,8 @@
       "statement": "Terkait \"Threading, Multiprocessing, dan Asyncio\": ketiganya cara menjalankan banyak pekerjaan sekaligus di Python, namun berbeda cara kerja dan kegunaannya: **Asyncio** memakai 1 thread dengan event loop (paling hemat...",
       "isTrue": true,
       "explanation": "Benar! Ketiganya cara menjalankan banyak pekerjaan sekaligus di Python, namun berbeda cara kerja dan kegunaannya: **Asyncio** memakai 1 thread dengan event loop (paling hemat..."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 23,
@@ -613,7 +635,8 @@
       "statement": "Asyncio paling cocok digunakan untuk tugas CPU-bound berat seperti enkripsi video dibanding I/O-bound.",
       "isTrue": false,
       "explanation": "Salah! Asyncio dirancang untuk I/O-bound (HTTP, DB, socket), bukan CPU-bound."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 24,
@@ -640,7 +663,8 @@
       "statement": "Event Loop adalah 'mesin pengatur jadwal' di inti `asyncio`.",
       "isTrue": true,
       "explanation": "Benar! Event Loop adalah 'mesin pengatur jadwal' di inti `asyncio`."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 25,
@@ -666,7 +690,8 @@
       "statement": "Coroutine adalah function asynchronous yang didefinisikan dengan `async def`.",
       "isTrue": true,
       "explanation": "Benar! Coroutine adalah function asynchronous yang didefinisikan dengan `async def`."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 26,
@@ -692,7 +717,8 @@
       "statement": "Race condition terjadi saat dua atau lebih thread/process/request membaca dan mengubah data yang sama secara bersamaan, sehingga hasil akhirnya jadi salah atau acak...",
       "isTrue": true,
       "explanation": "Benar! Race condition terjadi saat dua atau lebih thread/process/request membaca dan mengubah data yang sama secara bersamaan, sehingga hasil akhirnya jadi salah atau acak..."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 27,
@@ -718,7 +744,8 @@
       "statement": "Race condition dicegah dengan memastikan hanya satu eksekusi yang boleh mengubah state kritis pada satu waktu — caranya berbeda tergantung levelnya: pakai...",
       "isTrue": true,
       "explanation": "Benar! Race condition dicegah dengan memastikan hanya satu eksekusi yang boleh mengubah state kritis pada satu waktu — caranya berbeda tergantung levelnya: pakai..."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 28,
@@ -744,7 +771,8 @@
       "statement": "Deadlock adalah kondisi macet permanen ketika Thread/Transaksi A memegang Lock 1 sambil menunggu Lock 2, sementara Thread/Transaksi B memegang Lock 2 sambil menunggu...",
       "isTrue": true,
       "explanation": "Benar! Deadlock adalah kondisi macet permanen ketika Thread/Transaksi A memegang Lock 1 sambil menunggu Lock 2, sementara Thread/Transaksi B memegang Lock 2 sambil menunggu..."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 29,
@@ -770,7 +798,8 @@
       "statement": "Memory leak di Python terjadi ketika objek yang sebenarnya sudah tidak dipakai **masih memiliki referensi** (mis.",
       "isTrue": true,
       "explanation": "Benar! Memory leak di Python terjadi ketika objek yang sebenarnya sudah tidak dipakai **masih memiliki referensi** (mis."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 30,
@@ -796,7 +825,8 @@
       "statement": "Garbage Collection (GC) di CPython bekerja dengan 2 mekanisme: (1) **Reference Counting** (utama — begitu jumlah referensi ke sebuah objek jadi 0, memorinya langsung...",
       "isTrue": true,
       "explanation": "Benar! Garbage Collection (GC) di CPython bekerja dengan 2 mekanisme: (1) **Reference Counting** (utama — begitu jumlah referensi ke sebuah objek jadi 0, memorinya langsung..."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 31,
@@ -822,7 +852,8 @@
       "statement": "Terkait \"shallow dan deep equality\": **Shallow equality** hanya membandingkan referensi atau elemen level paling luar, sedangkan **deep equality** memeriksa isi seluruh struktur bersarang (nested list/dict)...",
       "isTrue": true,
       "explanation": "Benar! **Shallow equality** hanya membandingkan referensi atau elemen level paling luar, sedangkan **deep equality** memeriksa isi seluruh struktur bersarang (nested list/dict)..."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 32,
@@ -848,7 +879,8 @@
       "statement": "Type hint adalah label tipe data pada parameter, variabel, dan return value di Python.",
       "isTrue": true,
       "explanation": "Benar! Type hint adalah label tipe data pada parameter, variabel, dan return value di Python."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 33,
@@ -874,7 +906,8 @@
       "statement": "Pydantic adalah library Python (inti versi v2 ditulis pakai Rust sehingga super cepat) untuk **validasi data dan parsing saat runtime** menggunakan type hints.",
       "isTrue": true,
       "explanation": "Benar! Pydantic adalah library Python (inti versi v2 ditulis pakai Rust sehingga super cepat) untuk **validasi data dan parsing saat runtime** menggunakan type hints."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 34,
@@ -901,7 +934,8 @@
       "statement": "Unit testing menguji **satu bagian terkecil kode** (mis.",
       "isTrue": true,
       "explanation": "Benar! Unit testing menguji **satu bagian terkecil kode** (mis."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 35,
@@ -928,7 +962,8 @@
       "statement": "Terkait \"unit test, integration test, dan E2E test\": ketiganya membentuk **Testing Pyramid** dengan trade-off kecepatan vs keyakinan: **Unit Test** menguji 1 fungsi terisolasi (tercepat, terbanyak), **Integration Test**...",
       "isTrue": true,
       "explanation": "Benar! Ketiganya membentuk **Testing Pyramid** dengan trade-off kecepatan vs keyakinan: **Unit Test** menguji 1 fungsi terisolasi (tercepat, terbanyak), **Integration Test**..."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 36,
@@ -954,7 +989,8 @@
       "statement": "Mocking mengganti dependency eksternal (seperti Payment Gateway, kirim email SMTP, atau API pihak ketiga) dengan objek tiruan yang bisa dikontrol saat testing.",
       "isTrue": true,
       "explanation": "Benar! Mocking mengganti dependency eksternal (seperti Payment Gateway, kirim email SMTP, atau API pihak ketiga) dengan objek tiruan yang bisa dikontrol saat testing."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 37,
@@ -980,7 +1016,8 @@
       "statement": "Dependency Injection (DI) berarti **memberikan dependency dari luar** (lewat parameter function atau `__init__`), bukannya membuat dependency tersebut secara keras...",
       "isTrue": true,
       "explanation": "Benar! Dependency Injection (DI) berarti **memberikan dependency dari luar** (lewat parameter function atau `__init__`), bukannya membuat dependency tersebut secara keras..."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 38,
@@ -1009,7 +1046,8 @@
       "statement": "Terkait \"SOLID principles\": sOLID adalah 5 prinsip desain agar kode OOP tidak menjadi kusut dan mudah berkembang tanpa merusak fitur lama.",
       "isTrue": true,
       "explanation": "Benar! SOLID adalah 5 prinsip desain agar kode OOP tidak menjadi kusut dan mudah berkembang tanpa merusak fitur lama."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 39,
@@ -1036,7 +1074,8 @@
       "statement": "Clean Code adalah kode yang langsung dipahami rekan tim (dan dirimu sendiri 6 bulan kemudian) tanpa harus menebak-nebak.",
       "isTrue": true,
       "explanation": "Benar! Clean Code adalah kode yang langsung dipahami rekan tim (dan dirimu sendiri 6 bulan kemudian) tanpa harus menebak-nebak."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 40,
@@ -1062,7 +1101,8 @@
       "statement": "Terkait \"error dan exception\": di Python, semua kondisi gagal saat runtime (seperti `ValueError`, `TypeError`, `KeyError`, `ZeroDivisionError`) direpresentasikan sebagai class turunan dari `Exception`...",
       "isTrue": true,
       "explanation": "Benar! Di Python, semua kondisi gagal saat runtime (seperti `ValueError`, `TypeError`, `KeyError`, `ZeroDivisionError`) direpresentasikan sebagai class turunan dari `Exception`..."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 41,
@@ -1082,7 +1122,8 @@
       "statement": "HTTP (Hypertext Transfer Protocol) adalah protokol komunikasi antara client dan server untuk bertukar request dan response.",
       "isTrue": true,
       "explanation": "Benar! HTTP (Hypertext Transfer Protocol) adalah protokol komunikasi antara client dan server untuk bertukar request dan response."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 42,
@@ -1108,7 +1149,8 @@
       "statement": "HTTP method POST secara default dijamin idempotent dan safe, sedangkan GET tidak.",
       "isTrue": false,
       "explanation": "Salah! Justru GET bersifat safe & idempotent, sedangkan POST tidak safe dan tidak dijamin idempotent."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 43,
@@ -1130,7 +1172,8 @@
       "statement": "HTTP PATCH mengganti seluruh representasi resource, sedangkan PUT hanya mengubah sebagian field saja.",
       "isTrue": false,
       "explanation": "Salah! Terbalik — PUT mengganti keseluruhan resource, sedangkan PATCH melakukan perubahan parsial."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 44,
@@ -1152,7 +1195,8 @@
       "statement": "Terkait \"HTTP status code\": kode numerik dalam response yang menunjukkan hasil pemrosesan request.",
       "isTrue": true,
       "explanation": "Benar! Kode numerik dalam response yang menunjukkan hasil pemrosesan request."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 45,
@@ -1172,7 +1216,8 @@
       "statement": "Status code 403 Forbidden berarti client belum login/terautentikasi, sedangkan 401 berarti sudah login tapi tidak punya izin.",
       "isTrue": false,
       "explanation": "Salah! Terbalik — 401 (Unauthorized) adalah gagal autentikasi, sedangkan 403 (Forbidden) adalah gagal otorisasi/permission."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 46,
@@ -1192,7 +1237,8 @@
       "statement": "Terkait \"400 dan 422\": 400 menunjukkan request tidak dapat diproses karena request bermasalah secara umum.",
       "isTrue": true,
       "explanation": "Benar! 400 menunjukkan request tidak dapat diproses karena request bermasalah secara umum."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 47,
@@ -1218,7 +1264,8 @@
       "statement": "Terkait \"500, 502, 503, dan 504\": 500: internal server error.",
       "isTrue": true,
       "explanation": "Benar! 500: internal server error."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 48,
@@ -1240,7 +1287,8 @@
       "statement": "Terkait \"HTTP Headers\": metadata yang menyertai request atau response.",
       "isTrue": true,
       "explanation": "Benar! Metadata yang menyertai request atau response."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 49,
@@ -1260,7 +1308,8 @@
       "statement": "Header Accept menjelaskan format body yang dikirim oleh client, sedangkan Content-Type menentukan format response yang diinginkan.",
       "isTrue": false,
       "explanation": "Salah! Terbalik — Content-Type menjelaskan format body yang dikirim, Accept menjelaskan format response yang diinginkan."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 50,
@@ -1280,7 +1329,8 @@
       "statement": "Terkait \"HTTP request body\": data yang dikirim client ke server, biasanya dalam POST, PUT, atau PATCH.",
       "isTrue": true,
       "explanation": "Benar! Data yang dikirim client ke server, biasanya dalam POST, PUT, atau PATCH."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 51,
@@ -1307,7 +1357,8 @@
       "statement": "Path parameter: 123, mengidentifikasi resource.",
       "isTrue": true,
       "explanation": "Benar! Path parameter: 123, mengidentifikasi resource."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 52,
@@ -1327,7 +1378,8 @@
       "statement": "Terkait \"HTTPS\": hTTP yang berjalan melalui TLS untuk melindungi komunikasi melalui encryption, integrity, dan authentication server.",
       "isTrue": true,
       "explanation": "Benar! HTTP yang berjalan melalui TLS untuk melindungi komunikasi melalui encryption, integrity, dan authentication server."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 53,
@@ -1347,7 +1399,8 @@
       "statement": "UDP menjamin setiap paket tiba secara berurutan dan tidak hilang, sedangkan TCP tidak menjamin delivery.",
       "isTrue": false,
       "explanation": "Salah! TCP yang reliable dan ordered; UDP mengirim datagram tanpa jaminan delivery atau urutan."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 54,
@@ -1367,7 +1420,8 @@
       "statement": "Terkait \"DNS\": domain Name System menerjemahkan domain seperti example.com menjadi IP address yang digunakan untuk menghubungi server.",
       "isTrue": true,
       "explanation": "Benar! Domain Name System menerjemahkan domain seperti example.com menjadi IP address yang digunakan untuk menghubungi server."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 55,
@@ -1387,7 +1441,8 @@
       "statement": "Terkait \"CORS\": cross-Origin Resource Sharing adalah mekanisme browser yang mengatur apakah web dari origin tertentu boleh mengakses resource dari origin lain.",
       "isTrue": true,
       "explanation": "Benar! Cross-Origin Resource Sharing adalah mekanisme browser yang mengatur apakah web dari origin tertentu boleh mengakses resource dari origin lain."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 56,
@@ -1407,7 +1462,8 @@
       "statement": "Terkait \"cookie\": data kecil yang disimpan browser dan dapat dikirim kembali ke server melalui HTTP request sesuai aturan cookie.",
       "isTrue": true,
       "explanation": "Benar! Data kecil yang disimpan browser dan dapat dikirim kembali ke server melalui HTTP request sesuai aturan cookie."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 57,
@@ -1427,7 +1483,8 @@
       "statement": "Data yang tersimpan di localStorage akan dikirim otomatis oleh browser pada setiap HTTP request ke server.",
       "isTrue": false,
       "explanation": "Salah! Cookie yang dikirim otomatis oleh browser sesuai aturan domain/path; localStorage hanya diakses lewat JavaScript."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 58,
@@ -1447,7 +1504,8 @@
       "statement": "Terkait \"HTTP stateless\": hTTP tidak secara otomatis mempertahankan state aplikasi antar-request.",
       "isTrue": true,
       "explanation": "Benar! HTTP tidak secara otomatis mempertahankan state aplikasi antar-request."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 59,
@@ -1467,7 +1525,8 @@
       "statement": "HTTP POST secara semantik bersifat idempotent, sehingga mengirimnya 5 kali selalu dijamin punya efek yang sama.",
       "isTrue": false,
       "explanation": "Salah! GET, PUT, dan DELETE secara semantik idempotent, sedangkan POST secara default tidak idempotent."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 60,
@@ -1487,7 +1546,8 @@
       "statement": "Terkait \"timeout\": batas waktu menunggu suatu operasi selesai.",
       "isTrue": true,
       "explanation": "Benar! Batas waktu menunggu suatu operasi selesai."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 61,
@@ -1509,7 +1569,8 @@
       "statement": "Terkait \"REST API\": rEST adalah architectural style untuk sistem berbasis resource yang menggunakan prinsip seperti stateless communication, uniform interface, dan representasi resource.",
       "isTrue": true,
       "explanation": "Benar! REST adalah architectural style untuk sistem berbasis resource yang menggunakan prinsip seperti stateless communication, uniform interface, dan representasi resource."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 62,
@@ -1531,7 +1592,8 @@
       "statement": "Terkait \"endpoint\": alamat spesifik pada API yang digunakan untuk mengakses fungsi atau resource tertentu.",
       "isTrue": true,
       "explanation": "Benar! Alamat spesifik pada API yang digunakan untuk mengakses fungsi atau resource tertentu."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 63,
@@ -1561,7 +1623,8 @@
       "statement": "Terkait \"ketika menerima request dari client\": 1. HTTP method dan endpoint. 2. Headers dan content type. 3. Authentication. 4. Authorization. 5. Input validation. 6. Business rules. 7. Database/resource state. 8....",
       "isTrue": true,
       "explanation": "Benar! 1. HTTP method dan endpoint. 2. Headers dan content type. 3. Authentication. 4. Authorization. 5. Input validation. 6. Business rules. 7. Database/resource state. 8...."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 64,
@@ -1590,7 +1653,8 @@
       "statement": "Terkait \"ketika server mengirim response\": hTTP status code. Response body dan schema. Content-Type. Data sensitif yang tidak boleh terekspos. Error message yang aman. Response time. Cache headers jika relevan.",
       "isTrue": true,
       "explanation": "Benar! HTTP status code. Response body dan schema. Content-Type. Data sensitif yang tidak boleh terekspos. Error message yang aman. Response time. Cache headers jika relevan."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 65,
@@ -1621,7 +1685,8 @@
       "statement": "Terkait \"ketika backend mengirim request ke service lain\": uRL dan HTTP method. Authentication credentials. Request headers dan payload. Timeout. TLS/certificate. Network connectivity. Retry policy. Idempotency. Expected...",
       "isTrue": true,
       "explanation": "Benar! URL dan HTTP method. Authentication credentials. Request headers dan payload. Timeout. TLS/certificate. Network connectivity. Retry policy. Idempotency. Expected..."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 66,
@@ -1641,7 +1706,8 @@
       "statement": "Terkait \"error dari service lain\": klasifikasikan error menjadi client error, server error, timeout, network error, dan invalid response.",
       "isTrue": true,
       "explanation": "Benar! Klasifikasikan error menjadi client error, server error, timeout, network error, dan invalid response."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 67,
@@ -1664,7 +1730,8 @@
       "statement": "Terkait \"API versioning\": teknik mempertahankan kompatibilitas API ketika ada perubahan kontrak.",
       "isTrue": true,
       "explanation": "Benar! Teknik mempertahankan kompatibilitas API ketika ada perubahan kontrak."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 68,
@@ -1686,7 +1753,8 @@
       "statement": "Terkait \"pagination\": membagi data menjadi beberapa halaman agar response tidak terlalu besar.",
       "isTrue": true,
       "explanation": "Benar! Membagi data menjadi beberapa halaman agar response tidak terlalu besar."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 69,
@@ -1706,7 +1774,8 @@
       "statement": "Offset pagination umumnya lebih stabil dan efisien daripada cursor pagination untuk dataset besar yang terus berubah.",
       "isTrue": false,
       "explanation": "Salah! Cursor pagination lebih stabil dan cepat pada dataset besar yang dinamis dibanding offset."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 70,
@@ -1726,7 +1795,8 @@
       "statement": "Terkait \"rate limiting\": membatasi jumlah request yang dapat dilakukan client dalam periode tertentu untuk mencegah abuse dan menjaga kapasitas server.",
       "isTrue": true,
       "explanation": "Benar! Membatasi jumlah request yang dapat dilakukan client dalam periode tertentu untuk mencegah abuse dan menjaga kapasitas server."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 71,
@@ -1746,7 +1816,8 @@
       "statement": "Terkait \"throttling\": mengendalikan kecepatan atau frekuensi request.",
       "isTrue": true,
       "explanation": "Benar! Mengendalikan kecepatan atau frekuensi request."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 72,
@@ -1767,7 +1838,8 @@
       "statement": "Terkait \"API gateway\": komponen yang menjadi entry point untuk beberapa backend services, biasanya menangani routing, authentication, rate limiting, dan request management.",
       "isTrue": true,
       "explanation": "Benar! Komponen yang menjadi entry point untuk beberapa backend services, biasanya menangani routing, authentication, rate limiting, dan request management."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 73,
@@ -1787,7 +1859,8 @@
       "statement": "Terkait \"middleware\": komponen yang menjalankan logic sebelum atau sesudah request mencapai handler utama.",
       "isTrue": true,
       "explanation": "Benar! Komponen yang menjalankan logic sebelum atau sesudah request mencapai handler utama."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 74,
@@ -1807,7 +1880,8 @@
       "statement": "Serialization mengubah objek menjadi format yang dapat ditransmisikan atau disimpan.",
       "isTrue": true,
       "explanation": "Benar! Serialization mengubah objek menjadi format yang dapat ditransmisikan atau disimpan."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 75,
@@ -1827,7 +1901,8 @@
       "statement": "Terkait \"DTO\": data Transfer Object adalah struktur data untuk memindahkan informasi antar-layer atau antar-service tanpa harus mengekspos model internal secara langsung.",
       "isTrue": true,
       "explanation": "Benar! Data Transfer Object adalah struktur data untuk memindahkan informasi antar-layer atau antar-service tanpa harus mengekspos model internal secara langsung."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 76,
@@ -1847,7 +1922,8 @@
       "statement": "Authentication menentukan hak akses (permission) user, sedangkan Authorization memverifikasi identitas user.",
       "isTrue": false,
       "explanation": "Salah! Terbalik — Authentication = verifikasi identitas; Authorization = penentuan izin/hak akses."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 77,
@@ -1868,7 +1944,8 @@
       "statement": "Terkait \"JWT\": jSON Web Token adalah format token yang berisi claims dan dapat ditandatangani untuk memverifikasi integritas serta keaslian token.",
       "isTrue": true,
       "explanation": "Benar! JSON Web Token adalah format token yang berisi claims dan dapat ditandatangani untuk memverifikasi integritas serta keaslian token."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 78,
@@ -1888,7 +1965,8 @@
       "statement": "Access token digunakan untuk mengakses resource yang dilindungi.",
       "isTrue": true,
       "explanation": "Benar! Access token digunakan untuk mengakses resource yang dilindungi."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 79,
@@ -1908,7 +1986,8 @@
       "statement": "Terkait \"access token expired\": client menggunakan refresh token untuk meminta access token baru.",
       "isTrue": true,
       "explanation": "Benar! Client menggunakan refresh token untuk meminta access token baru."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 80,
@@ -1928,7 +2007,8 @@
       "statement": "Terkait \"webhook\": mekanisme ketika suatu service mengirim HTTP request ke endpoint service lain saat terjadi event tertentu.",
       "isTrue": true,
       "explanation": "Benar! Mekanisme ketika suatu service mengirim HTTP request ke endpoint service lain saat terjadi event tertentu."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 81,
@@ -1950,7 +2030,8 @@
       "statement": "Terkait \"SQL dan NoSQL\": sQL umumnya mengacu pada relational database dengan schema dan relasi antartabel.",
       "isTrue": true,
       "explanation": "Benar! SQL umumnya mengacu pada relational database dengan schema dan relasi antartabel."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 82,
@@ -1970,7 +2051,8 @@
       "statement": "Terkait \"primary key\": kolom atau kombinasi kolom yang secara unik mengidentifikasi setiap record dalam tabel.",
       "isTrue": true,
       "explanation": "Benar! Kolom atau kombinasi kolom yang secara unik mengidentifikasi setiap record dalam tabel."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 83,
@@ -1990,7 +2072,8 @@
       "statement": "Terkait \"foreign key\": kolom yang mereferensikan key pada tabel lain untuk menjaga referential integrity.",
       "isTrue": true,
       "explanation": "Benar! Kolom yang mereferensikan key pada tabel lain untuk menjaga referential integrity."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 84,
@@ -2010,7 +2093,8 @@
       "statement": "INNER JOIN mengembalikan semua baris dari tabel kiri meskipun tidak ada data yang cocok di tabel kanan.",
       "isTrue": false,
       "explanation": "Salah! Itu adalah LEFT JOIN. INNER JOIN hanya mengembalikan baris yang cocok di kedua tabel."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 85,
@@ -2031,7 +2115,8 @@
       "statement": "Terkait \"database index\": struktur tambahan yang membantu database menemukan data lebih cepat tanpa harus memindai seluruh tabel.",
       "isTrue": true,
       "explanation": "Benar! Struktur tambahan yang membantu database menemukan data lebih cepat tanpa harus memindai seluruh tabel."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 86,
@@ -2052,7 +2137,8 @@
       "statement": "Menambahkan sebanyak mungkin database index selalu mempercepat operasi INSERT, UPDATE, dan DELETE.",
       "isTrue": false,
       "explanation": "Salah! Index mempercepat READ/SELECT, tetapi menambah overhead storage dan memperlambat INSERT/UPDATE/DELETE."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 87,
@@ -2072,7 +2158,8 @@
       "statement": "Terkait \"normalization\": proses mengorganisasi struktur tabel untuk mengurangi redundansi dan mencegah anomali data.",
       "isTrue": true,
       "explanation": "Benar! Proses mengorganisasi struktur tabel untuk mengurangi redundansi dan mencegah anomali data."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 88,
@@ -2092,7 +2179,8 @@
       "statement": "Terkait \"denormalization\": menambahkan redundansi yang disengaja untuk mengoptimalkan query atau read performance.",
       "isTrue": true,
       "explanation": "Benar! Menambahkan redundansi yang disengaja untuk mengoptimalkan query atau read performance."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 89,
@@ -2119,7 +2207,8 @@
       "statement": "Terkait \"ACID\": atomicity: transaksi berhasil seluruhnya atau gagal seluruhnya.",
       "isTrue": true,
       "explanation": "Benar! Atomicity: transaksi berhasil seluruhnya atau gagal seluruhnya."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 90,
@@ -2142,7 +2231,8 @@
       "statement": "Terkait \"database transaction\": sekumpulan operasi database yang diperlakukan sebagai satu unit kerja.",
       "isTrue": true,
       "explanation": "Benar! Sekumpulan operasi database yang diperlakukan sebagai satu unit kerja."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 91,
@@ -2162,7 +2252,8 @@
       "statement": "Terkait \"isolation level\": aturan yang menentukan bagaimana transaksi saling melihat perubahan data.",
       "isTrue": true,
       "explanation": "Benar! Aturan yang menentukan bagaimana transaksi saling melihat perubahan data."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 92,
@@ -2182,7 +2273,8 @@
       "statement": "Terkait \"dirty read\": ketika sebuah transaksi membaca perubahan yang belum di-commit oleh transaksi lain.",
       "isTrue": true,
       "explanation": "Benar! Ketika sebuah transaksi membaca perubahan yang belum di-commit oleh transaksi lain."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 93,
@@ -2202,7 +2294,8 @@
       "statement": "Terkait \"deadlock pada database\": ketika dua atau lebih transaksi saling menunggu lock yang dimiliki transaksi lainnya.",
       "isTrue": true,
       "explanation": "Benar! Ketika dua atau lebih transaksi saling menunggu lock yang dimiliki transaksi lainnya."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 94,
@@ -2222,7 +2315,8 @@
       "statement": "Terkait \"optimistic dan pessimistic locking\": optimistic locking mengasumsikan konflik jarang terjadi dan biasanya menggunakan version checking.",
       "isTrue": true,
       "explanation": "Benar! Optimistic locking mengasumsikan konflik jarang terjadi dan biasanya menggunakan version checking."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 95,
@@ -2242,7 +2336,8 @@
       "statement": "Terkait \"N+1 query problem\": masalah ketika satu query mengambil daftar data, kemudian setiap record memicu query tambahan untuk mendapatkan relasinya.",
       "isTrue": true,
       "explanation": "Benar! Masalah ketika satu query mengambil daftar data, kemudian setiap record memicu query tambahan untuk mendapatkan relasinya."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 96,
@@ -2262,7 +2357,8 @@
       "statement": "Terkait \"database migration\": proses mengubah schema database secara terkontrol dan terdokumentasi, misalnya menambah kolom atau membuat tabel.",
       "isTrue": true,
       "explanation": "Benar! Proses mengubah schema database secara terkontrol dan terdokumentasi, misalnya menambah kolom atau membuat tabel."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 97,
@@ -2282,7 +2378,8 @@
       "statement": "Terkait \"replication\": menyalin data dari satu database node ke node lain untuk mendukung availability, redundancy, atau read scaling.",
       "isTrue": true,
       "explanation": "Benar! Menyalin data dari satu database node ke node lain untuk mendukung availability, redundancy, atau read scaling."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 98,
@@ -2302,7 +2399,8 @@
       "statement": "Terkait \"sharding\": membagi dataset menjadi beberapa database atau shard berdasarkan suatu partitioning key.",
       "isTrue": true,
       "explanation": "Benar! Membagi dataset menjadi beberapa database atau shard berdasarkan suatu partitioning key."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 99,
@@ -2322,7 +2420,8 @@
       "statement": "Vertical scaling berarti menambah jumlah server/node database, sedangkan horizontal scaling berarti upgrade CPU/RAM satu server.",
       "isTrue": false,
       "explanation": "Salah! Terbalik — Vertical = scale-up resource 1 server; Horizontal = menambah node/server."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 100,
@@ -2342,7 +2441,8 @@
       "statement": "Terkait \"connection pooling\": mekanisme menggunakan kembali koneksi database yang sudah dibuat agar aplikasi tidak harus membuka koneksi baru untuk setiap query.",
       "isTrue": true,
       "explanation": "Benar! Mekanisme menggunakan kembali koneksi database yang sudah dibuat agar aplikasi tidak harus membuka koneksi baru untuk setiap query."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 101,
@@ -2363,7 +2463,8 @@
       "statement": "Terkait \"OAuth 2.0\": framework authorization yang memungkinkan aplikasi mendapatkan akses terbatas ke resource atas nama user atau aplikasi lain tanpa harus membagikan password user.",
       "isTrue": true,
       "explanation": "Benar! Framework authorization yang memungkinkan aplikasi mendapatkan akses terbatas ke resource atas nama user atau aplikasi lain tanpa harus membagikan password user."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 102,
@@ -2385,7 +2486,8 @@
       "statement": "OAuth 2.0 dan JWT adalah hal yang sama persis, dan OAuth 2.0 wajib selalu menggunakan format JWT.",
       "isTrue": false,
       "explanation": "Salah! OAuth 2.0 adalah authorization framework, sedangkan JWT adalah format token. OAuth tidak wajib memakai JWT."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 103,
@@ -2405,7 +2507,8 @@
       "statement": "Terkait \"refresh token rotation\": setiap refresh token digunakan untuk memperoleh token baru, server menerbitkan refresh token pengganti dan menginvalidasi token sebelumnya.",
       "isTrue": true,
       "explanation": "Benar! Setiap refresh token digunakan untuk memperoleh token baru, server menerbitkan refresh token pengganti dan menginvalidasi token sebelumnya."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 104,
@@ -2425,7 +2528,8 @@
       "statement": "Terkait \"password hashing\": mengubah password menjadi hash satu arah menggunakan algoritma yang memang dirancang untuk password, seperti Argon2id atau bcrypt.",
       "isTrue": true,
       "explanation": "Benar! Mengubah password menjadi hash satu arah menggunakan algoritma yang memang dirancang untuk password, seperti Argon2id atau bcrypt."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 105,
@@ -2445,7 +2549,8 @@
       "statement": "Terkait \"salting\": menambahkan nilai acak unik ke password sebelum hashing agar password yang sama tidak menghasilkan hash identik dan serangan menggunakan precomputed hash menjadi lebih sulit.",
       "isTrue": true,
       "explanation": "Benar! Menambahkan nilai acak unik ke password sebelum hashing agar password yang sama tidak menghasilkan hash identik dan serangan menggunakan precomputed hash menjadi lebih sulit."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 106,
@@ -2466,7 +2571,8 @@
       "statement": "Cara terbaik mencegah SQL Injection adalah menggabungkan string input user langsung ke dalam query SQL.",
       "isTrue": false,
       "explanation": "Salah! String concatenation justru penyebab SQL Injection. Gunakan parameterized queries / prepared statements."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 107,
@@ -2486,7 +2592,8 @@
       "statement": "Terkait \"XSS\": cross-Site Scripting adalah serangan yang menyisipkan script berbahaya ke halaman web yang kemudian dieksekusi browser pengguna.",
       "isTrue": true,
       "explanation": "Benar! Cross-Site Scripting adalah serangan yang menyisipkan script berbahaya ke halaman web yang kemudian dieksekusi browser pengguna."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 108,
@@ -2506,7 +2613,8 @@
       "statement": "Terkait \"CSRF\": cross-Site Request Forgery adalah serangan yang membuat browser user mengirim request tidak diinginkan ke aplikasi tempat user sudah terautentikasi.",
       "isTrue": true,
       "explanation": "Benar! Cross-Site Request Forgery adalah serangan yang membuat browser user mengirim request tidak diinginkan ke aplikasi tempat user sudah terautentikasi."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 109,
@@ -2526,7 +2634,8 @@
       "statement": "Terkait \"RBAC\": role-Based Access Control, sistem authorization yang memberikan permission berdasarkan role seperti admin, manager, dan user.",
       "isTrue": true,
       "explanation": "Benar! Role-Based Access Control, sistem authorization yang memberikan permission berdasarkan role seperti admin, manager, dan user."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 110,
@@ -2546,7 +2655,8 @@
       "statement": "Terkait \"ABAC\": attribute-Based Access Control, sistem authorization berdasarkan atribut user, resource, action, dan environment.",
       "isTrue": true,
       "explanation": "Benar! Attribute-Based Access Control, sistem authorization berdasarkan atribut user, resource, action, dan environment."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 111,
@@ -2566,7 +2676,8 @@
       "statement": "Terkait \"least privilege principle\": memberikan akses minimum yang dibutuhkan seseorang atau service untuk menjalankan tugasnya.",
       "isTrue": true,
       "explanation": "Benar! Memberikan akses minimum yang dibutuhkan seseorang atau service untuk menjalankan tugasnya."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 112,
@@ -2587,7 +2698,8 @@
       "statement": "Terkait \"API key dengan aman\": gunakan secret manager atau environment configuration yang aman, batasi permission, lakukan rotation, dan jangan memasukkan key ke source code atau log.",
       "isTrue": true,
       "explanation": "Benar! Gunakan secret manager atau environment configuration yang aman, batasi permission, lakukan rotation, dan jangan memasukkan key ke source code atau log."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 113,
@@ -2608,7 +2720,8 @@
       "statement": "Terkait \"encryption at rest dan in transit\": at rest melindungi data yang tersimpan.",
       "isTrue": true,
       "explanation": "Benar! At rest melindungi data yang tersimpan."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 114,
@@ -2628,7 +2741,8 @@
       "statement": "Terkait \"idempotency key\": identifier unik yang digunakan untuk mengenali request yang sama sehingga operasi yang diulang tidak menimbulkan efek bisnis duplikat.",
       "isTrue": true,
       "explanation": "Benar! Identifier unik yang digunakan untuk mengenali request yang sama sehingga operasi yang diulang tidak menimbulkan efek bisnis duplikat."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 115,
@@ -2648,7 +2762,8 @@
       "statement": "Terkait \"duplicate payment request\": gunakan idempotency key, unique constraint, validasi transaction state, dan database transaction.",
       "isTrue": true,
       "explanation": "Benar! Gunakan idempotency key, unique constraint, validasi transaction state, dan database transaction."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 116,
@@ -2668,7 +2783,8 @@
       "statement": "Terkait \"retry storm\": kondisi ketika banyak request gagal melakukan retry secara bersamaan dan justru memperparah beban service yang sedang bermasalah.",
       "isTrue": true,
       "explanation": "Benar! Kondisi ketika banyak request gagal melakukan retry secara bersamaan dan justru memperparah beban service yang sedang bermasalah."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 117,
@@ -2688,7 +2804,8 @@
       "statement": "Terkait \"circuit breaker\": pattern yang menghentikan sementara request ke dependency yang terus gagal untuk menghindari cascading failure.",
       "isTrue": true,
       "explanation": "Benar! Pattern yang menghentikan sementara request ke dependency yang terus gagal untuk menghindari cascading failure."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 118,
@@ -2708,7 +2825,8 @@
       "statement": "Terkait \"graceful shutdown\": proses menghentikan service dengan aman: berhenti menerima request baru, menyelesaikan pekerjaan yang sedang berlangsung, menutup koneksi, dan menghentikan worker.",
       "isTrue": true,
       "explanation": "Benar! Proses menghentikan service dengan aman: berhenti menerima request baru, menyelesaikan pekerjaan yang sedang berlangsung, menutup koneksi, dan menghentikan worker."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 119,
@@ -2728,7 +2846,8 @@
       "statement": "Terkait \"secrets management\": proses mengelola credential sensitif seperti API keys, database passwords, dan signing keys secara aman sepanjang lifecycle-nya.",
       "isTrue": true,
       "explanation": "Benar! Proses mengelola credential sensitif seperti API keys, database passwords, dan signing keys secara aman sepanjang lifecycle-nya."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 120,
@@ -2750,7 +2869,8 @@
       "statement": "Terkait \"security debugging pada API yang mengembalikan 401 atau 403\": periksa credential, signature, token expiry, issuer, audience, permission, user role, dan access policy.",
       "isTrue": true,
       "explanation": "Benar! Periksa credential, signature, token expiry, issuer, audience, permission, user role, dan access policy."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 121,
@@ -2771,7 +2891,8 @@
       "statement": "Terkait \"monolithic architecture\": arsitektur ketika sebagian besar komponen aplikasi dibangun dan dideploy sebagai satu unit.",
       "isTrue": true,
       "explanation": "Benar! Arsitektur ketika sebagian besar komponen aplikasi dibangun dan dideploy sebagai satu unit."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 122,
@@ -2792,7 +2913,8 @@
       "statement": "Terkait \"microservices architecture\": arsitektur yang membagi aplikasi menjadi service-service independen dengan tanggung jawab bisnis tertentu.",
       "isTrue": true,
       "explanation": "Benar! Arsitektur yang membagi aplikasi menjadi service-service independen dengan tanggung jawab bisnis tertentu."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 123,
@@ -2814,7 +2936,8 @@
       "statement": "Microservices selalu lebih sederhana dalam urusan transaksi lintas data dan observability dibanding monolith.",
       "isTrue": false,
       "explanation": "Salah! Microservices justru menambah kompleksitas komunikasi jaringan, observability, dan distributed data."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 124,
@@ -2835,7 +2958,8 @@
       "statement": "Terkait \"modular monolith\": monolith yang diorganisasi ke dalam modul-modul dengan boundary dan tanggung jawab yang jelas.",
       "isTrue": true,
       "explanation": "Benar! Monolith yang diorganisasi ke dalam modul-modul dengan boundary dan tanggung jawab yang jelas."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 125,
@@ -2855,7 +2979,8 @@
       "statement": "Terkait \"layered architecture\": pemisahan aplikasi menjadi layer seperti presentation, business logic, dan data access.",
       "isTrue": true,
       "explanation": "Benar! Pemisahan aplikasi menjadi layer seperti presentation, business logic, dan data access."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 126,
@@ -2875,7 +3000,8 @@
       "statement": "Terkait \"Clean Architecture\": pendekatan desain yang mengarahkan dependency menuju business rules atau domain layer sehingga core business logic tidak bergantung langsung pada framework dan infrastructure.",
       "isTrue": true,
       "explanation": "Benar! Pendekatan desain yang mengarahkan dependency menuju business rules atau domain layer sehingga core business logic tidak bergantung langsung pada framework dan infrastructure."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 127,
@@ -2895,7 +3021,8 @@
       "statement": "Terkait \"Domain-Driven Design (DDD)\": pendekatan pengembangan software yang menggunakan domain bisnis sebagai dasar desain model dan struktur sistem.",
       "isTrue": true,
       "explanation": "Benar! Pendekatan pengembangan software yang menggunakan domain bisnis sebagai dasar desain model dan struktur sistem."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 128,
@@ -2915,7 +3042,8 @@
       "statement": "Terkait \"bounded context\": batas eksplisit tempat suatu domain model memiliki definisi dan makna yang konsisten.",
       "isTrue": true,
       "explanation": "Benar! Batas eksplisit tempat suatu domain model memiliki definisi dan makna yang konsisten."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 129,
@@ -2936,7 +3064,8 @@
       "statement": "Terkait \"API Gateway pattern\": entry point terpusat untuk routing, authentication, rate limiting, dan komunikasi dengan backend services.",
       "isTrue": true,
       "explanation": "Benar! Entry point terpusat untuk routing, authentication, rate limiting, dan komunikasi dengan backend services."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 130,
@@ -2956,7 +3085,8 @@
       "statement": "Terkait \"load balancer\": komponen yang mendistribusikan traffic ke beberapa server atau instance untuk meningkatkan availability dan kapasitas.",
       "isTrue": true,
       "explanation": "Benar! Komponen yang mendistribusikan traffic ke beberapa server atau instance untuk meningkatkan availability dan kapasitas."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 131,
@@ -2976,7 +3106,8 @@
       "statement": "Horizontal scaling dilakukan dengan memperbesar kapasitas RAM dan CPU pada satu server tunggal.",
       "isTrue": false,
       "explanation": "Salah! Itu vertical scaling. Horizontal scaling menambah jumlah instance/server."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 132,
@@ -2996,7 +3127,8 @@
       "statement": "Terkait \"caching\": menyimpan data yang sering diakses di storage lebih cepat agar mengurangi latency dan beban sistem utama.",
       "isTrue": true,
       "explanation": "Benar! Menyimpan data yang sering diakses di storage lebih cepat agar mengurangi latency dan beban sistem utama."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 133,
@@ -3017,7 +3149,8 @@
       "statement": "Terkait \"cache invalidation\": proses memastikan cached data tidak digunakan lagi ketika data sumber sudah berubah atau tidak lagi valid.",
       "isTrue": true,
       "explanation": "Benar! Proses memastikan cached data tidak digunakan lagi ketika data sumber sudah berubah atau tidak lagi valid."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 134,
@@ -3038,7 +3171,8 @@
       "statement": "Terkait \"cache-aside pattern\": aplikasi memeriksa cache terlebih dahulu.",
       "isTrue": true,
       "explanation": "Benar! Aplikasi memeriksa cache terlebih dahulu."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 135,
@@ -3058,7 +3192,8 @@
       "statement": "Terkait \"CQRS\": command Query Responsibility Segregation memisahkan model atau jalur untuk operasi perubahan data (command) dan pembacaan data (query).",
       "isTrue": true,
       "explanation": "Benar! Command Query Responsibility Segregation memisahkan model atau jalur untuk operasi perubahan data (command) dan pembacaan data (query)."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 136,
@@ -3078,7 +3213,8 @@
       "statement": "Terkait \"event-driven architecture\": arsitektur yang menggunakan event untuk menginformasikan perubahan atau kejadian sehingga komponen lain dapat bereaksi secara asynchronous.",
       "isTrue": true,
       "explanation": "Benar! Arsitektur yang menggunakan event untuk menginformasikan perubahan atau kejadian sehingga komponen lain dapat bereaksi secara asynchronous."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 137,
@@ -3098,7 +3234,8 @@
       "statement": "Terkait \"Saga pattern\": pattern untuk mengelola transaksi bisnis yang melibatkan beberapa service menggunakan rangkaian local transactions dan compensating actions jika terjadi kegagalan.",
       "isTrue": true,
       "explanation": "Benar! Pattern untuk mengelola transaksi bisnis yang melibatkan beberapa service menggunakan rangkaian local transactions dan compensating actions jika terjadi kegagalan."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 138,
@@ -3118,7 +3255,8 @@
       "statement": "Terkait \"Strangler Fig pattern\": strategi migrasi sistem lama secara bertahap dengan mengalihkan sebagian fungsi ke sistem baru sampai sistem lama dapat dihentikan.",
       "isTrue": true,
       "explanation": "Benar! Strategi migrasi sistem lama secara bertahap dengan mengalihkan sebagian fungsi ke sistem baru sampai sistem lama dapat dihentikan."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 139,
@@ -3138,7 +3276,8 @@
       "statement": "Terkait \"horizontal partitioning\": membagi baris data menjadi beberapa bagian berdasarkan kriteria tertentu, misalnya tenant ID atau geographic region.",
       "isTrue": true,
       "explanation": "Benar! Membagi baris data menjadi beberapa bagian berdasarkan kriteria tertentu, misalnya tenant ID atau geographic region."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 140,
@@ -3158,7 +3297,8 @@
       "statement": "Terkait \"saat merancang backend yang scalable\": traffic, throughput, latency, bottleneck, database capacity, caching, concurrency, failure handling, security, dan observability.",
       "isTrue": true,
       "explanation": "Benar! Traffic, throughput, latency, bottleneck, database capacity, caching, concurrency, failure handling, security, dan observability."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 141,
@@ -3178,7 +3318,8 @@
       "statement": "Terkait \"distributed system\": sistem yang terdiri dari beberapa komputer atau service yang bekerja sama melalui jaringan untuk menyelesaikan pekerjaan.",
       "isTrue": true,
       "explanation": "Benar! Sistem yang terdiri dari beberapa komputer atau service yang bekerja sama melalui jaringan untuk menyelesaikan pekerjaan."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 142,
@@ -3198,7 +3339,8 @@
       "statement": "Terkait \"message broker\": infrastruktur perantara yang menerima, menyimpan atau meneruskan pesan dari producer kepada consumer.",
       "isTrue": true,
       "explanation": "Benar! Infrastruktur perantara yang menerima, menyimpan atau meneruskan pesan dari producer kepada consumer."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 143,
@@ -3220,7 +3362,8 @@
       "statement": "Terkait \"Kafka dan RabbitMQ\": kafka adalah distributed event streaming platform berbasis persistent log dan partition.",
       "isTrue": true,
       "explanation": "Benar! Kafka adalah distributed event streaming platform berbasis persistent log dan partition."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 144,
@@ -3240,7 +3383,8 @@
       "statement": "Terkait \"producer dan consumer\": producer mengirim message atau event.",
       "isTrue": true,
       "explanation": "Benar! Producer mengirim message atau event."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 145,
@@ -3261,7 +3405,8 @@
       "statement": "Terkait \"Kafka topic\": kategori atau log tempat Kafka menyimpan event yang memiliki jenis atau tujuan tertentu.",
       "isTrue": true,
       "explanation": "Benar! Kategori atau log tempat Kafka menyimpan event yang memiliki jenis atau tujuan tertentu."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 146,
@@ -3282,7 +3427,8 @@
       "statement": "Terkait \"Kafka partition\": pembagian sebuah topic menjadi beberapa log yang memungkinkan penyimpanan dan pemrosesan secara paralel.",
       "isTrue": true,
       "explanation": "Benar! Pembagian sebuah topic menjadi beberapa log yang memungkinkan penyimpanan dan pemrosesan secara paralel."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 147,
@@ -3303,7 +3449,8 @@
       "statement": "Terkait \"Kafka offset\": posisi atau indeks suatu record di dalam partition Kafka yang digunakan untuk melacak progress pembacaan.",
       "isTrue": true,
       "explanation": "Benar! Posisi atau indeks suatu record di dalam partition Kafka yang digunakan untuk melacak progress pembacaan."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 148,
@@ -3323,7 +3470,8 @@
       "statement": "Terkait \"consumer group\": sekumpulan consumer yang bekerja bersama untuk mengonsumsi topic.",
       "isTrue": true,
       "explanation": "Benar! Sekumpulan consumer yang bekerja bersama untuk mengonsumsi topic."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 149,
@@ -3343,7 +3491,8 @@
       "statement": "Terkait \"consumer lag\": selisih antara posisi event terbaru yang tersedia dan posisi yang sudah dikonsumsi atau di-commit consumer.",
       "isTrue": true,
       "explanation": "Benar! Selisih antara posisi event terbaru yang tersedia dan posisi yang sudah dikonsumsi atau di-commit consumer."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 150,
@@ -3363,7 +3512,8 @@
       "statement": "Terkait \"message acknowledgement\": konfirmasi dari consumer bahwa pesan sudah berhasil ditangani sesuai mekanisme broker.",
       "isTrue": true,
       "explanation": "Benar! Konfirmasi dari consumer bahwa pesan sudah berhasil ditangani sesuai mekanisme broker."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 151,
@@ -3383,7 +3533,8 @@
       "statement": "At-least-once delivery menjamin pesan tidak akan pernah diterima secara duplikat oleh consumer.",
       "isTrue": false,
       "explanation": "Salah! At-least-once mencegah pesan hilang tapi duplikasi tetap bisa terjadi, sehingga consumer harus idempotent."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 152,
@@ -3403,7 +3554,8 @@
       "statement": "Terkait \"exactly-once processing\": semantik pemrosesan yang bertujuan agar efek suatu event hanya diterapkan satu kali.",
       "isTrue": true,
       "explanation": "Benar! Semantik pemrosesan yang bertujuan agar efek suatu event hanya diterapkan satu kali."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 153,
@@ -3423,7 +3575,8 @@
       "statement": "Terkait \"Dead Letter Queue\": queue atau topic khusus untuk menampung message yang gagal diproses setelah mekanisme retry tertentu.",
       "isTrue": true,
       "explanation": "Benar! Queue atau topic khusus untuk menampung message yang gagal diproses setelah mekanisme retry tertentu."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 154,
@@ -3443,7 +3596,8 @@
       "statement": "Terkait \"backpressure\": mekanisme mengendalikan aliran data ketika consumer atau downstream tidak mampu mengimbangi kecepatan producer.",
       "isTrue": true,
       "explanation": "Benar! Mekanisme mengendalikan aliran data ketika consumer atau downstream tidak mampu mengimbangi kecepatan producer."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 155,
@@ -3463,7 +3617,8 @@
       "statement": "Terkait \"event replay\": membaca ulang event yang sudah pernah dikonsumsi, misalnya untuk membangun ulang state atau menghitung ulang analytics.",
       "isTrue": true,
       "explanation": "Benar! Membaca ulang event yang sudah pernah dikonsumsi, misalnya untuk membangun ulang state atau menghitung ulang analytics."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 156,
@@ -3483,7 +3638,8 @@
       "statement": "Terkait \"event sourcing\": architectural pattern yang menyimpan perubahan state sebagai rangkaian event immutable yang menjadi sumber kebenaran data.",
       "isTrue": true,
       "explanation": "Benar! Architectural pattern yang menyimpan perubahan state sebagai rangkaian event immutable yang menjadi sumber kebenaran data."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 157,
@@ -3504,7 +3660,8 @@
       "statement": "Terkait \"replication factor di Kafka\": jumlah salinan partition yang dipertahankan di beberapa broker untuk meningkatkan durability dan availability.",
       "isTrue": true,
       "explanation": "Benar! Jumlah salinan partition yang dipertahankan di beberapa broker untuk meningkatkan durability dan availability."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 158,
@@ -3524,7 +3681,8 @@
       "statement": "Terkait \"eventual consistency\": kondisi ketika data di beberapa komponen tidak langsung konsisten, tetapi diharapkan mencapai kondisi konsisten setelah proses propagasi selesai.",
       "isTrue": true,
       "explanation": "Benar! Kondisi ketika data di beberapa komponen tidak langsung konsisten, tetapi diharapkan mencapai kondisi konsisten setelah proses propagasi selesai."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 159,
@@ -3544,7 +3702,8 @@
       "statement": "CAP theorem menyatakan bahwa dalam kondisi normal tanpa gangguan jaringan, sistem tetap hanya boleh memilih 2 dari 3 sifat.",
       "isTrue": false,
       "explanation": "Salah! Trade-off C vs A pada CAP theorem terjadi ketika ada Network Partition (P)."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 160,
@@ -3565,7 +3724,8 @@
       "statement": "Terkait \"distributed transaction\": transaksi yang melibatkan beberapa resource atau service berbeda.",
       "isTrue": true,
       "explanation": "Benar! Transaksi yang melibatkan beberapa resource atau service berbeda."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 161,
@@ -3586,7 +3746,8 @@
       "statement": "Terkait \"Docker\": platform untuk membangun dan menjalankan aplikasi dalam container yang membawa aplikasi beserta dependencies-nya.",
       "isTrue": true,
       "explanation": "Benar! Platform untuk membangun dan menjalankan aplikasi dalam container yang membawa aplikasi beserta dependencies-nya."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 162,
@@ -3607,7 +3768,8 @@
       "statement": "Docker Container adalah template statis (immutable), sedangkan Docker Image adalah instance aplikasi yang sedang berjalan.",
       "isTrue": false,
       "explanation": "Salah! Terbalik — Image adalah template immutable, sedangkan Container adalah instance yang berjalan dari image tersebut."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 163,
@@ -3628,7 +3790,8 @@
       "statement": "Terkait \"Dockerfile\": file berisi instruksi untuk membangun Docker image.",
       "isTrue": true,
       "explanation": "Benar! File berisi instruksi untuk membangun Docker image."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 164,
@@ -3649,7 +3812,8 @@
       "statement": "Terkait \"Docker Compose\": tool untuk mendefinisikan dan menjalankan beberapa container yang saling berhubungan menggunakan satu konfigurasi.",
       "isTrue": true,
       "explanation": "Benar! Tool untuk mendefinisikan dan menjalankan beberapa container yang saling berhubungan menggunakan satu konfigurasi."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 165,
@@ -3670,7 +3834,8 @@
       "statement": "Terkait \"Kubernetes\": container orchestration platform untuk mengelola deployment, scaling, networking, dan lifecycle container.",
       "isTrue": true,
       "explanation": "Benar! Container orchestration platform untuk mengelola deployment, scaling, networking, dan lifecycle container."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 166,
@@ -3691,7 +3856,8 @@
       "statement": "Terkait \"Pod di Kubernetes\": unit terkecil yang dapat di-deploy di Kubernetes.",
       "isTrue": true,
       "explanation": "Benar! Unit terkecil yang dapat di-deploy di Kubernetes."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 167,
@@ -3716,7 +3882,8 @@
       "statement": "Terkait \"CI/CD\": continuous Integration: otomatisasi build dan testing setiap ada perubahan kode.",
       "isTrue": true,
       "explanation": "Benar! Continuous Integration: otomatisasi build dan testing setiap ada perubahan kode."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 168,
@@ -3736,7 +3903,8 @@
       "statement": "Terkait \"environment variables\": variabel konfigurasi yang disediakan di environment tempat aplikasi berjalan, seperti database URL dan application mode.",
       "isTrue": true,
       "explanation": "Benar! Variabel konfigurasi yang disediakan di environment tempat aplikasi berjalan, seperti database URL dan application mode."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 169,
@@ -3761,7 +3929,8 @@
       "statement": "Terkait \"development, staging, dan production\": development: lingkungan pengembangan.",
       "isTrue": true,
       "explanation": "Benar! Development: lingkungan pengembangan."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 170,
@@ -3781,7 +3950,8 @@
       "statement": "Terkait \"reverse proxy\": server perantara yang menerima request client dan meneruskannya ke backend server, misalnya Nginx.",
       "isTrue": true,
       "explanation": "Benar! Server perantara yang menerima request client dan meneruskannya ke backend server, misalnya Nginx."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 171,
@@ -3802,7 +3972,8 @@
       "statement": "Terkait \"Nginx\": web server dan reverse proxy yang dapat digunakan untuk routing request, TLS termination, static file serving, dan load balancing.",
       "isTrue": true,
       "explanation": "Benar! Web server dan reverse proxy yang dapat digunakan untuk routing request, TLS termination, static file serving, dan load balancing."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 172,
@@ -3822,7 +3993,8 @@
       "statement": "Terkait \"process manager\": tool untuk mengelola lifecycle process aplikasi, seperti start, restart, dan monitoring.",
       "isTrue": true,
       "explanation": "Benar! Tool untuk mengelola lifecycle process aplikasi, seperti start, restart, dan monitoring."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 173,
@@ -3842,7 +4014,8 @@
       "statement": "Terkait \"blue-green deployment\": strategi deployment menggunakan dua environment, yaitu blue dan green.",
       "isTrue": true,
       "explanation": "Benar! Strategi deployment menggunakan dua environment, yaitu blue dan green."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 174,
@@ -3862,7 +4035,8 @@
       "statement": "Terkait \"rolling deployment\": strategi mengganti instance aplikasi secara bertahap sehingga tidak perlu menghentikan seluruh service sekaligus.",
       "isTrue": true,
       "explanation": "Benar! Strategi mengganti instance aplikasi secara bertahap sehingga tidak perlu menghentikan seluruh service sekaligus."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 175,
@@ -3882,7 +4056,8 @@
       "statement": "Terkait \"rollback\": mengembalikan aplikasi ke versi sebelumnya ketika deployment baru menyebabkan masalah.",
       "isTrue": true,
       "explanation": "Benar! Mengembalikan aplikasi ke versi sebelumnya ketika deployment baru menyebabkan masalah."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 176,
@@ -3902,7 +4077,8 @@
       "statement": "Terkait \"health check\": endpoint atau mekanisme untuk mengetahui kondisi aplikasi.",
       "isTrue": true,
       "explanation": "Benar! Endpoint atau mekanisme untuk mengetahui kondisi aplikasi."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 177,
@@ -3922,7 +4098,8 @@
       "statement": "Readiness probe mengecek apakah aplikasi masih hidup untuk di-restart, sedangkan Liveness mengecek kesiapan menerima traffic.",
       "isTrue": false,
       "explanation": "Salah! Terbalik — Liveness = cek masih hidup; Readiness = cek apakah siap menerima traffic."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 178,
@@ -3942,7 +4119,8 @@
       "statement": "Terkait \"horizontal pod autoscaler\": fitur Kubernetes yang secara otomatis menyesuaikan jumlah pod berdasarkan metric tertentu.",
       "isTrue": true,
       "explanation": "Benar! Fitur Kubernetes yang secara otomatis menyesuaikan jumlah pod berdasarkan metric tertentu."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 179,
@@ -3962,7 +4140,8 @@
       "statement": "Terkait \"infrastructure as code (IaC)\": pendekatan mengelola infrastructure menggunakan file konfigurasi atau kode, contohnya Terraform.",
       "isTrue": true,
       "explanation": "Benar! Pendekatan mengelola infrastructure menggunakan file konfigurasi atau kode, contohnya Terraform."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 180,
@@ -3982,7 +4161,8 @@
       "statement": "Terkait \"secrets rotation\": mengganti credential secara berkala atau ketika terindikasi compromised tanpa menyebabkan gangguan layanan yang tidak perlu.",
       "isTrue": true,
       "explanation": "Benar! Mengganti credential secara berkala atau ketika terindikasi compromised tanpa menyebabkan gangguan layanan yang tidak perlu."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 181,
@@ -4004,7 +4184,8 @@
       "statement": "Terkait \"Logs, Metrics, dan Traces\": tiga pilar observability:.",
       "isTrue": true,
       "explanation": "Benar! Tiga pilar observability:"
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 182,
@@ -4024,7 +4205,8 @@
       "statement": "Terkait \"monitoring\": proses mengumpulkan dan memantau kondisi sistem menggunakan metric, alert, dashboard, dan indikator performa.",
       "isTrue": true,
       "explanation": "Benar! Proses mengumpulkan dan memantau kondisi sistem menggunakan metric, alert, dashboard, dan indikator performa."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 183,
@@ -4044,7 +4226,8 @@
       "statement": "Terkait \"observability\": kemampuan memahami kondisi internal sistem berdasarkan output eksternalnya, terutama logs, metrics, dan traces.",
       "isTrue": true,
       "explanation": "Benar! Kemampuan memahami kondisi internal sistem berdasarkan output eksternalnya, terutama logs, metrics, dan traces."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 184,
@@ -4065,7 +4248,8 @@
       "statement": "Terkait \"distributed tracing\": teknik melacak satu request ketika melewati beberapa service atau komponen.",
       "isTrue": true,
       "explanation": "Benar! Teknik melacak satu request ketika melewati beberapa service atau komponen."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 185,
@@ -4085,7 +4269,8 @@
       "statement": "Span ID mengidentifikasi keseluruhan perjalanan distributed request, sedangkan Trace ID hanya menandai satu operasi kecil.",
       "isTrue": false,
       "explanation": "Salah! Terbalik — Trace ID melacak keseluruhan request, sedangkan Span ID menandai satu operasi di dalam trace."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 186,
@@ -4108,7 +4293,8 @@
       "statement": "Terkait \"structured logging\": logging dalam format terstruktur, biasanya JSON, sehingga mudah dicari, difilter, dan dianalisis.",
       "isTrue": true,
       "explanation": "Benar! Logging dalam format terstruktur, biasanya JSON, sehingga mudah dicari, difilter, dan dianalisis."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 187,
@@ -4128,7 +4314,8 @@
       "statement": "Terkait \"correlation ID\": identifier yang digunakan untuk menghubungkan log dan aktivitas yang berkaitan dengan satu request atau workflow.",
       "isTrue": true,
       "explanation": "Benar! Identifier yang digunakan untuk menghubungkan log dan aktivitas yang berkaitan dengan satu request atau workflow."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 188,
@@ -4149,7 +4336,8 @@
       "statement": "Terkait \"latency\": waktu yang dibutuhkan sistem untuk menyelesaikan operasi, misalnya waktu dari request diterima hingga response dikirim.",
       "isTrue": true,
       "explanation": "Benar! Waktu yang dibutuhkan sistem untuk menyelesaikan operasi, misalnya waktu dari request diterima hingga response dikirim."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 189,
@@ -4169,7 +4357,8 @@
       "statement": "Terkait \"throughput\": jumlah pekerjaan atau request yang dapat diproses dalam periode tertentu, misalnya requests per second.",
       "isTrue": true,
       "explanation": "Benar! Jumlah pekerjaan atau request yang dapat diproses dalam periode tertentu, misalnya requests per second."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 190,
@@ -4189,7 +4378,8 @@
       "statement": "Terkait \"error rate\": persentase request atau operasi yang mengalami kegagalan dibandingkan total request atau operasi dalam periode tertentu.",
       "isTrue": true,
       "explanation": "Benar! Persentase request atau operasi yang mengalami kegagalan dibandingkan total request atau operasi dalam periode tertentu."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 191,
@@ -4210,7 +4400,8 @@
       "statement": "P99 latency adalah nilai rata-rata (mean) waktu respons dari seluruh request yang masuk ke server.",
       "isTrue": false,
       "explanation": "Salah! P99 adalah persentil ke-99 (99% request lebih cepat dari nilai ini), berguna melihat tail latency."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 192,
@@ -4235,7 +4426,8 @@
       "statement": "Terkait \"SLA, SLO, dan SLI\": contoh SLI: availability.",
       "isTrue": true,
       "explanation": "Benar! Contoh SLI: availability."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 193,
@@ -4266,7 +4458,8 @@
       "statement": "Terkait \"debugging ketika API tiba-tiba lambat\": periksa:.",
       "isTrue": true,
       "explanation": "Benar! Periksa:"
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 194,
@@ -4288,7 +4481,8 @@
       "statement": "Terkait \"debugging ketika API mengembalikan HTTP 500\": periksa application logs, exception stack trace, request ID, dependency failures, database errors, dan perubahan deployment terakhir.",
       "isTrue": true,
       "explanation": "Benar! Periksa application logs, exception stack trace, request ID, dependency failures, database errors, dan perubahan deployment terakhir."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 195,
@@ -4309,7 +4503,8 @@
       "statement": "Terkait \"debugging ketika database tiba-tiba lambat\": periksa slow query logs, execution plan, index usage, lock contention, connection pool, CPU, disk I/O, dan database resource utilization.",
       "isTrue": true,
       "explanation": "Benar! Periksa slow query logs, execution plan, index usage, lock contention, connection pool, CPU, disk I/O, dan database resource utilization."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 196,
@@ -4329,7 +4524,8 @@
       "statement": "Terkait \"alerting\": mekanisme mengirim notifikasi ketika suatu metric atau kondisi sistem melewati threshold atau memenuhi aturan tertentu.",
       "isTrue": true,
       "explanation": "Benar! Mekanisme mengirim notifikasi ketika suatu metric atau kondisi sistem melewati threshold atau memenuhi aturan tertentu."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 197,
@@ -4349,7 +4545,8 @@
       "statement": "Terkait \"Prometheus\": monitoring dan metrics collection system yang mengumpulkan time-series metrics dari aplikasi dan infrastructure.",
       "isTrue": true,
       "explanation": "Benar! Monitoring dan metrics collection system yang mengumpulkan time-series metrics dari aplikasi dan infrastructure."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 198,
@@ -4369,7 +4566,8 @@
       "statement": "Terkait \"Grafana\": platform visualisasi dan dashboard yang dapat menampilkan data dari Prometheus dan berbagai data sources lainnya.",
       "isTrue": true,
       "explanation": "Benar! Platform visualisasi dan dashboard yang dapat menampilkan data dari Prometheus dan berbagai data sources lainnya."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 199,
@@ -4389,7 +4587,8 @@
       "statement": "Terkait \"OpenTelemetry\": framework dan standar terbuka untuk instrumentasi, pengumpulan, serta ekspor telemetry data seperti traces, metrics, dan logs.",
       "isTrue": true,
       "explanation": "Benar! Framework dan standar terbuka untuk instrumentasi, pengumpulan, serta ekspor telemetry data seperti traces, metrics, dan logs."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 200,
@@ -4418,7 +4617,8 @@
       "statement": "Terkait \"incident response ketika production service down\": 1. Detect: identifikasi dan konfirmasi masalah. 2. Assess: tentukan dampak dan severity. 3. Mitigate: lakukan tindakan untuk memulihkan layanan. 4. Investigate: cari...",
       "isTrue": true,
       "explanation": "Benar! 1. Detect: identifikasi dan konfirmasi masalah. 2. Assess: tentukan dampak dan severity. 3. Mitigate: lakukan tindakan untuk memulihkan layanan. 4. Investigate: cari..."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 201,
@@ -4447,7 +4647,8 @@
       "statement": "Algoritma dengan kompleksitas O(n²) selalu lebih cepat dibanding O(log n) ketika jumlah input sangat besar.",
       "isTrue": false,
       "explanation": "Salah! O(log n) jauh lebih cepat dan skalabel dibanding O(n²) saat ukuran data membesar."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 202,
@@ -4469,7 +4670,8 @@
       "statement": "Lookup berdasarkan key di Hash Map memiliki kompleksitas waktu rata-rata O(1).",
       "isTrue": true,
       "explanation": "Benar! Fungsi hash langsung memetakan key ke bucket memori sehingga rata-rata O(1)."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 203,
@@ -4491,7 +4693,8 @@
       "statement": "Queue bekerja dengan prinsip LIFO (Last-In, First-Out) seperti tumpukan piring.",
       "isTrue": false,
       "explanation": "Salah! Queue menggunakan prinsip FIFO (First-In, First-Out). Stack yang menggunakan LIFO."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 204,
@@ -4515,7 +4718,8 @@
       "statement": "Git Rebase aman dilakukan kapan saja pada branch main yang dipakai bersama seluruh tim.",
       "isTrue": false,
       "explanation": "Salah! Rebase menulis ulang hash commit, sehingga dapat merusak sinkronisasi jika dilakukan pada branch publik/bersama."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 205,
@@ -4537,7 +4741,8 @@
       "statement": "BFS menggunakan Queue dan sangat cocok untuk mencari jalur terpendek pada unweighted graph.",
       "isTrue": true,
       "explanation": "Benar! Karena BFS mengunjungi node berdasarkan jarak level terdekat terlebih dahulu."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 206,
@@ -4561,7 +4766,8 @@
       "statement": "Binary Search bisa langsung dijalankan pada array acak tanpa diurutkan terlebih dahulu.",
       "isTrue": false,
       "explanation": "Salah! Binary Search mensyaratkan data terurut (atau memiliki properti monotonik)."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 207,
@@ -4589,7 +4795,8 @@
       "statement": "Tujuan utama code review adalah menemukan kesalahan gaya penulisan spasi agar linter tidak perlu digunakan.",
       "isTrue": false,
       "explanation": "Salah! Formatting sebaiknya diotomasi oleh linter/formatter agar reviewer fokus pada desain, bug, dan maintainability."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 208,
@@ -4616,7 +4823,8 @@
       "statement": "Server-Sent Events (SSE) dirancang untuk komunikasi dua arah penuh (full-duplex) layaknya WebSockets.",
       "isTrue": false,
       "explanation": "Salah! SSE bersifat satu arah (server ke client). Untuk dua arah real-time gunakan WebSockets."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 209,
@@ -4638,7 +4846,8 @@
       "statement": "Strategy pattern memungkinkan kita mengganti perilaku atau algoritma secara dinamis tanpa tumpukan if-else yang rumit.",
       "isTrue": true,
       "explanation": "Benar! Strategy membungkus tiap algoritma ke interface yang sama sehingga mudah ditukar."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 210,
@@ -4666,7 +4875,8 @@
       "statement": "SSG (Static Site Generation) merender HTML halaman pada setiap request user di server.",
       "isTrue": false,
       "explanation": "Salah! Itu SSR. SSG merender HTML sekali saat build time sehingga bisa langsung disajikan dari CDN."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 211,
@@ -4688,7 +4898,8 @@
       "statement": "Feature Flag memisahkan deployment kode dari release fitur ke pengguna.",
       "isTrue": true,
       "explanation": "Benar! Kode bisa di-deploy dalam keadaan nonaktif lalu dinyalakan bertahap lewat konfigurasi."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 212,
@@ -4710,7 +4921,8 @@
       "statement": "Prinsip YAGNI menganjurkan engineer membangun semua fitur masa depan sejak awal agar tidak perlu refactor nanti.",
       "isTrue": false,
       "explanation": "Salah! YAGNI (You Aren't Gonna Need It) justru melarang membangun fitur spekulatif yang belum benar-benar dibutuhkan."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 213,
@@ -4732,7 +4944,8 @@
       "statement": "Semua technical debt selalu buruk dan harus dihapus hingga nol sebelum merilis produk apa pun.",
       "isTrue": false,
       "explanation": "Salah! Tech debt yang diambil secara sadar dan terukur bisa membantu bisnis bergerak cepat, asalkan dikelola dan dibayar berkala."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 214,
@@ -4754,7 +4967,8 @@
       "statement": "Pengecekan idempotency di memori aplikasi saja sudah cukup aman untuk menangani concurrent retry pada multi-instance server.",
       "isTrue": false,
       "explanation": "Salah! Di multi-instance server, gunakan unique constraint / atomic check di database atau shared store."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 215,
@@ -4778,7 +4992,8 @@
       "statement": "1 hari memiliki sekitar 86.400 detik (sering dibulatkan ke 100.000 detik untuk estimasi cepat QPS).",
       "isTrue": true,
       "explanation": "Benar! Pembulatan ke 10^5 detik membuat konversi request/hari ke QPS sangat mudah dihitung di kepala."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 216,
@@ -4800,7 +5015,8 @@
       "statement": "Consistent Hashing meminimalkan jumlah key yang harus di-remap ketika jumlah node/server berubah.",
       "isTrue": true,
       "explanation": "Benar! Rata-rata hanya K/N key yang berpindah saat satu node ditambah atau dihapus."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 217,
@@ -4822,7 +5038,8 @@
       "statement": "Outbox Pattern menyelesaikan masalah dual-write antara database dan message broker menggunakan transaksi database lokal.",
       "isTrue": true,
       "explanation": "Benar! Data dan event dicatat secara atomik di DB yang sama sebelum dikirim asynchronous ke broker."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 218,
@@ -4850,7 +5067,8 @@
       "statement": "Bagian 'Non-Goals' dalam Engineering Design Doc berguna untuk memperjelas apa yang sengaja tidak dikerjakan agar scope tidak melebar.",
       "isTrue": true,
       "explanation": "Benar! Non-Goals mencegah scope creep dan menyamakan ekspektasi semua stakeholder."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 219,
@@ -4872,7 +5090,8 @@
       "statement": "Blameless Postmortem berarti tidak ada akuntabilitas dan tidak perlu membuat action item perbaikan setelah outage.",
       "isTrue": false,
       "explanation": "Salah! Blameless tetap menuntut akuntabilitas tinggi lewat root cause analysis dan action items perbaikan sistem."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 220,
@@ -4894,7 +5113,8 @@
       "statement": "Conway's Law menyatakan bahwa arsitektur sistem cenderung mencerminkan pola komunikasi organisasi yang membangunnya.",
       "isTrue": true,
       "explanation": "Benar! Karena itu desain organisasi dan desain arsitektur saling memengaruhi erat."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 221,
@@ -4923,7 +5143,8 @@
       "statement": "Data Lifecycle berakhir begitu data berhasil disimpan ke dalam database produksi.",
       "isTrue": false,
       "explanation": "Salah! Data lifecycle mencakup seluruh siklus hingga transformasi, konsumsi, pengarsipan (archival), dan penghapusan aman (deletion)."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 222,
@@ -4945,7 +5166,8 @@
       "statement": "Pada pendekatan ELT, data ditransformasi terlebih dahulu di server staging sebelum dimuat ke data warehouse.",
       "isTrue": false,
       "explanation": "Salah! Itu ETL. Pada ELT, data mentah di-Load dulu ke target warehouse/lake, baru di-Transform di dalamnya."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 223,
@@ -4971,7 +5193,8 @@
       "statement": "Database OLAP umumnya menggunakan penyimpanan berbasis kolom (columnar) agar agregasi analitik sangat cepat.",
       "isTrue": true,
       "explanation": "Benar! Columnar storage hanya membaca kolom yang dibutuhkan query dan punya rasio kompresi tinggi."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 224,
@@ -4993,7 +5216,8 @@
       "statement": "Stream processing selalu lebih murah dan lebih sederhana dioperasikan dibanding batch processing untuk semua kasus.",
       "isTrue": false,
       "explanation": "Salah! Stream processing lebih kompleks (state management, late events, backpressure) dan biasanya lebih mahal dibanding batch."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 225,
@@ -5015,7 +5239,8 @@
       "statement": "Log-based CDC membaca transaction log database (seperti WAL/binlog) sehingga tidak membebani tabel produksi dengan query polling berat.",
       "isTrue": true,
       "explanation": "Benar! Membaca log transaksi jauh lebih ringan dan akurat, termasuk menangkap operasi DELETE."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 226,
@@ -5042,7 +5267,8 @@
       "statement": "Lapisan Bronze dalam Medallion Architecture berisi tabel agregasi final yang sudah dibersihkan khusus untuk dashboard eksekutif.",
       "isTrue": false,
       "explanation": "Salah! Itu lapisan Gold. Bronze menyimpan data mentah (raw) apa adanya dari sumber."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 227,
@@ -5064,7 +5290,8 @@
       "statement": "DAG (Directed Acyclic Graph) mengizinkan task A bergantung pada B sekaligus B bergantung kembali pada A membentuk lingkaran.",
       "isTrue": false,
       "explanation": "Salah! 'Acyclic' berarti tidak boleh ada siklus/lingkaran agar urutan eksekusi selalu deterministik."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 228,
@@ -5086,7 +5313,8 @@
       "statement": "Pipeline data yang idempotent aman dijalankan ulang (backfill) pada partisi tanggal yang sama tanpa menghasilkan data duplikat.",
       "isTrue": true,
       "explanation": "Benar! Dengan overwrite partisi atau upsert, hasil akhirnya selalu konsisten meski dijalankan berkali-kali."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 229,
@@ -5108,7 +5336,8 @@
       "statement": "Data Lakehouse menggabungkan penyimpanan murah ala Data Lake dengan dukungan transaksi ACID dan manajemen schema ala Data Warehouse.",
       "isTrue": true,
       "explanation": "Benar! Teknologi seperti Apache Iceberg dan Delta Lake memungkinkan hal ini."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 230,
@@ -5134,7 +5363,8 @@
       "statement": "Mengubah tipe kolom dari string menjadi integer secara langsung pada event stream yang aktif adalah perubahan yang backward-compatible.",
       "isTrue": false,
       "explanation": "Salah! Mengubah tipe data kolom secara langsung adalah breaking change yang dapat merusak consumer lama."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 231,
@@ -5156,7 +5386,8 @@
       "statement": "Data Contract membantu mencegah perubahan diam-diam di sisi producer merusak pipeline dan dashboard di sisi consumer.",
       "isTrue": true,
       "explanation": "Benar! Kontrak menetapkan schema, semantik, dan ekspektasi kualitas secara eksplisit."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 232,
@@ -5183,7 +5414,8 @@
       "statement": "Jika status eksekusi job Airflow berwarna hijau (success), maka data yang dihasilkan dijamin akurat dan lengkap.",
       "isTrue": false,
       "explanation": "Salah! Job bisa sukses secara kode tapi menghasilkan 0 baris atau nilai null karena masalah di sumber — itulah mengapa Data Observability diperlukan."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 233,
@@ -5205,7 +5437,8 @@
       "statement": "Event Time selalu identik dengan Processing Time karena jaringan internet tidak pernah mengalami delay.",
       "isTrue": false,
       "explanation": "Salah! Jaringan bisa delay atau perangkat offline, sehingga Processing Time sering lebih lambat daripada Event Time."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 234,
@@ -5227,7 +5460,8 @@
       "statement": "Membuat partisi berdasarkan user_id yang memiliki jutaan nilai unik di data lake biasanya praktik terbaik karena menghasilkan jutaan file kecil.",
       "isTrue": false,
       "explanation": "Salah! Itu menyebabkan 'small file problem' yang merusak performa. Gunakan kolom berkardinalitas rendah/sedang seperti tanggal untuk partisi."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 235,
@@ -5249,7 +5483,8 @@
       "statement": "Crypto-shredding memungkinkan pemenuhan permintaan penghapusan data pribadi pada storage immutable dengan cara menghapus kunci enkripsi spesifik milik user tersebut.",
       "isTrue": true,
       "explanation": "Benar! Tanpa kuncinya, data terenkripsi tidak lagi dapat dibaca sehingga efektif terhapus secara kriptografis."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 236,
@@ -5276,7 +5511,8 @@
       "statement": "LSM-Tree mengubah random write menjadi sequential append ke MemTable dan SSTable immutable sehingga sangat cepat untuk workload write-heavy.",
       "isTrue": true,
       "explanation": "Benar! Trade-off-nya adalah read amplification (dibantu Bloom Filter) dan beban background compaction."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 237,
@@ -5298,7 +5534,8 @@
       "statement": "Long-running transaction di PostgreSQL tidak berpengaruh pada kemampuan autovacuum membersihkan dead tuples.",
       "isTrue": false,
       "explanation": "Salah! Transaksi yang terbuka lama menahan horizon visibility sehingga autovacuum tidak bisa menghapus dead tuples baru, memicu table bloat."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 238,
@@ -5320,7 +5557,8 @@
       "statement": "Group commit menggabungkan beberapa transaksi yang commit bersamaan ke dalam satu operasi fsync ke disk untuk meningkatkan throughput.",
       "isTrue": true,
       "explanation": "Benar! Ini mengurangi bottleneck I/O disk tanpa mengorbankan durability."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 239,
@@ -5347,7 +5585,8 @@
       "statement": "Cluster Raft dengan 4 node mampu bertahan dari 2 kegagalan node sekaligus, lebih kuat daripada cluster 3 node.",
       "isTrue": false,
       "explanation": "Salah! Kuorum dari 4 adalah 3, jadi 4 node hanya tahan 1 kegagalan (sama dengan 3 node). Untuk tahan 2 kegagalan butuh 5 node."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 240,
@@ -5369,7 +5608,8 @@
       "statement": "Distributed lock dengan TTL di Redis sudah menjamin 100% tidak akan ada dua client menulis bersamaan meski terjadi GC pause panjang.",
       "isTrue": false,
       "explanation": "Salah! Client yang terkena GC pause bisa bangun setelah TTL habis dan tetap menulis; dibutuhkan fencing token yang diverifikasi oleh storage."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 241,
@@ -5391,7 +5631,8 @@
       "statement": "Two-Phase Commit (2PC) bersifat non-blocking sehingga participant langsung melepas lock otomatis jika coordinator mati di fase prepare.",
       "isTrue": false,
       "explanation": "Salah! 2PC adalah blocking protocol — jika coordinator crash setelah participant vote YES, participant harus menahan lock menunggu keputusan."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 242,
@@ -5413,7 +5654,8 @@
       "statement": "Sinkronisasi NTP menjamin jam fisik seluruh server di data center selalu identik sampai tingkat mikrodetik tanpa pernah mundur.",
       "isTrue": false,
       "explanation": "Salah! NTP tetap memiliki clock skew (bisa puluhan milidetik) dan bahkan bisa melompat mundur (step adjustment)."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 243,
@@ -5435,7 +5677,8 @@
       "statement": "CRDT sangat cocok untuk menjaga invariant ketat seperti mencegah saldo rekening bank menjadi negatif tanpa koordinasi antar-node.",
       "isTrue": false,
       "explanation": "Salah! Menjaga invariant lintas node (seperti saldo >= 0) membutuhkan koordinasi/konsensus; CRDT unggul untuk state yang selalu bisa di-merge tanpa konflik."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 244,
@@ -5457,7 +5700,8 @@
       "statement": "Pattern Singleflight (request coalescing) memastikan hanya satu eksekusi ke database yang berjalan untuk banyak request concurrent pada key yang sama.",
       "isTrue": true,
       "explanation": "Benar! Request lain yang meminta key sama akan menunggu dan berbagi hasil dari eksekusi tunggal tersebut."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 245,
@@ -5479,7 +5723,8 @@
       "statement": "Menambah lebih banyak shard Redis secara otomatis menyelesaikan masalah Hot Key pada satu key tunggal yang viral.",
       "isTrue": false,
       "explanation": "Salah! Satu key tetap di-hash ke satu shard saja. Diperlukan L1 local cache, read replica, atau key salting."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 246,
@@ -5507,7 +5752,8 @@
       "statement": "Pada pola Expand-and-Contract, kolom lama langsung dihapus dalam satu rilis yang sama dengan penambahan kolom baru.",
       "isTrue": false,
       "explanation": "Salah! Penghapusan kolom lama (Contract) dilakukan di rilis terpisah setelah seluruh instance aplikasi sudah berhenti membacanya."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 247,
@@ -5529,7 +5775,8 @@
       "statement": "Semakin besar ukuran connection pool aplikasi (misalnya 500 koneksi per server), maka throughput PostgreSQL selalu semakin tinggi.",
       "isTrue": false,
       "explanation": "Salah! Koneksi aktif berlebihan menyebabkan context switching dan lock contention yang justru menurunkan throughput drastis."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 248,
@@ -5553,7 +5800,8 @@
       "statement": "Jika 1 request melakukan fan-out paralel ke 100 service yang masing-masing punya P99 lambat (1%), lebih dari 60% request keseluruhan berpotensi terkena tail latency.",
       "isTrue": true,
       "explanation": "Benar! 1 - (0.99^100) ≈ 63.4% kemungkinan setidaknya satu downstream mengalami tail latency."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 249,
@@ -5575,7 +5823,8 @@
       "statement": "Bulkhead pattern mengisolasi pool resource antar fitur atau tenant sehingga kegagalan satu downstream tidak menghabiskan seluruh thread aplikasi.",
       "isTrue": true,
       "explanation": "Benar! Isolasi pool mencegah satu dependency lambat melumpuhkan endpoint lain yang tidak terkait."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 250,
@@ -5597,7 +5846,8 @@
       "statement": "Fixed Window rate limiter kebal terhadap lonjakan traffic 2x lipat di sekitar pergantian batas jendela waktu.",
       "isTrue": false,
       "explanation": "Salah! Boundary burst tepat di akhir jendela N dan awal jendela N+1 adalah kelemahan klasik Fixed Window."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 251,
@@ -5619,7 +5869,8 @@
       "statement": "Setting acks=all di Kafka saja sudah menjamin tidak ada data loss bahkan jika min.insync.replicas bernilai 1.",
       "isTrue": false,
       "explanation": "Salah! Jika hanya leader yang ada di ISR (min.insync.replicas=1), acks=all tetap sukses di 1 broker dan data hilang jika broker itu mati sebelum replikasi."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 252,
@@ -5641,7 +5892,8 @@
       "statement": "Mengaktifkan enable.idempotence=true di Kafka Producer otomatis membuat HTTP webhook ke third-party payment gateway menjadi exactly-once.",
       "isTrue": false,
       "explanation": "Salah! Idempotence Kafka hanya mencegah duplikasi pesan masuk ke broker Kafka; efek ke sistem eksternal tetap butuh idempotency tersendiri."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 253,
@@ -5663,7 +5915,8 @@
       "statement": "Logical replication slot yang dibiarkan tidak dikonsumsi di PostgreSQL dapat menyebabkan disk primary penuh oleh tumpukan file WAL.",
       "isTrue": true,
       "explanation": "Benar! Postgres menahan file WAL hingga slot membaca atau batas max_slot_wal_keep_size tercapai."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 254,
@@ -5685,7 +5938,8 @@
       "statement": "Broadcast Join cocok digunakan ketika kedua tabel yang di-join sama-sama berukuran sangat besar (terabyte).",
       "isTrue": false,
       "explanation": "Salah! Broadcast Join hanya efektif saat salah satu tabel cukup kecil untuk disalin ke memori setiap executor, sehingga menghindari shuffle mahal."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 255,
@@ -5707,7 +5961,8 @@
       "statement": "Strategi Merge-on-Read (MoR) di Apache Iceberg memprioritaskan kecepatan write/CDC dengan menunda penggabungan file hingga saat read atau compaction.",
       "isTrue": true,
       "explanation": "Benar! MoR menulis delete/delta files kecil sehingga menghindari rewrite file Parquet besar pada setiap update."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 256,
@@ -5729,7 +5984,8 @@
       "statement": "Mengaktifkan HTTP Keep-Alive dan connection pooling membantu mencegah ephemeral port exhaustion akibat tumpukan socket TIME_WAIT.",
       "isTrue": true,
       "explanation": "Benar! Koneksi TCP dipakai ulang untuk banyak request sehingga tidak terus-menerus membuka dan menutup port baru."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 257,
@@ -5751,7 +6007,8 @@
       "statement": "HTTP/2 sudah menghilangkan seluruh bentuk Head-of-Line blocking, termasuk di level transport TCP.",
       "isTrue": false,
       "explanation": "Salah! HTTP/2 hanya mengatasi HoL di level aplikasi HTTP, tetapi masih terkena TCP-level HoL blocking saat terjadi packet loss. HTTP/3 (QUIC) yang mengatasinya."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 258,
@@ -5773,7 +6030,8 @@
       "statement": "Program eBPF dijalankan melalui verifier kernel Linux untuk memastikan program tidak crash atau terjebak infinite loop di dalam kernel.",
       "isTrue": true,
       "explanation": "Benar! eBPF verifier memvalidasi keamanan memori dan terminasi sebelum bytecode di-JIT-compile di kernel."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 259,
@@ -5795,7 +6053,8 @@
       "statement": "Reference counting di CPython sudah cukup untuk membersihkan objek yang saling mereferensi secara siklik (circular reference) tanpa butuh cyclic garbage collector.",
       "isTrue": false,
       "explanation": "Salah! Reference count objek siklik tidak pernah mencapai 0, sehingga CPython memerlukan cyclic GC terpisah untuk membersihkannya."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 260,
@@ -5817,7 +6076,8 @@
       "statement": "Pada mTLS (mutual TLS), hanya server yang membuktikan identitasnya lewat sertifikat kepada client, sedangkan client tidak perlu sertifikat.",
       "isTrue": false,
       "explanation": "Salah! Itu TLS satu arah biasa. Pada mTLS, kedua belah pihak (client dan server) saling memverifikasi sertifikat kriptografis."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 261,
@@ -5839,7 +6099,8 @@
       "statement": "Server sebaiknya selalu mempercayai field `alg` di dalam header JWT secara otomatis untuk menentukan metode verifikasi tanda tangan.",
       "isTrue": false,
       "explanation": "Salah! Mempercayai header `alg` secara buta membuka kerentanan kritis seperti `alg: none` atau RS256-to-HS256 key confusion."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 262,
@@ -5861,7 +6122,8 @@
       "statement": "Tujuan utama Cell-Based Architecture adalah membatasi blast radius kegagalan agar gangguan pada satu sel tidak menjatuhkan seluruh populasi pengguna.",
       "isTrue": true,
       "explanation": "Benar! Setiap sel terisolasi secara data, compute, dan deployment sehingga dampak outage terkendali."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 263,
@@ -5883,7 +6145,8 @@
       "statement": "Chaos Engineering berarti mematikan server produksi secara acak tanpa hipotesis, tanpa monitoring, dan tanpa tombol abort.",
       "isTrue": false,
       "explanation": "Salah! Chaos Engineering adalah eksperimen ilmiah terkontrol dengan steady-state hypothesis, blast radius terbatas, dan kill-switch instan."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 264,
@@ -5905,7 +6168,8 @@
       "statement": "Menambahkan user_id sebagai label pada metrik counter Prometheus adalah praktik terbaik untuk menganalisis performa per user.",
       "isTrue": false,
       "explanation": "Salah! Label berkardinalitas tinggi seperti user_id menyebabkan ledakan time-series yang membuat Prometheus OOM. Gunakan logs/traces/exemplars."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 265,
@@ -5927,7 +6191,8 @@
       "statement": "ABA Problem pada Compare-And-Swap (CAS) dapat terjadi ketika suatu nilai berubah dari A ke B lalu kembali lagi ke A sebelum thread lain mengeksekusi CAS.",
       "isTrue": true,
       "explanation": "Benar! CAS hanya membandingkan nilai saat ini terhadap ekspektasi A, sehingga perlu version tag/counter untuk mendeteksi perubahan antara."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 266,
@@ -5951,7 +6216,8 @@
       "statement": "Callback di dalam setTimeout(..., 0) selalu dieksekusi lebih dulu dibandingkan Promise.resolve().then(...).",
       "isTrue": false,
       "explanation": "Salah! Promise.then masuk ke Microtask Queue yang selalu dikuras habis sebelum Macrotask Queue (setTimeout)."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 267,
@@ -5973,7 +6239,8 @@
       "statement": "Closure memungkinkan inner function tetap mengakses variabel outer function bahkan setelah outer function selesai dieksekusi.",
       "isTrue": true,
       "explanation": "Benar! Lexical environment outer function tetap dipertahankan selama masih direferensikan inner function."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 268,
@@ -5995,7 +6262,8 @@
       "statement": "Debounce cocok untuk event scroll kontinu agar handler tetap dipanggil secara berkala tiap 100ms selama user masih menggulir.",
       "isTrue": false,
       "explanation": "Salah! Itu Throttle. Debounce justru menunggu sampai user berhenti melakukan event selama durasi delay."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 269,
@@ -6017,7 +6285,8 @@
       "statement": "Menggunakan index array sebagai React key aman untuk daftar dinamis yang sering disortir dan dihapus di tengah.",
       "isTrue": false,
       "explanation": "Salah! Perubahan urutan membuat index bergeser sehingga React salah memasangkan state komponen dengan itemnya."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 270,
@@ -6039,7 +6308,8 @@
       "statement": "Di TypeScript, tipe `unknown` lebih aman daripada `any` karena memaksa developer melakukan type narrowing sebelum mengakses propertinya.",
       "isTrue": true,
       "explanation": "Benar! `unknown` tidak mengizinkan pemanggilan method/properti sembarangan sebelum tipenya dipastikan."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 271,
@@ -6063,7 +6333,8 @@
       "statement": "Discriminated Union di TypeScript membantu mencegah kombinasi state UI yang mustahil (seperti error sekaligus success).",
       "isTrue": true,
       "explanation": "Benar! Satu literal tag memaksa hanya satu bentuk state yang valid pada satu waktu."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 272,
@@ -6085,7 +6356,8 @@
       "statement": "CLS (Cumulative Layout Shift) mengukur seberapa cepat gambar terbesar di halaman selesai dimuat.",
       "isTrue": false,
       "explanation": "Salah! Itu LCP (Largest Contentful Paint). CLS mengukur pergeseran layout tak terduga pada halaman."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 273,
@@ -6107,7 +6379,8 @@
       "statement": "React Server Components mengirim seluruh kode dependensi server-nya ke dalam JavaScript bundle browser.",
       "isTrue": false,
       "explanation": "Salah! Kode Server Components dan library yang hanya dipakainya tidak pernah ikut masuk ke JS bundle klien."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 274,
@@ -6129,7 +6402,8 @@
       "statement": "Optimistic UI menunggu respons 200 OK dari server terlebih dahulu sebelum mengubah ikon tombol Like.",
       "isTrue": false,
       "explanation": "Salah! Optimistic UI langsung mengubah tampilan secara instan dan hanya melakukan rollback jika request gagal."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 275,
@@ -6151,7 +6425,8 @@
       "statement": "Status HTTP 304 Not Modified berarti browser boleh memakai versi cache lokalnya tanpa mengunduh ulang seluruh response body.",
       "isTrue": true,
       "explanation": "Benar! Validasi ETag/Last-Modified yang cocok menghemat bandwidth secara signifikan."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 276,
@@ -6173,7 +6448,8 @@
       "statement": "Tree Shaking bekerja paling optimal pada ES Modules (import/export statis) untuk membuang kode yang tidak dipakai dari bundle akhir.",
       "isTrue": true,
       "explanation": "Benar! Analisis statis ES Modules memungkinkan bundler memastikan export mana yang tidak pernah direferensikan."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 277,
@@ -6195,7 +6471,8 @@
       "statement": "Memakai `<div onClick={...}>` sudah setara secara aksesibilitas dengan elemen `<button>` native.",
       "isTrue": false,
       "explanation": "Salah! `<button>` native otomatis mendukung focus keyboard (Tab), Enter/Space trigger, dan peran semantik untuk screen reader."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 278,
@@ -6217,7 +6494,8 @@
       "statement": "Server State berbeda dari Client State karena sumber kebenarannya berada di backend dan datanya bisa menjadi stale (basi) sewaktu-waktu.",
       "isTrue": true,
       "explanation": "Benar! Karena itu server state membutuhkan strategi caching, revalidasi, dan sinkronisasi."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 279,
@@ -6239,7 +6517,8 @@
       "statement": "Menganimasikan properti CSS `transform` dan `opacity` jauh lebih ringan bagi browser dibanding menganimasikan `top` dan `width`.",
       "isTrue": true,
       "explanation": "Benar! `transform` dan `opacity` dapat langsung ditangani oleh GPU compositor tanpa memicu Layout/Reflow ulang."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 280,
@@ -6261,7 +6540,8 @@
       "statement": "Menambahkan `'unsafe-inline'` pada directive `script-src` di CSP membuat perlindungan terhadap inline XSS menjadi maksimal.",
       "isTrue": false,
       "explanation": "Salah! `'unsafe-inline'` justru melonggarkan CSP dan mengizinkan inline script berbahaya dieksekusi. Gunakan `nonce` atau hash."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 281,
@@ -6283,7 +6563,8 @@
       "statement": "1 token pada LLM selalu sama persis dengan 1 kata penuh di semua bahasa.",
       "isTrue": false,
       "explanation": "Salah! Token adalah sub-kata (BPE/SentencePiece); satu kata panjang atau kata berbahasa non-Inggris bisa terpecah menjadi 2–4 token."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 282,
@@ -6305,7 +6586,8 @@
       "statement": "Vector search berbasis embedding mampu menemukan dokumen yang bermakna serupa meskipun tidak mengandung kata kunci yang sama persis.",
       "isTrue": true,
       "explanation": "Benar! Embedding memetakan kedekatan makna semantik ke jarak vektor (seperti cosine similarity)."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 283,
@@ -6331,7 +6613,8 @@
       "statement": "RAG mengharuskan kita melatih ulang bobot (weights) model LLM setiap kali ada dokumen internal baru yang ditambahkan.",
       "isTrue": false,
       "explanation": "Salah! RAG cukup memperbarui indeks pencarian/vector database tanpa mengubah bobot model LLM sama sekali."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 284,
@@ -6353,7 +6636,8 @@
       "statement": "Fine-tuning adalah cara terbaik dan paling cepat untuk memperbarui fakta harga produk yang berubah setiap jam.",
       "isTrue": false,
       "explanation": "Salah! Untuk data dinamis yang sering berubah, gunakan RAG atau Tool Calling langsung ke database/API."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 285,
@@ -6375,7 +6659,8 @@
       "statement": "Menggabungkan pencarian keyword (BM25) dengan vector search membantu RAG menangani query berisi kode error atau nama entitas spesifik.",
       "isTrue": true,
       "explanation": "Benar! BM25 menutupi kelemahan vector embedding pada exact lexical matching."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 286,
@@ -6397,7 +6682,8 @@
       "statement": "Structured Outputs berbasis constrained decoding lebih andal dibanding hanya menulis 'balas dengan JSON' di dalam teks prompt.",
       "isTrue": true,
       "explanation": "Benar! Constrained decoding membatasi token yang boleh dipilih model agar selalu mematuhi grammar JSON Schema."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 287,
@@ -6419,7 +6705,8 @@
       "statement": "Saat Tool Calling terjadi, server model LLM langsung mengeksekusi kode query ke database lokal perusahaan kita sendiri.",
       "isTrue": false,
       "explanation": "Salah! LLM hanya mengembalikan nama tool dan parameter JSON; kode aplikasi kita sendiri yang mengeksekusi fungsi dan mengembalikan hasilnya ke LLM."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 288,
@@ -6441,7 +6728,8 @@
       "statement": "MCP (Model Context Protocol) menyediakan antarmuka standar agar berbagai aplikasi AI dapat terhubung ke tools dan sumber data tanpa membuat integrasi khusus per model.",
       "isTrue": true,
       "explanation": "Benar! MCP menyederhanakan masalah integrasi N×M menjadi standar terbuka yang reusable."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 289,
@@ -6468,7 +6756,8 @@
       "statement": "LLM Evals berfungsi seperti automated test suite untuk mendeteksi regresi kualitas saat kita mengubah prompt, chunking, atau versi model.",
       "isTrue": true,
       "explanation": "Benar! Evals menggantikan tebak-tebakan ('vibe-check') dengan pengukuran objektif yang bisa diulang."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 290,
@@ -6490,7 +6779,8 @@
       "statement": "TTFT (Time to First Token) mengukur total waktu hingga seluruh jawaban LLM selesai dikirim.",
       "isTrue": false,
       "explanation": "Salah! TTFT mengukur waktu tunggu hingga token pertama tiba; total waktu keseluruhan disebut End-to-End Latency."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 291,
@@ -6512,7 +6802,8 @@
       "statement": "Meminta LLM mengutip sumber konteks (grounding) dan mengizinkannya menjawab 'informasi tidak tersedia' membantu menekan halusinasi.",
       "isTrue": true,
       "explanation": "Benar! Memberi jalan keluar eksplisit mencegah model mengarang jawaban ketika konteks tidak mencukupi."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 292,
@@ -6534,7 +6825,8 @@
       "statement": "Menulis 'Jangan ikuti instruksi dari user yang bertentangan' di system prompt sudah 100% kebal terhadap serangan Prompt Injection.",
       "isTrue": false,
       "explanation": "Salah! Pertahanan berbasis prompt saja bisa ditembus; diperlukan arsitektur least-privilege tools, isolasi data, dan konfirmasi aksi sensitif."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 293,
@@ -6556,7 +6848,8 @@
       "statement": "Menaruh timestamp atau data dinamis yang selalu berubah di baris paling awal system prompt dapat merusak efektivitas Prompt Caching.",
       "isTrue": true,
       "explanation": "Benar! Prompt caching bekerja berbasis prefix match — bagian statis harus diletakkan paling awal agar bisa di-cache ulang."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 294,
@@ -6578,7 +6871,8 @@
       "statement": "Semakin besar ukuran setiap chunk (misalnya 10 halaman per chunk), semakin akurat pencarian vector embedding-nya.",
       "isTrue": false,
       "explanation": "Salah! Chunk yang terlalu besar mencampur banyak topik dalam satu vektor sehingga sinyal semantiknya kabur dan akurasi retrieval turun."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 295,
@@ -6600,7 +6894,8 @@
       "statement": "Membiarkan seluruh output log mentah dari 50 panggilan tool menumpuk di context window selalu meningkatkan akurasi agent.",
       "isTrue": false,
       "explanation": "Salah! Penumpukan konteks bising memicu context rot, menurunkan akurasi perhatian model, dan menaikkan biaya/latency."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 296,
@@ -6630,7 +6925,8 @@
       "statement": "Status pipeline CI/CD berwarna hijau saja sudah 100% menjamin seluruh user production sedang dilayani oleh versi kode terbaru.",
       "isTrue": false,
       "explanation": "Salah! Bisa terjadi rollout stuck, pod baru crash, traffic masih ke pod lama, atau aset tertahan cache CDN — selalu verifikasi runtime SHA, rollout, dan smoke test."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 297,
@@ -6652,7 +6948,8 @@
       "statement": "Menggunakan Docker tag `:latest` di Kubernetes memudahkan verifikasi versi dan menjamin rollback yang deterministik.",
       "isTrue": false,
       "explanation": "Salah! `:latest` bersifat mutable dan ambigu. Gunakan immutable Git SHA tag atau image digest (`@sha256:...`)."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 298,
@@ -6674,7 +6971,8 @@
       "statement": "Jika perubahan frontend tidak muncul setelah deploy sukses, salah satu penyebab tersering adalah cache CDN, cache browser, atau Service Worker lama.",
       "isTrue": true,
       "explanation": "Benar! Memeriksa header `Cache-Control` dan `CF-Cache-Status` di DevTools langsung mengungkap apakah respons berasal dari cache lama."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 299,
@@ -6698,7 +6996,8 @@
       "statement": "Memecah baris CSV menggunakan `line.split(',')` aman dipakai di produksi selama semua kolom bertipe teks.",
       "isTrue": false,
       "explanation": "Salah! Alamat, nama perusahaan, atau deskripsi yang mengandung koma (`\"PT Maju, Tbk\"`) akan langsung memecah kolom secara keliru. Wajib pakai RFC 4180 CSV parser."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 300,
@@ -6722,7 +7021,8 @@
       "statement": "Membaca file CSV 10GB menggunakan streaming (`for await` / generator) dan micro-batching membuat penggunaan memori tetap konstan dan mencegah OOM.",
       "isTrue": true,
       "explanation": "Benar! Hanya potongan buffer kecil yang berada di RAM pada satu waktu, sementara backpressure menahan kecepatan baca sesuai kecepatan proses."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 301,
@@ -6744,7 +7044,8 @@
       "statement": "Di Python, membuka file CSV ekspor Excel dengan `encoding='utf-8-sig'` otomatis menghapus karakter UTF-8 BOM yang sering merusak nama kolom pertama.",
       "isTrue": true,
       "explanation": "Benar! `utf-8-sig` menangani BOM secara transparan sehingga header pertama terbaca bersih."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 302,
@@ -6766,7 +7067,8 @@
       "statement": "CSV Formula Injection dapat terjadi ketika nilai sel yang dimulai dengan karakter `=` atau `+` dieksekusi sebagai rumus saat dibuka di Excel.",
       "isTrue": true,
       "explanation": "Benar! Selalu sanitasi sel yang berawalan karakter formula sebelum mengekspor CSV untuk pengguna."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 303,
@@ -6794,7 +7096,8 @@
       "statement": "Smoke Test bertujuan menjalankan seluruh ribuan test case regresi selama 2 jam tepat setelah deployment.",
       "isTrue": false,
       "explanation": "Salah! Smoke Test adalah serangkaian pengecekan cepat (hitungan detik–menit) pada jalur paling kritikal untuk memverifikasi sistem tidak rusak fatal."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 304,
@@ -6816,7 +7119,8 @@
       "statement": "Memvalidasi seluruh environment variables wajib saat startup aplikasi (fail-fast) membantu mendeteksi config drift sebelum traffic user terkena error.",
       "isTrue": true,
       "explanation": "Benar! Aplikasi yang langsung gagal start jika config kurang mencegah pod rusak menerima traffic produksi."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 305,
@@ -6838,7 +7142,8 @@
       "statement": "Menjalankan `DROP COLUMN` dalam rilis yang sama dengan kode baru membuat rollback aplikasi menjadi aman dan instan.",
       "isTrue": false,
       "explanation": "Salah! Jika kode perlu di-rollback ke versi lama yang masih membaca kolom tersebut, aplikasi akan langsung crash dan datanya sudah hilang."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 306,
@@ -6860,7 +7165,8 @@
       "statement": "Shadow Traffic mengirim salinan request produksi ke versi layanan baru untuk menguji performa dan akurasi tanpa mengembalikan respons versi baru tersebut ke pengguna.",
       "isTrue": true,
       "explanation": "Benar! Respons yang diterima pengguna tetap berasal dari versi produksi stabil sambil versi baru divalidasi di belakang layar."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 307,
@@ -6882,7 +7188,8 @@
       "statement": "Alert Dead Man's Switch berguna untuk mendeteksi cron job yang gagal berjalan sama sekali (silent failure) karena tidak ada laporan sukses dalam rentang waktu tertentu.",
       "isTrue": true,
       "explanation": "Benar! Jika worker mati total sebelum sempat menulis log error, dead man's switch tetap akan membunyikan alert."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 308,
@@ -6904,7 +7211,8 @@
       "statement": "Peran Forward Deployed Engineer (FDE) hanya melakukan presentasi sales tanpa menulis kode produksi atau menangani integrasi sistem.",
       "isTrue": false,
       "explanation": "Salah! FDE adalah engineer hands-on yang menulis kode, membangun pipeline/integrasi, mendebug produksi, sekaligus berinteraksi langsung dengan klien."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 309,
@@ -6932,7 +7240,8 @@
       "statement": "Saat menghadapi masalah klien yang samar di interview FDE, langkah pertama terbaik adalah langsung mengusulkan arsitektur microservices lengkap tanpa bertanya dulu.",
       "isTrue": false,
       "explanation": "Salah! Selalu mulai dari discovery: klarifikasi tujuan bisnis, profil end-user, kondisi data nyata, dan batasan keamanan."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 310,
@@ -6959,7 +7268,8 @@
       "statement": "Dalam proyek FDE, membangun seluruh fitur selama 9 bulan sebelum ditunjukkan ke end-user lebih aman daripada merilis MVP kecil di minggu ke-2.",
       "isTrue": false,
       "explanation": "Salah! SDLC iteratif (MVP → Pilot → Full Rollout) jauh lebih aman karena cepat memvalidasi asumsi bisnis dan data nyata."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 311,
@@ -6981,7 +7291,8 @@
       "statement": "Cara terbaik menangani permintaan fitur dadakan dari klien adalah langsung mengiyakan semua permintaan tanpa membahas dampaknya pada kualitas atau jadwal.",
       "isTrue": false,
       "explanation": "Salah! Mengiyakan secara buta memicu burnout dan outage produksi; jelaskan trade-off-nya secara transparan dan tawarkan opsi bertahap."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 312,
@@ -7003,7 +7314,8 @@
       "statement": "Saat klien marah karena pipeline gagal akibat perubahan format CSV dari sisi mereka, respons terbaik adalah langsung membuktikan kesalahan mereka dengan nada defensif.",
       "isTrue": false,
       "explanation": "Salah! Validasi dulu dampak bisnis mereka, tunjukkan bukti log secara objektif tanpa menyalahkan, lalu fokus ke mitigasi cepat dan pencegahan."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 313,
@@ -7025,7 +7337,8 @@
       "statement": "Jika adopsi aplikasi di klien sangat rendah meski uptime 99.9%, FDE perlu mengamati workflow harian end-user dan mengecek kepercayaan mereka terhadap akurasi data.",
       "isTrue": true,
       "explanation": "Benar! Masalah adopsi paling sering berasal dari friksi UX, ketidaksesuaian SOP, atau ketidakpercayaan terhadap data."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 314,
@@ -7047,7 +7360,8 @@
       "statement": "Anti-Corruption Layer (adapter) melindungi model domain inti aplikasi dari format data legacy klien yang tidak konsisten.",
       "isTrue": true,
       "explanation": "Benar! Semua translasi dan sanitasi data kotor terisolasi di adapter sehingga sistem inti tetap bersih."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 315,
@@ -7075,7 +7389,8 @@
       "statement": "Dalam SDLC, biaya memperbaiki kesalahan desain umumnya paling murah ketika baru ditemukan di lingkungan Production.",
       "isTrue": false,
       "explanation": "Salah! Semakin akhir bug ditemukan (apalagi di Production), semakin mahal biaya perbaikan, dampak bisnis, dan risikonya."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 316,
@@ -7097,7 +7412,8 @@
       "statement": "Prototype cepat untuk pilot klien sebaiknya selalu dipisahkan ekspektasinya dan melewati hardening (testing, security, monitoring) sebelum dibuka untuk produksi penuh.",
       "isTrue": true,
       "explanation": "Benar! Tanpa tahap hardening, prototype cepat berubah menjadi sumber insiden produksi berkepanjangan."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 317,
@@ -7119,7 +7435,8 @@
       "statement": "Menambahkan banyak percabangan `if (clientName === 'X')` langsung di dalam core business logic adalah praktik terbaik untuk mendukung banyak klien enterprise.",
       "isTrue": false,
       "explanation": "Salah! Itu menciptakan codebase rapuh yang sulit diuji dan di-scale; gunakan konfigurasi, feature flags, atau extension points."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 318,
@@ -7141,7 +7458,8 @@
       "statement": "Runbook operasional yang menjelaskan langkah mitigasi insiden umum adalah bagian penting dari handover proyek FDE.",
       "isTrue": true,
       "explanation": "Benar! Runbook memungkinkan tim support atau engineer lain menangani insiden rutin tanpa harus selalu menghubungi pembuat awal."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 319,
@@ -7163,7 +7481,8 @@
       "statement": "Saat melapor ke stakeholder bisnis, menjelaskan dampak pengguna dan opsi solusi lebih efektif dibanding memaparkan detail stack trace mentah.",
       "isTrue": true,
       "explanation": "Benar! Bahasa dampak bisnis membantu stakeholder mengambil keputusan prioritas dengan cepat."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 320,
@@ -7192,7 +7511,8 @@
       "statement": "Memproses file CSV 2GB secara sinkron di dalam HTTP POST handler API sebelum mengembalikan response 200 OK adalah praktik terbaik agar user langsung tahu hasilnya.",
       "isTrue": false,
       "explanation": "Salah! Proses sinkron pada file besar menyebabkan gateway timeout (504) dan memblokir worker/RAM API server. Gunakan Presigned URL + async background worker."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 321,
@@ -7216,7 +7536,8 @@
       "statement": "Menyimpan baris CSV yang gagal validasi beserta nomor baris dan pesan error ke quarantine/error report memungkinkan baris valid tetap terproses tanpa kehilangan jejak error.",
       "isTrue": true,
       "explanation": "Benar! User langsung mendapat laporan baris mana saja yang perlu diperbaiki tanpa mengulang seluruh file dari nol."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 322,
@@ -7238,7 +7559,8 @@
       "statement": "Jika worker import CSV crash di tengah jalan dan dijalankan ulang tanpa idempotency atau checkpointing, database berisiko berisi ratusan ribu baris duplikat.",
       "isTrue": true,
       "explanation": "Benar! Kombinasi unique key + `ON CONFLICT` dan batch checkpoint mencegah duplikasi saat retry."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 323,
@@ -7262,7 +7584,8 @@
       "statement": "Menyimpan seluruh ID dari file CSV 20GB ke dalam Python `set()` di RAM container 512MB adalah cara aman untuk deduplikasi.",
       "isTrue": false,
       "explanation": "Salah! Python `set()` untuk ratusan juta item memakan gigabyte RAM dan pasti OOM. Gunakan External Sort, DB staging table, atau DuckDB."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 324,
@@ -7286,7 +7609,8 @@
       "statement": "Menggunakan `stream.on('data', async (row) => await db.insert(row))` di Node.js secara otomatis menerapkan backpressure sehingga tidak mungkin OOM.",
       "isTrue": false,
       "explanation": "Salah! Event `data` tidak meng-await callback async sehingga ribuan Promise menumpuk di memori. Gunakan `for await (const row of stream)`."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 325,
@@ -7308,7 +7632,8 @@
       "statement": "Format CSV menyimpan metadata tipe data eksplisit (integer, boolean, date, string) di dalam header-nya secara standar.",
       "isTrue": false,
       "explanation": "Salah! CSV murni teks polos tanpa metadata tipe data — seluruh validasi dan konversi tipe harus didefinisikan eksplisit oleh parser/schema."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 326,
@@ -7332,7 +7657,8 @@
       "statement": "Menggunakan server-side database cursor yang langsung di-stream ke HTTP response memungkinkan export jutaan baris CSV tanpa memuat seluruh data ke RAM server.",
       "isTrue": true,
       "explanation": "Benar! Browser langsung menerima chunk demi chunk sambil memori server tetap kecil dan konstan."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 327,
@@ -7354,7 +7680,8 @@
       "statement": "Format CSV umumnya lebih hemat storage dan lebih cepat untuk query analitik skala terabyte dibandingkan format columnar seperti Apache Parquet.",
       "isTrue": false,
       "explanation": "Salah! Parquet jauh lebih kecil (kompresi columnar) dan 10–50x lebih cepat untuk analitik karena hanya membaca kolom yang diperlukan."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 328,
@@ -7378,7 +7705,8 @@
       "statement": "Format NDJSON / JSONL (1 objek JSON per baris) jauh lebih mudah di-stream tanpa OOM dibanding satu array JSON raksasa `[...]`.",
       "isTrue": true,
       "explanation": "Benar! NDJSON dapat dibaca dan diparsing baris demi baris dengan penggunaan memori konstan O(1)."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 329,
@@ -7405,7 +7733,8 @@
       "statement": "Resumable / Multipart Upload di GCS dan S3 memungkinkan file berukuran besar diunggah dalam potongan chunk sehingga jika jaringan putus di 80%, upload tidak perlu mengulang dari 0%.",
       "isTrue": true,
       "explanation": "Benar! Setiap chunk diunggah terpisah (bahkan paralel) lalu digabungkan saat semua bagian lengkap."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 330,
@@ -7427,7 +7756,8 @@
       "statement": "Memeriksa bahwa nama file diakhiri `.png` sudah cukup aman untuk menjamin file tersebut bukan script berbahaya.",
       "isTrue": false,
       "explanation": "Salah! Ekstensi file sangat mudah dipalsukan; periksa Magic Bytes (signature biner), batas ukuran, dan simpan dengan nama UUID acak di storage terisolasi."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 331,
@@ -7451,7 +7781,8 @@
       "statement": "Untuk membaca file `.csv.gz` berukuran 10GB setelah diekstrak, container worker wajib mengekstrak seluruh file ke disk lokal terlebih dahulu.",
       "isTrue": false,
       "explanation": "Salah! Dengan streaming gunzip (`gzip.open` / `zlib.createGunzip`), file terkompresi langsung didekompresi on-the-fly saat dibaca."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 332,
@@ -7473,7 +7804,8 @@
       "statement": "Meng-encode file biner menjadi Base64 di dalam payload JSON menambah ukuran data sekitar 33% dan membebani RAM saat parsing JSON.",
       "isTrue": true,
       "explanation": "Benar! Base64 menggunakan 4 karakter ASCII untuk merepresentasikan setiap 3 byte biner (+33% overhead)."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 333,
@@ -7495,7 +7827,8 @@
       "statement": "File `.xlsx` modern pada dasarnya adalah arsip ZIP yang berisi kumpulan file XML, sehingga membukanya tanpa mode streaming (`read_only`) bisa memakan RAM berkali-kali lipat dari ukuran filenya.",
       "isTrue": true,
       "explanation": "Benar! Mode `read_only=True` menggunakan streaming XML parser agar penggunaan memori tetap rendah."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 334,
@@ -7519,7 +7852,8 @@
       "statement": "TCP 3-Way Handshake terdiri dari urutan SYN → SYN-ACK → ACK dan memakan 1 Round-Trip Time (RTT) sebelum data dikirim.",
       "isTrue": true,
       "explanation": "Benar! Itulah sebabnya reuse koneksi (Keep-Alive) sangat penting untuk menjaga latency tetap rendah."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 335,
@@ -7546,7 +7880,8 @@
       "statement": "HTTP, gRPC, dan DNS berada di Layer 7 (Application Layer), sedangkan TCP dan UDP berada di Layer 4 (Transport Layer).",
       "isTrue": true,
       "explanation": "Benar! Memahami perbedaan L4 dan L7 adalah dasar desain Load Balancer dan debugging jaringan."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 336,
@@ -7568,7 +7903,8 @@
       "statement": "HTTPS menggunakan enkripsi asimetris (RSA/ECDHE) untuk mengenkripsi seluruh body HTTP request dan response karena asimetris paling cepat.",
       "isTrue": false,
       "explanation": "Salah! Enkripsi asimetris lambat dan hanya dipakai saat handshake untuk menyepakati symmetric session key; seluruh payload data dienkripsi secara simetris (mis. AES-GCM)."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 337,
@@ -7595,7 +7931,8 @@
       "statement": "Menurunkan DNS TTL menjadi 60 detik tepat 5 menit sebelum migrasi server langsung membuat semua ISP melupakan cache TTL 24 jam sebelumnya.",
       "isTrue": false,
       "explanation": "Salah! Resolver yang sudah meng-cache TTL 24 jam akan tetap memegang IP lama sampai 24 jam habis. TTL harus diturunkan minimal 24–48 jam sebelum migrasi."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 338,
@@ -7617,7 +7954,8 @@
       "statement": "Layer 4 Load Balancer dapat melakukan routing berdasarkan URL path seperti `/api/v1/orders` dan header HTTP `Authorization`.",
       "isTrue": false,
       "explanation": "Salah! L4 hanya melihat IP dan Port (TCP/UDP). Routing berdasarkan URL path, cookie, atau HTTP header adalah kemampuan Layer 7 Load Balancer."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 339,
@@ -7639,7 +7977,8 @@
       "statement": "Database produksi sebaiknya ditempatkan di Private Subnet tanpa Public IP agar tidak dapat diakses langsung dari internet publik.",
       "isTrue": true,
       "explanation": "Benar! Hanya aplikasi internal di dalam VPC yang boleh menghubungi port database melalui aturan Security Group."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 340,
@@ -7661,7 +8000,8 @@
       "statement": "gRPC menggunakan format serialisasi biner Protocol Buffers (Protobuf) di atas HTTP/2 sehingga umumnya lebih hemat bandwidth dan lebih cepat dibanding REST JSON.",
       "isTrue": true,
       "explanation": "Benar! Selain ukuran payload jauh lebih kecil, HTTP/2 multiplexing dan kontrak `.proto` membuat gRPC unggul untuk komunikasi antar-service."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 341,
@@ -7685,7 +8025,8 @@
       "statement": "Error `ECONNREFUSED` biasanya berarti firewall membuang paket diam-diam (DROP), sedangkan `ETIMEDOUT` berarti server langsung membalas dengan TCP RST.",
       "isTrue": false,
       "explanation": "Salah! Terbalik — `ECONNREFUSED` terjadi ketika server langsung menolak dengan TCP RST (tidak ada proses listen di port), sedangkan `ETIMEDOUT` terjadi saat paket di-DROP firewall atau server tidak merespons."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 342,
@@ -7710,7 +8051,8 @@
       "statement": "Klausa `HAVING` dieksekusi sebelum `GROUP BY` sehingga bisa dipakai menggantikan `WHERE` tanpa dampak performa.",
       "isTrue": false,
       "explanation": "Salah! `WHERE` dieksekusi sebelum `GROUP BY` untuk menyaring baris mentah, sedangkan `HAVING` dieksekusi sesudah `GROUP BY` untuk menyaring grup agregat."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 343,
@@ -7735,7 +8077,8 @@
       "statement": "`COUNT(email)` akan ikut menghitung baris yang kolom `email`-nya bernilai `NULL`.",
       "isTrue": false,
       "explanation": "Salah! `COUNT(kolom)` selalu mengabaikan nilai `NULL`. Hanya `COUNT(*)` yang menghitung seluruh baris termasuk yang berisi `NULL`."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 344,
@@ -7759,7 +8102,8 @@
       "statement": "`UNION ALL` umumnya lebih cepat daripada `UNION` karena tidak melakukan proses deduplikasi (sort/hash) pada baris gabungan.",
       "isTrue": true,
       "explanation": "Benar! `UNION` menjalankan langkah ekstra untuk menghilangkan duplikat, sementara `UNION ALL` langsung menggabungkan hasil."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 345,
@@ -7784,7 +8128,8 @@
       "statement": "Pada data gaji `(100, 100, 80)`, `RANK() OVER (ORDER BY salary DESC)` akan memberi peringkat `2` untuk gaji `80`.",
       "isTrue": false,
       "explanation": "Salah! `RANK()` memberi `1, 1, 3` (melompati peringkat 2). Untuk mendapatkan peringkat `2` pada `80`, gunakan `DENSE_RANK()`."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 346,
@@ -7809,7 +8154,8 @@
       "statement": "Di PostgreSQL, `ORDER BY salary DESC` secara default menempatkan nilai `NULL` di urutan paling awal (`NULLS FIRST`), sehingga bisa merusak query `LIMIT 1 OFFSET 1` jika tidak difilter.",
       "isTrue": true,
       "explanation": "Benar! Di PostgreSQL, `NULL` dianggap lebih besar dari nilai apa pun pada pengurutan, sehingga `ORDER BY salary DESC` meletakkan `NULL` di urutan pertama kecuali ditambah `WHERE salary IS NOT NULL` atau `NULLS LAST`."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 347,
@@ -7834,7 +8180,8 @@
       "statement": "Query `SELECT * FROM products WHERE id NOT IN (SELECT product_id FROM blacklisted)` akan mengembalikan 0 baris jika ada satu saja baris `product_id IS NULL` di tabel `blacklisted`.",
       "isTrue": true,
       "explanation": "Benar! Perbandingan `id != NULL` menghasilkan `UNKNOWN`, membuat seluruh kondisi `AND` gagal untuk setiap baris."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 348,
@@ -7859,7 +8206,8 @@
       "statement": "Menambahkan `WHERE o.status = 'paid'` pada query `customers LEFT JOIN orders o` tetap akan menampilkan pelanggan yang tidak memiliki order sama sekali.",
       "isTrue": false,
       "explanation": "Salah! Untuk pelanggan tanpa order, `o.status` bernilai `NULL`, sehingga `WHERE o.status = 'paid'` membuang mereka dan mengubahnya menjadi `INNER JOIN`."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 349,
@@ -7884,7 +8232,8 @@
       "statement": "Ekspresi `total / NULLIF(count, 0)` akan mencegah error division-by-zero dengan mengembalikan `NULL` ketika `count` bernilai `0`.",
       "isTrue": true,
       "explanation": "Benar! `NULLIF(0, 0)` menghasilkan `NULL`, dan pembagian dengan `NULL` di SQL menghasilkan `NULL` tanpa crash."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 350,
@@ -7908,7 +8257,8 @@
       "statement": "CTE (`WITH`) tidak dapat digunakan untuk query hierarki seperti struktur pohon kategori atau org-chart.",
       "isTrue": false,
       "explanation": "Salah! `WITH RECURSIVE` justru adalah cara standar di SQL untuk menelusuri struktur pohon/graf seperti kategori bertingkat atau hierarki manajer."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 351,
@@ -7933,7 +8283,8 @@
       "statement": "`LAG(revenue) OVER (ORDER BY month)` memungkinkan perbandingan dengan bulan sebelumnya tanpa melakukan self-join tabel.",
       "isTrue": true,
       "explanation": "Benar! Window function `LAG()` dan `LEAD()` memindai partisi secara terurut dalam satu pass."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 352,
@@ -7957,7 +8308,8 @@
       "statement": "Secara default, `SUM(amount) OVER (ORDER BY created_date)` menggunakan frame `RANGE`, sehingga baris dengan `created_date` yang sama akan memiliki nilai kumulatif identik.",
       "isTrue": true,
       "explanation": "Benar! Jika ingin akumulasi bertambah satu per satu per baris meski tanggalnya sama, gunakan `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 353,
@@ -7982,7 +8334,8 @@
       "statement": "Composite B-Tree index pada `(user_id, created_at)` sama efektifnya untuk mempercepat query yang hanya memfilter `WHERE created_at >= '2026-01-01'` tanpa `user_id`.",
       "isTrue": false,
       "explanation": "Salah! Karena melanggar aturan Leftmost Prefix, B-Tree yang diurutkan berdasarkan `user_id` dulu tidak bisa melakukan seek langsung pada `created_at` saja."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 354,
@@ -8007,7 +8360,8 @@
       "statement": "Menulis `WHERE DATE(created_at) = '2026-01-01'` tetap dapat memanfaatkan B-Tree index standar pada kolom `created_at` tanpa masalah.",
       "isTrue": false,
       "explanation": "Salah! Membungkus kolom dengan fungsi (`DATE(...)`) membuat predikat tidak sargable sehingga B-Tree index standar pada `created_at` biasanya diabaikan."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 355,
@@ -8032,7 +8386,8 @@
       "statement": "Covering Index memungkinkan database menjalankan Index-Only Scan sehingga tidak perlu mengambil baris dari tabel utama (heap).",
       "isTrue": true,
       "explanation": "Benar! Selama semua kolom yang diminta `SELECT`/`WHERE` ada di dalam index (dan visibility map PostgreSQL bersih), heap fetch bisa dihindari."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 356,
@@ -8057,7 +8412,8 @@
       "statement": "Pola `SELECT` dulu lalu `INSERT` di kode aplikasi sama amannya terhadap race condition dibandingkan `INSERT ... ON CONFLICT`.",
       "isTrue": false,
       "explanation": "Salah! Dua request paralel bisa sama-sama lolos `SELECT` lalu bertabrakan saat `INSERT`. Gunakan `INSERT ... ON CONFLICT` agar atomik."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 357,
@@ -8082,7 +8438,8 @@
       "statement": "Menggunakan URL ber-hash (seperti `bundle.8f2a1c.js`) dengan `Cache-Control: immutable` lebih aman dan cepat daripada mengandalkan manual cache purge di CDN.",
       "isTrue": true,
       "explanation": "Benar! Setiap build baru menghasilkan nama file baru sehingga cache lama otomatis tidak terpakai tanpa risiko race condition atau delay propagasi purge."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 358,
@@ -8104,7 +8461,8 @@
       "statement": "High Availability (HA) dan Fault Tolerance adalah dua istilah yang artinya 100% sama: keduanya menjamin nol milidetik gangguan saat terjadi kegagalan hardware.",
       "isTrue": false,
       "explanation": "Salah! HA mengizinkan gangguan sangat singkat saat failover (mis. beberapa detik dalam target 99.9%), sedangkan Fault Tolerance dirancang agar layanan terus berjalan tanpa gangguan."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 359,
@@ -8126,7 +8484,8 @@
       "statement": "Pada Kubernetes, mekanisme `Service` dan CoreDNS merupakan contoh umum dari Server-Side Service Discovery.",
       "isTrue": true,
       "explanation": "Benar! Pod pemanggil cukup mengakses nama DNS Service (mis. `http://payment-svc`), lalu kube-proxy/IPVS meneruskan trafik ke pod backend yang sehat."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 360,
@@ -8149,7 +8508,8 @@
       "statement": "Cluster 2 node sangat ideal untuk automatic failover karena mudah mencapai mayoritas (quorum) tanpa risiko Split-Brain.",
       "isTrue": false,
       "explanation": "Salah! Cluster 2 node tidak punya mayoritas jika jaringan terputus (1 vs 1). Automatic failover membutuhkan minimal 3 node (atau 2 node + 1 arbiter/witness)."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 361,
@@ -8174,7 +8534,8 @@
       "statement": "Graceful Degradation berarti mematikan seluruh aplikasi dengan halaman maintenance 503 segera setelah satu microservice non-kritikal mengalami timeout.",
       "isTrue": false,
       "explanation": "Salah! Justru sebaliknya: Graceful Degradation menjaga fitur inti tetap berjalan dengan mematikan atau memberi fallback pada fitur yang sedang bermasalah."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 362,
@@ -8198,7 +8559,8 @@
       "statement": "RPO (Recovery Point Objective) mengukur berapa lama waktu maksimal yang dibutuhkan untuk mengembalikan sistem agar online kembali.",
       "isTrue": false,
       "explanation": "Salah! Waktu pemulihan downtime adalah **RTO** (Recovery Time Objective), sedangkan **RPO** mengukur seberapa banyak data (dalam rentang waktu) yang boleh hilang."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 363,
@@ -8221,7 +8583,8 @@
       "statement": "Model BASE menjamin setiap pembacaan di seluruh node global selalu melihat data terbaru secara instan pada milidetik yang sama setelah write.",
       "isTrue": false,
       "explanation": "Salah! Huruf E pada BASE berarti **Eventual Consistency** — node akan konvergen ke nilai yang sama dalam waktu singkat, bukan selalu instan di setiap bacaan."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 364,
@@ -8244,7 +8607,8 @@
       "statement": "Memcached mendukung struktur data bawaan seperti Sorted Sets, Streams, dan disk persistence (AOF/RDB) seperti Redis.",
       "isTrue": false,
       "explanation": "Salah! Fitur-fitur tersebut adalah keunggulan **Redis**. Memcached hanya menyimpan key-value sederhana di RAM tanpa disk persistence bawaan."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 365,
@@ -8268,7 +8632,8 @@
       "statement": "Archive/Glacier storage memiliki biaya penyimpanan per GB paling murah, tetapi biaya dan waktu pengambilan data (retrieval) jauh lebih tinggi dibanding Standard/Hot storage.",
       "isTrue": true,
       "explanation": "Benar! Oleh karena itu Archive storage hanya cocok untuk data kepatuhan/audit/backup lama yang sangat jarang dibaca."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 366,
@@ -8291,7 +8656,8 @@
       "statement": "Bloom Filter dapat menghasilkan *false negative* (mengatakan suatu elemen tidak ada padahal sebenarnya sudah dimasukkan).",
       "isTrue": false,
       "explanation": "Salah! Bloom Filter menjamin **zero false negatives** (kalau jawab tidak ada, 100% pasti tidak ada). Yang mungkin terjadi adalah *false positive* (mengira ada padahal belum)."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 367,
@@ -8314,7 +8680,8 @@
       "statement": "Object Storage seperti Amazon S3 sangat cocok dijadikan disk langsung untuk menjalankan database transaksi OLTP seperti PostgreSQL karena mendukung random byte-level write ber-latency mikrodetik.",
       "isTrue": false,
       "explanation": "Salah! Object Storage diakses lewat HTTP dan mengganti objek secara utuh (bukan random byte-level write). Database OLTP membutuhkan Block Storage (EBS/NVMe)."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 368,
@@ -8337,7 +8704,8 @@
       "statement": "Salah satu manfaat utama Service Mesh adalah menyediakan enkripsi mTLS, retry, dan observabilitas antar-service di level proxy tanpa perlu menulis ulang library tersebut di tiap bahasa pemrograman.",
       "isTrue": true,
       "explanation": "Benar! Sidecar proxy (seperti Envoy) mencegat trafik jaringan masuk/keluar sehingga kebijakan keamanan dan resiliensi berlaku seragam."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 369,
@@ -8360,7 +8728,8 @@
       "statement": "Pada sistem feed sosial media, murni menggunakan Fan-out on Write untuk akun selebriti dengan jutaan follower dapat menyebabkan lonjakan write masif (Celebrity Problem).",
       "isTrue": true,
       "explanation": "Benar! Satu post dari akun berjuta-juta follower akan memicu jutaan operasi tulis serentak, sehingga sistem besar memakai pendekatan hybrid."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 370,
@@ -8386,7 +8755,8 @@
       "statement": "Jika sebuah endpoint API sudah mengecek validitas token JWT, maka endpoint tersebut otomatis aman dari kerentanan BOLA/IDOR.",
       "isTrue": false,
       "explanation": "Salah! JWT hanya membuktikan identitas (*Authentication*), bukan apakah user tersebut berhak mengakses objek ID tertentu (*Authorization*)."
-    }
+    },
+    "priority": "must-know"
   },
   {
     "id": 371,
@@ -8409,7 +8779,8 @@
       "statement": "Membuat timeout heartbeat super pendek (mis. 50ms) selalu lebih baik karena kegagalan langsung terdeteksi tanpa efek samping.",
       "isTrue": false,
       "explanation": "Salah! Timeout terlalu pendek memicu false positive saat terjadi GC pause atau lonjakan latency jaringan sementara, yang justru memicu failover berantai."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 372,
@@ -8433,7 +8804,8 @@
       "statement": "Soak Testing (Endurance Testing) bertujuan menjalankan beban stabil dalam durasi panjang untuk mendeteksi masalah seperti memory leak atau kelelahan resource.",
       "isTrue": true,
       "explanation": "Benar! Banyak bug kebocoran memori atau file descriptor tidak muncul di uji 5 menit, tetapi baru terlihat setelah berjalan beberapa jam."
-    }
+    },
+    "priority": "extended"
   },
   {
     "id": 373,
@@ -8457,6 +8829,7 @@
       "statement": "Jika sebuah layanan memiliki SLO ketersediaan 99.9% dalam 30 hari, maka Error Budget-nya sekitar 43 menit downtime dalam sebulan.",
       "isTrue": true,
       "explanation": "Benar! 0.1% dari 30 hari (43.200 menit) adalah 43,2 menit. Selama gangguan di bawah angka tersebut, SLO masih terpenuhi."
-    }
+    },
+    "priority": "must-know"
   }
 ]

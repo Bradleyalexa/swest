@@ -1,6 +1,11 @@
 import rawData from "@/data/knowledge.json";
 import { CATEGORIES, CATEGORY_MAP, CLUSTERS, CLUSTER_MAP } from "@/data/categories";
-import { EngineerLevel, KnowledgeItem } from "@/data/types";
+import {
+  CardPriority,
+  EngineerLevel,
+  KnowledgeItem,
+  LevelTier,
+} from "@/data/types";
 
 export const KNOWLEDGE_ITEMS: KnowledgeItem[] = rawData as KnowledgeItem[];
 export const STANDARD_ITEMS: KnowledgeItem[] = KNOWLEDGE_ITEMS.filter(
@@ -9,6 +14,47 @@ export const STANDARD_ITEMS: KnowledgeItem[] = KNOWLEDGE_ITEMS.filter(
 export const ADVANCED_ITEMS: KnowledgeItem[] = KNOWLEDGE_ITEMS.filter(
   (item) => item.level === "Advanced"
 );
+
+export const LEVEL_TIERS: {
+  id: LevelTier;
+  label: string;
+  shortLabel: string;
+  description: string;
+}[] = [
+  {
+    id: "junior",
+    label: "Junior",
+    shortLabel: "Junior",
+    description: "Fundamental wajib & pengenalan konsep inti SWE.",
+  },
+  {
+    id: "intermediate",
+    label: "Intermediate",
+    shortLabel: "Intermediate",
+    description: "Konsep Mid-level produksi, SQL, API, caching, dan reliability.",
+  },
+  {
+    id: "advanced",
+    label: "Advance / Senior",
+    shortLabel: "Advance / Senior",
+    description: "System design skala besar, distributed systems, dan deep internals.",
+  },
+];
+
+export function getLevelTier(level: EngineerLevel): LevelTier {
+  if (level === "Junior") return "junior";
+  if (level === "Mid") return "intermediate";
+  return "advanced";
+}
+
+export function getCardPriority(item: KnowledgeItem): CardPriority {
+  if (item.priority === "must-know" || item.priority === "extended") {
+    return item.priority;
+  }
+  return item.level === "Advanced" || item.level === "Staff"
+    ? "extended"
+    : "must-know";
+}
 
 export { CATEGORIES, CATEGORY_MAP, CLUSTERS, CLUSTER_MAP };
 
