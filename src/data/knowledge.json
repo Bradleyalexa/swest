@@ -7686,5 +7686,377 @@
       "isTrue": false,
       "explanation": "Salah! Terbalik — `ECONNREFUSED` terjadi ketika server langsung menolak dengan TCP RST (tidak ada proses listen di port), sedangkan `ETIMEDOUT` terjadi saat paket di-DROP firewall atau server tidak merespons."
     }
+  },
+  {
+    "id": 342,
+    "part": 5,
+    "categoryId": "database-sql",
+    "level": "Junior",
+    "question": "Apa perbedaan klausa `WHERE` dan `HAVING` pada query SQL?",
+    "shortAnswer": "`WHERE` menyaring baris mentah SEBELUM `GROUP BY` (tidak boleh memakai fungsi agregat seperti `SUM`/`COUNT`); `HAVING` menyaring grup hasil agregasi SETELAH `GROUP BY`.",
+    "answer": "Urutan eksekusi logis SQL adalah `FROM` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `ORDER BY`. Karena `WHERE` berjalan lebih dulu, memfilter baris yang tidak perlu di `WHERE` juga membuat `GROUP BY` jauh lebih cepat dan hemat memori.",
+    "codeSnippet": "SELECT category, SUM(amount) AS total\nFROM sales\nWHERE status = 'completed'   -- filter baris mentah dulu\nGROUP BY category\nHAVING SUM(amount) >= 1000;  -- filter hasil agregasi grup",
+    "codeLang": "sql",
+    "analogy": "`WHERE` seperti menyortir buah busuk sebelum dimasukkan ke keranjang; `HAVING` seperti memilih keranjang mana saja yang berat totalnya minimal 5 kg.",
+    "keyTakeaway": "Filter kolom biasa → `WHERE`; filter hasil agregat (`SUM`, `COUNT`, `AVG`) → `HAVING`.",
+    "tags": [
+      "sql",
+      "group-by",
+      "having",
+      "where"
+    ],
+    "source": "curated-sql-enrichment",
+    "trivia": {
+      "statement": "Klausa `HAVING` dieksekusi sebelum `GROUP BY` sehingga bisa dipakai menggantikan `WHERE` tanpa dampak performa.",
+      "isTrue": false,
+      "explanation": "Salah! `WHERE` dieksekusi sebelum `GROUP BY` untuk menyaring baris mentah, sedangkan `HAVING` dieksekusi sesudah `GROUP BY` untuk menyaring grup agregat."
+    }
+  },
+  {
+    "id": 343,
+    "part": 5,
+    "categoryId": "database-sql",
+    "level": "Junior",
+    "question": "Apa perbedaan `COUNT(*)`, `COUNT(kolom)`, dan `COUNT(DISTINCT kolom)`?",
+    "shortAnswer": "`COUNT(*)` menghitung semua baris termasuk yang `NULL`; `COUNT(kolom)` hanya menghitung baris di mana kolom tersebut TIDAK `NULL`; `COUNT(DISTINCT kolom)` hanya menghitung nilai unik non-`NULL`.",
+    "answer": "Ini sering menjebak saat `LEFT JOIN`: jika kamu menulis `COUNT(*)` pada tabel hasil `LEFT JOIN`, pelanggan yang tidak punya order tetap terhitung `1` karena baris kirinya ada. Gunakan `COUNT(o.id)` agar pelanggan tanpa order terhitung `0`.",
+    "codeSnippet": "SELECT\n  c.id,\n  COUNT(*) AS rows_joined,       -- jebakan: 1 walau tanpa order!\n  COUNT(o.id) AS total_orders,   -- benar: 0 jika tanpa order\n  COUNT(DISTINCT o.product_id) AS unique_products\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id;",
+    "codeLang": "sql",
+    "analogy": "`COUNT(*)` menghitung jumlah kursi yang terisi orang; `COUNT(topi)` menghitung orang yang memakai topi; `COUNT(DISTINCT warna_topi)` menghitung variasi warna topinya.",
+    "keyTakeaway": "Pada `LEFT JOIN`, selalu pakai `COUNT(tabel_kanan.id)`, bukan `COUNT(*)`, agar data tanpa pasangan terhitung `0`.",
+    "tags": [
+      "sql",
+      "count",
+      "null",
+      "left-join"
+    ],
+    "source": "curated-sql-enrichment",
+    "trivia": {
+      "statement": "`COUNT(email)` akan ikut menghitung baris yang kolom `email`-nya bernilai `NULL`.",
+      "isTrue": false,
+      "explanation": "Salah! `COUNT(kolom)` selalu mengabaikan nilai `NULL`. Hanya `COUNT(*)` yang menghitung seluruh baris termasuk yang berisi `NULL`."
+    }
+  },
+  {
+    "id": 344,
+    "part": 5,
+    "categoryId": "database-sql",
+    "level": "Junior",
+    "question": "Apa perbedaan `UNION` dan `UNION ALL`, dan mana yang lebih cepat?",
+    "shortAnswer": "`UNION` menggabungkan hasil dua query sekaligus menghapus baris duplikat (butuh sort/hash tambahan); `UNION ALL` langsung menggabungkan semua baris apa adanya sehingga jauh lebih cepat.",
+    "answer": "Di produksi, biasakan memakai `UNION ALL` sebagai default kecuali kamu benar-benar butuh deduplikasi. `UNION` memaksa database melakukan operasi `DISTINCT` (sort/hash) di seluruh hasil gabungan yang bisa mahal di tabel besar.",
+    "codeSnippet": "-- Lebih cepat jika kedua sumber memang tidak mungkin duplikat:\nSELECT id, created_at FROM orders_2025\nUNION ALL\nSELECT id, created_at FROM orders_2026;",
+    "codeLang": "sql",
+    "analogy": "`UNION ALL` seperti menumpuk dua map dokumen langsung jadi satu; `UNION` seperti membaca semua lembar lalu membuang fotokopi yang sama persis.",
+    "keyTakeaway": "Gunakan `UNION ALL` secara default untuk performa maksimal; pakai `UNION` hanya jika deduplikasi memang diperlukan.",
+    "tags": [
+      "sql",
+      "union",
+      "performance"
+    ],
+    "source": "curated-sql-enrichment",
+    "trivia": {
+      "statement": "`UNION ALL` umumnya lebih cepat daripada `UNION` karena tidak melakukan proses deduplikasi (sort/hash) pada baris gabungan.",
+      "isTrue": true,
+      "explanation": "Benar! `UNION` menjalankan langkah ekstra untuk menghilangkan duplikat, sementara `UNION ALL` langsung menggabungkan hasil."
+    }
+  },
+  {
+    "id": 345,
+    "part": 5,
+    "categoryId": "database-sql",
+    "level": "Mid",
+    "question": "Apa perbedaan `ROW_NUMBER()`, `RANK()`, dan `DENSE_RANK()` saat ada nilai seri (tie)?",
+    "shortAnswer": "Untuk nilai `(100, 100, 80)`: `ROW_NUMBER()` memberi `1, 2, 3`; `RANK()` memberi `1, 1, 3` (melompati 2); `DENSE_RANK()` memberi `1, 1, 2` (tanpa lompatan peringkat).",
+    "answer": "Pemilihan ketiganya krusial di interview SQL: pakai `ROW_NUMBER()` saat ingin **tepat 1 baris** per grup (deduplikasi record terbaru), dan pakai `DENSE_RANK()` saat mencari **nilai unik peringkat ke-N** (misalnya Second Highest Salary atau Top-3 gaji per departemen).",
+    "codeSnippet": "SELECT\n  name, salary,\n  ROW_NUMBER() OVER (ORDER BY salary DESC) AS rn,       -- 1, 2, 3\n  RANK()       OVER (ORDER BY salary DESC) AS rnk,      -- 1, 1, 3\n  DENSE_RANK() OVER (ORDER BY salary DESC) AS dense_rnk -- 1, 1, 2\nFROM employees\nWHERE salary IS NOT NULL;",
+    "codeLang": "sql",
+    "analogy": "Jika dua pelari finis bareng juara 1: `RANK()` membuat pelari berikutnya juara 3 (ada celah); `DENSE_RANK()` membuatnya juara 2 (rapat); `ROW_NUMBER()` tetap menomori tiket urut 1, 2, 3.",
+    "keyTakeaway": "Deduplikasi 1 baris/grup → `ROW_NUMBER()`; peringkat nilai unik ke-N (termasuk ties) → `DENSE_RANK()`.",
+    "tags": [
+      "sql",
+      "window-functions",
+      "dense-rank",
+      "interview"
+    ],
+    "source": "curated-sql-enrichment",
+    "trivia": {
+      "statement": "Pada data gaji `(100, 100, 80)`, `RANK() OVER (ORDER BY salary DESC)` akan memberi peringkat `2` untuk gaji `80`.",
+      "isTrue": false,
+      "explanation": "Salah! `RANK()` memberi `1, 1, 3` (melompati peringkat 2). Untuk mendapatkan peringkat `2` pada `80`, gunakan `DENSE_RANK()`."
+    }
+  },
+  {
+    "id": 346,
+    "part": 5,
+    "categoryId": "database-sql",
+    "level": "Mid",
+    "question": "Apa saja edge case utama saat mencari Second Highest Salary di SQL?",
+    "shortAnswer": "4 jebakan utama: (1) duplikat di puncak `(100,100,80)` menjebak `ROW_NUMBER`/`RANK`/`LIMIT OFFSET` tanpa `DISTINCT`, (2) kurang dari 2 gaji unik harus tetap 1 baris `NULL` (bukan 0 baris), (3) `NULL` di `salary` (di Postgres `DESC` default `NULLS FIRST`), dan (4) seri di posisi ke-2 jika butuh daftar karyawan.",
+    "answer": "Untuk 1 angka skalar paling portable lintas DB, gunakan `SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees)`. Untuk menampilkan semua karyawan di peringkat ke-2 (termasuk yang seri) atau memperluas ke peringkat ke-N / per departemen, gunakan CTE + `DENSE_RANK()` dengan `WHERE salary IS NOT NULL`.",
+    "codeSnippet": "-- Paling aman & portable untuk 1 angka gaji (otomatis NULL jika tidak ada):\nSELECT MAX(salary) AS second_highest_salary\nFROM employees\nWHERE salary < (SELECT MAX(salary) FROM employees);",
+    "codeLang": "sql",
+    "analogy": "Mencari juara 2 tidak cukup asal ambil orang urutan ke-2 di antrean—kalau juara 1 ada dua orang atau ada kertas kosong (`NULL`) di tumpukan paling atas, kamu bisa salah ambil.",
+    "keyTakeaway": "Untuk skalar: `MAX(salary) WHERE salary < (SELECT MAX(salary))`; untuk daftar karyawan/per-dept: `DENSE_RANK()` + `WHERE salary IS NOT NULL`.",
+    "tags": [
+      "sql",
+      "second-highest-salary",
+      "edge-cases",
+      "interview"
+    ],
+    "source": "curated-sql-enrichment",
+    "trivia": {
+      "statement": "Di PostgreSQL, `ORDER BY salary DESC` secara default menempatkan nilai `NULL` di urutan paling awal (`NULLS FIRST`), sehingga bisa merusak query `LIMIT 1 OFFSET 1` jika tidak difilter.",
+      "isTrue": true,
+      "explanation": "Benar! Di PostgreSQL, `NULL` dianggap lebih besar dari nilai apa pun pada pengurutan, sehingga `ORDER BY salary DESC` meletakkan `NULL` di urutan pertama kecuali ditambah `WHERE salary IS NOT NULL` atau `NULLS LAST`."
+    }
+  },
+  {
+    "id": 347,
+    "part": 5,
+    "categoryId": "database-sql",
+    "level": "Mid",
+    "question": "Mengapa `NOT IN (subquery)` sangat berbahaya jika subquery bisa mengandung `NULL`?",
+    "shortAnswer": "Karena logika 3-nilai SQL (TRUE, FALSE, UNKNOWN): `x NOT IN (2, NULL)` dievaluasi sebagai `x != 2 AND x != NULL`, yang selalu `UNKNOWN`, sehingga seluruh query diam-diam mengembalikan **0 baris**.",
+    "answer": "Ini adalah salah satu bug produksi paling halus di SQL karena tidak menghasilkan error apa pun. Solusi paling aman adalah selalu mengganti `NOT IN` dengan `NOT EXISTS` atau `LEFT JOIN ... WHERE right.id IS NULL`.",
+    "codeSnippet": "-- BAHAYA jika blacklisted.product_id punya 1 saja nilai NULL:\n-- SELECT * FROM products WHERE id NOT IN (SELECT product_id FROM blacklisted);\n\n-- AMAN (kebal NULL):\nSELECT p.* FROM products p\nWHERE NOT EXISTS (\n  SELECT 1 FROM blacklisted b WHERE b.product_id = p.id\n);",
+    "codeLang": "sql",
+    "analogy": "Jika ditanya 'apakah kamu bukan Andi dan bukan [orang tak dikenal]?', kamu tidak bisa menjawab pasti 'ya' karena orang tak dikenal itu bisa saja kamu sendiri.",
+    "keyTakeaway": "Selalu pilih `NOT EXISTS` atau `LEFT JOIN ... IS NULL` daripada `NOT IN (subquery)` untuk anti-join.",
+    "tags": [
+      "sql",
+      "null",
+      "not-exists",
+      "edge-cases"
+    ],
+    "source": "curated-sql-enrichment",
+    "trivia": {
+      "statement": "Query `SELECT * FROM products WHERE id NOT IN (SELECT product_id FROM blacklisted)` akan mengembalikan 0 baris jika ada satu saja baris `product_id IS NULL` di tabel `blacklisted`.",
+      "isTrue": true,
+      "explanation": "Benar! Perbandingan `id != NULL` menghasilkan `UNKNOWN`, membuat seluruh kondisi `AND` gagal untuk setiap baris."
+    }
+  },
+  {
+    "id": 348,
+    "part": 5,
+    "categoryId": "database-sql",
+    "level": "Mid",
+    "question": "Apa bedanya menaruh filter tabel kanan di klausa `ON` vs klausa `WHERE` pada `LEFT JOIN`?",
+    "shortAnswer": "Filter tabel kanan di `ON` dievaluasi saat proses join sehingga baris tabel kiri yang tidak cocok tetap dipertahankan (`NULL` di kanan). Jika ditaruh di `WHERE`, baris dengan `NULL` di kanan terbuang dan `LEFT JOIN` berubah menjadi `INNER JOIN`.",
+    "answer": "Contoh klasik: menghitung total belanja `'paid'` untuk semua pelanggan (termasuk yang belum pernah bayar → tampil `0`). Taruh `AND o.status = 'paid'` di klausa `ON`, lalu bungkus `COALESCE(SUM(o.amount), 0)`.",
+    "codeSnippet": "SELECT c.name, COALESCE(SUM(o.amount), 0) AS total_paid\nFROM customers c\nLEFT JOIN orders o\n  ON o.customer_id = c.id AND o.status = 'paid' -- BENAR di ON\nGROUP BY c.id, c.name;",
+    "codeLang": "sql",
+    "analogy": "Menaruh syarat di `ON` seperti menyuruh tamu tetap duduk meski makanannya habis; menaruhnya di `WHERE` seperti mengusir semua tamu yang piringnya kosong.",
+    "keyTakeaway": "Pada `LEFT JOIN`, filter opsional untuk tabel kanan ditaruh di `ON`, bukan di `WHERE`.",
+    "tags": [
+      "sql",
+      "left-join",
+      "coalesce",
+      "edge-cases"
+    ],
+    "source": "curated-sql-enrichment",
+    "trivia": {
+      "statement": "Menambahkan `WHERE o.status = 'paid'` pada query `customers LEFT JOIN orders o` tetap akan menampilkan pelanggan yang tidak memiliki order sama sekali.",
+      "isTrue": false,
+      "explanation": "Salah! Untuk pelanggan tanpa order, `o.status` bernilai `NULL`, sehingga `WHERE o.status = 'paid'` membuang mereka dan mengubahnya menjadi `INNER JOIN`."
+    }
+  },
+  {
+    "id": 349,
+    "part": 5,
+    "categoryId": "database-sql",
+    "level": "Mid",
+    "question": "Bagaimana kegunaan `COALESCE()` dan `NULLIF()` untuk mencegah error atau data `NULL`?",
+    "shortAnswer": "`COALESCE(a, b, 0)` mengembalikan nilai pertama yang bukan `NULL`; `NULLIF(a, b)` mengembalikan `NULL` jika `a = b`—sangat berguna untuk mencegah error *division by zero* (`x / NULLIF(y, 0)`).",
+    "answer": "Hati-hati memakai `COALESCE(..., 0)` secara sembarangan: untuk laporan total belanja `0` itu masuk akal, tetapi untuk metrik seperti 'gaji tertinggi ke-2' atau 'rata-rata', mengubah `NULL` menjadi `0` bisa mengacaukan makna antara 'tidak ada data' dan 'nilainya nol'.",
+    "codeSnippet": "-- Cegah division by zero dengan elegan:\nSELECT\n  paid_orders * 100.0 / NULLIF(total_orders, 0) AS conversion_pct,\n  COALESCE(discount, 0) AS effective_discount\nFROM daily_stats;",
+    "codeLang": "sql",
+    "analogy": "`COALESCE` adalah ban serep saat nilai utama kosong; `NULLIF(y, 0)` adalah sekring pengaman sebelum membagi dengan nol.",
+    "keyTakeaway": "Gunakan `x / NULLIF(y, 0)` untuk menghindari division-by-zero; gunakan `COALESCE` hanya jika nilai fallback tidak mengaburkan arti data.",
+    "tags": [
+      "sql",
+      "coalesce",
+      "nullif",
+      "null"
+    ],
+    "source": "curated-sql-enrichment",
+    "trivia": {
+      "statement": "Ekspresi `total / NULLIF(count, 0)` akan mencegah error division-by-zero dengan mengembalikan `NULL` ketika `count` bernilai `0`.",
+      "isTrue": true,
+      "explanation": "Benar! `NULLIF(0, 0)` menghasilkan `NULL`, dan pembagian dengan `NULL` di SQL menghasilkan `NULL` tanpa crash."
+    }
+  },
+  {
+    "id": 350,
+    "part": 5,
+    "categoryId": "database-sql",
+    "level": "Mid",
+    "question": "Apa itu CTE (`WITH`), dan kapan lebih baik daripada nested subquery?",
+    "shortAnswer": "CTE (Common Table Expression) adalah tabel hasil sementara bernama yang didefinisikan dengan `WITH` agar query kompleks terbaca top-down langkah demi langkah, mudah di-debug, dan bisa dipakai untuk query rekursif (`WITH RECURSIVE`).",
+    "answer": "Di PostgreSQL modern (12+), CTE yang hanya direferensikan sekali biasanya di-*inline* otomatis oleh planner sehingga performanya setara dengan subquery, namun keterbacaannya jauh lebih baik saat memisahkan tahap deduplikasi, agregasi, dan ranking.",
+    "codeSnippet": "WITH daily AS (\n  SELECT order_date, SUM(amount) AS rev\n  FROM orders\n  GROUP BY order_date\n)\nSELECT order_date, rev, SUM(rev) OVER (ORDER BY order_date) AS running_total\nFROM daily;",
+    "codeLang": "sql",
+    "analogy": "Nested subquery seperti membaca kalimat berkurung di dalam kurung dari tengah ke luar; CTE seperti resep langkah 1 → langkah 2 → langkah 3.",
+    "keyTakeaway": "Gunakan CTE untuk memecah query analitik/window function menjadi langkah-langkah yang jelas dan mudah direview.",
+    "tags": [
+      "sql",
+      "cte",
+      "readability"
+    ],
+    "source": "curated-sql-enrichment",
+    "trivia": {
+      "statement": "CTE (`WITH`) tidak dapat digunakan untuk query hierarki seperti struktur pohon kategori atau org-chart.",
+      "isTrue": false,
+      "explanation": "Salah! `WITH RECURSIVE` justru adalah cara standar di SQL untuk menelusuri struktur pohon/graf seperti kategori bertingkat atau hierarki manajer."
+    }
+  },
+  {
+    "id": 351,
+    "part": 5,
+    "categoryId": "database-sql",
+    "level": "Mid",
+    "question": "Bagaimana `LAG()` dan `LEAD()` mempermudah analisis perbandingan antar-baris (MoM/YoY/Streak)?",
+    "shortAnswer": "`LAG(col, n)` mengambil nilai kolom dari `n` baris sebelumnya dalam partisi terurut; `LEAD(col, n)` mengambil dari `n` baris sesudahnya—tanpa perlu self-join yang mahal.",
+    "answer": "Sangat berguna untuk menghitung pertumbuhan harian/bulanan (`revenue - LAG(revenue)`), durasi antar-event user (sessionization), dan mendeteksi streak berurutan. Baris pertama pada `LAG` (dan terakhir pada `LEAD`) otomatis bernilai `NULL` kecuali diberi parameter default ke-3.",
+    "codeSnippet": "SELECT\n  month,\n  revenue,\n  revenue - LAG(revenue) OVER (ORDER BY month) AS mom_diff\nFROM monthly_revenue;",
+    "codeLang": "sql",
+    "analogy": "Seperti melihat kaca spion (`LAG`) untuk membandingkan posisi mobil saat ini dengan posisi 1 menit lalu, tanpa harus memutar balik.",
+    "keyTakeaway": "Setiap kali soal meminta perbandingan dengan baris sebelumnya/berikutnya, langsung pikirkan `LAG()` / `LEAD()` sebelum self-join.",
+    "tags": [
+      "sql",
+      "window-functions",
+      "lag",
+      "lead"
+    ],
+    "source": "curated-sql-enrichment",
+    "trivia": {
+      "statement": "`LAG(revenue) OVER (ORDER BY month)` memungkinkan perbandingan dengan bulan sebelumnya tanpa melakukan self-join tabel.",
+      "isTrue": true,
+      "explanation": "Benar! Window function `LAG()` dan `LEAD()` memindai partisi secara terurut dalam satu pass."
+    }
+  },
+  {
+    "id": 352,
+    "part": 5,
+    "categoryId": "database-sql",
+    "level": "Senior",
+    "question": "Apa perbedaan `ROWS BETWEEN` vs `RANGE BETWEEN` pada Window Frame SQL?",
+    "shortAnswer": "`ROWS` menghitung batas berdasarkan **jumlah baris fisik**; `RANGE` menghitung berdasarkan **nilai kolom `ORDER BY`** (sehingga baris dengan nilai `ORDER BY` yang sama/seri akan dijumlahkan sekaligus).",
+    "answer": "Default SQL untuk `SUM(x) OVER (ORDER BY dt)` adalah `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. Jika ada 2 transaksi di tanggal `dt` yang sama, `RANGE` menjumlahkan keduanya sekaligus di baris pertama, sedangkan `ROWS` menjumlahkannya satu per satu per baris. Selalu tuliskan `ROWS BETWEEN` secara eksplisit saat butuh moving average 7 baris atau running total per baris.",
+    "codeSnippet": "-- Moving average tepat 3 baris terakhir (eksplisit ROWS):\nSELECT\n  order_date,\n  AVG(rev) OVER (\n    ORDER BY order_date\n    ROWS BETWEEN 2 PRECEDING AND CURRENT ROW\n  ) AS ma_3d\nFROM daily_revenue;",
+    "codeLang": "sql",
+    "analogy": "`ROWS` = ambil 3 orang di belakangmu dalam antrean; `RANGE` = ambil semua orang yang tingginya dalam rentang 5 cm darimu.",
+    "keyTakeaway": "Tuliskan `ROWS BETWEEN` secara eksplisit untuk running total per baris atau moving average agar tidak terkena perilaku default `RANGE` saat ada nilai seri.",
+    "tags": [
+      "sql",
+      "window-functions",
+      "frames"
+    ],
+    "source": "curated-sql-enrichment",
+    "trivia": {
+      "statement": "Secara default, `SUM(amount) OVER (ORDER BY created_date)` menggunakan frame `RANGE`, sehingga baris dengan `created_date` yang sama akan memiliki nilai kumulatif identik.",
+      "isTrue": true,
+      "explanation": "Benar! Jika ingin akumulasi bertambah satu per satu per baris meski tanggalnya sama, gunakan `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`."
+    }
+  },
+  {
+    "id": 353,
+    "part": 5,
+    "categoryId": "database-sql",
+    "level": "Senior",
+    "question": "Bagaimana aturan Leftmost Prefix pada Composite Index `(a, b, c)`?",
+    "shortAnswer": "Composite B-Tree index `(a, b, c)` efektif digunakan oleh query yang memfilter `(a)`, `(a, b)`, atau `(a, b, c)`, tetapi **tidak efektif** untuk query yang hanya memfilter `(b)` atau `(c)` tanpa `a`.",
+    "answer": "Selain urutan paling kiri, perhatikan aturan **Equality before Range**: taruh kolom dengan filter `=` (`status = 'paid'`) di depan kolom dengan filter range (`created_at >= ...`) atau `ORDER BY`. Begitu kolom memakai range (`>`, `<`, `BETWEEN`), kolom di sebelah kanannya tidak lagi bisa dipakai untuk seek langsung di B-Tree.",
+    "codeSnippet": "-- Index optimal untuk: WHERE user_id = 42 AND created_at >= '2026-01-01'\nCREATE INDEX idx_orders_user_created ON orders (user_id, created_at DESC);\n-- Equality (user_id) dulu, baru Range/Sort (created_at)!",
+    "codeLang": "sql",
+    "analogy": "Seperti buku telepon yang diurutkan berdasarkan `(Nama Belakang, Nama Depan)`: cepat mencari 'Santoso, Budi' atau semua 'Santoso', tapi tidak membantu jika kamu hanya tahu nama depannya 'Budi'.",
+    "keyTakeaway": "Aturan emas composite index: **Leftmost Prefix** + **Equality (`=`) dulu, baru Range (`>`, `<`) atau `ORDER BY`**.",
+    "tags": [
+      "sql",
+      "indexing",
+      "performance",
+      "postgresql"
+    ],
+    "source": "curated-sql-enrichment",
+    "trivia": {
+      "statement": "Composite B-Tree index pada `(user_id, created_at)` sama efektifnya untuk mempercepat query yang hanya memfilter `WHERE created_at >= '2026-01-01'` tanpa `user_id`.",
+      "isTrue": false,
+      "explanation": "Salah! Karena melanggar aturan Leftmost Prefix, B-Tree yang diurutkan berdasarkan `user_id` dulu tidak bisa melakukan seek langsung pada `created_at` saja."
+    }
+  },
+  {
+    "id": 354,
+    "part": 5,
+    "categoryId": "database-sql",
+    "level": "Senior",
+    "question": "Bagaimana cara membaca `EXPLAIN ANALYZE` untuk mendiagnosis query SQL yang lambat?",
+    "shortAnswer": "Fokus pada 4 hal: (1) `Seq Scan` pada tabel besar (tanda kurang index atau filter tidak sargable), (2) selisih jauh antara `estimated rows` vs `actual rows` (tanda statistik `ANALYZE` basi), (3) `actual time` & `loops` terbesar, dan (4) `Sort Method: external merge Disk` (kurang `work_mem`).",
+    "answer": "Perhatikan juga penyebab index tidak terpakai meski sudah ada: membungkus kolom ber-index dengan fungsi seperti `WHERE LOWER(email) = ...` atau `WHERE DATE(created_at) = '2026-01-01'` membuat query tidak *sargable*. Ubah menjadi range `created_at >= '2026-01-01' AND created_at < '2026-01-02'` atau buat expression index.",
+    "codeSnippet": "-- Tidak sargable (index created_at tidak terpakai):\n-- WHERE DATE(created_at) = '2026-01-01'\n\n-- Sargable (memakai Index Range Scan):\nEXPLAIN ANALYZE\nSELECT id, amount FROM orders\nWHERE created_at >= '2026-01-01' AND created_at < '2026-01-02';",
+    "codeLang": "sql",
+    "analogy": "`EXPLAIN` adalah perkiraan rute GPS sebelum berangkat; `EXPLAIN ANALYZE` adalah catatan waktu tempuh nyata di setiap persimpangan (hati-hati: ia benar-benar mengeksekusi query!).",
+    "keyTakeaway": "Hindari membungkus kolom ber-index dengan fungsi di `WHERE`, dan selalu cek `actual rows` vs `Seq Scan` di `EXPLAIN ANALYZE`.",
+    "tags": [
+      "sql",
+      "explain-analyze",
+      "performance",
+      "debugging"
+    ],
+    "source": "curated-sql-enrichment",
+    "trivia": {
+      "statement": "Menulis `WHERE DATE(created_at) = '2026-01-01'` tetap dapat memanfaatkan B-Tree index standar pada kolom `created_at` tanpa masalah.",
+      "isTrue": false,
+      "explanation": "Salah! Membungkus kolom dengan fungsi (`DATE(...)`) membuat predikat tidak sargable sehingga B-Tree index standar pada `created_at` biasanya diabaikan."
+    }
+  },
+  {
+    "id": 355,
+    "part": 5,
+    "categoryId": "database-sql",
+    "level": "Senior",
+    "question": "Apa itu Covering Index (`INCLUDE`) dan Index-Only Scan di PostgreSQL?",
+    "shortAnswer": "Covering Index menyertakan seluruh kolom yang dibutuhkan query di dalam index (via `INCLUDE`), sehingga database bisa menjawab query langsung dari index (**Index-Only Scan**) tanpa melakukan random I/O ke tabel utama (heap).",
+    "answer": "Berbeda dari menaruh semua kolom di key index, klausa `INCLUDE (amount, status)` hanya menyimpan nilai di leaf page B-Tree tanpa ikut disortir, sehingga ukuran & biaya maintain index tetap lebih ramping sambil menghindari heap fetch.",
+    "codeSnippet": "CREATE INDEX idx_orders_user_covering\nON orders (user_id, created_at DESC)\nINCLUDE (amount, status);\n-- Query SELECT amount, status WHERE user_id = ? cukup baca dari index!",
+    "codeLang": "sql",
+    "analogy": "Seperti daftar isi buku yang langsung mencantumkan ringkasan 1 kalimat di sebelah judul bab—kamu tidak perlu membolak-balik halaman isi buku lagi.",
+    "keyTakeaway": "Gunakan `INCLUDE` untuk query hot-path berfrekuensi tinggi yang hanya membaca beberapa kolom agar mendapat Index-Only Scan.",
+    "tags": [
+      "sql",
+      "indexing",
+      "postgresql",
+      "performance"
+    ],
+    "source": "curated-sql-enrichment",
+    "trivia": {
+      "statement": "Covering Index memungkinkan database menjalankan Index-Only Scan sehingga tidak perlu mengambil baris dari tabel utama (heap).",
+      "isTrue": true,
+      "explanation": "Benar! Selama semua kolom yang diminta `SELECT`/`WHERE` ada di dalam index (dan visibility map PostgreSQL bersih), heap fetch bisa dihindari."
+    }
+  },
+  {
+    "id": 356,
+    "part": 5,
+    "categoryId": "database-sql",
+    "level": "Mid",
+    "question": "Bagaimana cara melakukan Upsert yang aman dari race condition (`INSERT ... ON CONFLICT`)?",
+    "shortAnswer": "Gunakan operasi atomik `INSERT INTO ... ON CONFLICT (unique_key) DO UPDATE SET ...` (PostgreSQL/SQLite) atau `ON DUPLICATE KEY UPDATE` (MySQL), daripada pola `SELECT` lalu `INSERT`/`UPDATE` di aplikasi.",
+    "answer": "Pola `SELECT` → cek ada/tidak → `INSERT` di kode backend rentan race condition (TOCTOU) saat dua request datang bersamaan: keduanya melihat data belum ada, lalu request kedua crash dengan unique constraint violation. Upsert atomik menyelesaikan ini di level database.",
+    "codeSnippet": "INSERT INTO user_settings (user_id, theme, updated_at)\nVALUES (42, 'dark', NOW())\nON CONFLICT (user_id)\nDO UPDATE SET\n  theme = EXCLUDED.theme,\n  updated_at = EXCLUDED.updated_at;",
+    "codeLang": "sql",
+    "analogy": "Daripada mengecek apakah loker kosong lalu berjalan balik membawa kunci (bisa keburu dipakai orang lain), `ON CONFLICT` langsung memasukkan atau memperbarui dalam satu gerakan atomik.",
+    "keyTakeaway": "Selalu gunakan `INSERT ... ON CONFLICT` dengan unique constraint untuk idempotency dan mencegah race condition.",
+    "tags": [
+      "sql",
+      "upsert",
+      "concurrency",
+      "idempotency"
+    ],
+    "source": "curated-sql-enrichment",
+    "trivia": {
+      "statement": "Pola `SELECT` dulu lalu `INSERT` di kode aplikasi sama amannya terhadap race condition dibandingkan `INSERT ... ON CONFLICT`.",
+      "isTrue": false,
+      "explanation": "Salah! Dua request paralel bisa sama-sama lolos `SELECT` lalu bertabrakan saat `INSERT`. Gunakan `INSERT ... ON CONFLICT` agar atomik."
+    }
   }
 ]

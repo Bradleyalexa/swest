@@ -6,6 +6,7 @@ import {
   BookOpen,
   Code2,
   Compass,
+  Database,
   Eye,
   Flame,
   HelpCircle,
@@ -91,7 +92,7 @@ export function Navbar() {
             <Link
               href="/dsa"
               title="Pintu terpisah: DSA & Algo Dojo (Python Live Coding)"
-              className={`inline-flex items-center gap-1 px-2.5 h-8 rounded-md border text-[11px] font-mono font-semibold transition-colors ${
+              className={`inline-flex items-center gap-1 px-2 sm:px-2.5 h-8 rounded-md border text-[11px] font-mono font-semibold transition-colors ${
                 pathname.startsWith("/dsa")
                   ? "border-[var(--accent)] bg-[var(--accent)] text-white"
                   : "border-[var(--accent)]/40 bg-[var(--surface)] text-[var(--accent)] hover:border-[var(--accent)]"
@@ -99,6 +100,20 @@ export function Navbar() {
             >
               <Code2 className="w-3.5 h-3.5" />
               <span>DSA</span>
+            </Link>
+
+            {/* Separate Portal Door for SQL Dojo */}
+            <Link
+              href="/sql"
+              title="SQL Query Practice Dojo (Live SQLite Checker + Edge Cases)"
+              className={`inline-flex items-center gap-1 px-2 sm:px-2.5 h-8 rounded-md border text-[11px] font-mono font-semibold transition-colors ${
+                pathname.startsWith("/sql")
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                  : "border-[var(--accent)]/40 bg-[var(--surface)] text-[var(--accent)] hover:border-[var(--accent)]"
+              }`}
+            >
+              <Database className="w-3.5 h-3.5" />
+              <span>SQL</span>
             </Link>
 
             <Link
