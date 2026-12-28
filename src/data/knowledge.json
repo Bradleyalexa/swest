@@ -8058,5 +8058,405 @@
       "isTrue": false,
       "explanation": "Salah! Dua request paralel bisa sama-sama lolos `SELECT` lalu bertabrakan saat `INSERT`. Gunakan `INSERT ... ON CONFLICT` agar atomik."
     }
+  },
+  {
+    "id": 357,
+    "part": 3,
+    "categoryId": "http-networking",
+    "level": "Mid",
+    "question": "Bagaimana cara kerja CDN (Content Delivery Network) mempercepat aplikasi dan mengurangi beban origin server?",
+    "shortAnswer": "CDN menempatkan server edge (PoP) di berbagai lokasi geografis dekat pengguna untuk meng-cache aset statis maupun respons dinamis yang cacheable, sehingga latency turun drastis dan traffic yang sampai ke origin server menyusut tajam.",
+    "answer": "Saat user meminta file, DNS/Anycast mengarahkan ke Edge PoP terdekat. Jika **Cache Hit**, respons dikirim langsung dalam beberapa milidetik; jika **Cache Miss**, edge mengambil dari origin (atau Origin Shield) lalu menyimpannya sesuai header `Cache-Control`. Untuk pembaruan cepat tanpa menunggu TTL habis, gunakan **versioned URL / content hash** (mis. `app.a1b2c3.js`) alih-alih purge manual.",
+    "codeSnippet": "# Header ideal untuk aset statis ber-hash di CDN:\nCache-Control: public, max-age=31536000, immutable\n\n# Header untuk halaman HTML / API yang butuh validasi cepat:\nCache-Control: public, s-maxage=60, stale-while-revalidate=300",
+    "codeLang": "http",
+    "analogy": "Origin server adalah gudang pusat di Jakarta; CDN adalah minimarket di tiap sudut kota sehingga pembeli di Surabaya atau Singapura tidak perlu menunggu pengiriman dari Jakarta.",
+    "keyTakeaway": "Gunakan `immutable` + content hash untuk aset statis, dan `s-maxage` + `stale-while-revalidate` untuk kontrol cache CDN yang tajam.",
+    "tags": [
+      "cdn",
+      "caching",
+      "networking",
+      "performance"
+    ],
+    "source": "curated-syllabus-gap",
+    "trivia": {
+      "statement": "Menggunakan URL ber-hash (seperti `bundle.8f2a1c.js`) dengan `Cache-Control: immutable` lebih aman dan cepat daripada mengandalkan manual cache purge di CDN.",
+      "isTrue": true,
+      "explanation": "Benar! Setiap build baru menghasilkan nama file baru sehingga cache lama otomatis tidak terpakai tanpa risiko race condition atau delay propagasi purge."
+    }
+  },
+  {
+    "id": 358,
+    "part": 7,
+    "categoryId": "system-design",
+    "level": "Mid",
+    "question": "Apa itu Fault Tolerance, dan apa bedanya dengan High Availability (HA)?",
+    "shortAnswer": "**Fault Tolerance** adalah kemampuan sistem untuk **tetap berjalan tanpa gangguan/kehilangan data** meski ada komponen yang rusak; **High Availability** berfokus meminimalkan downtime (mis. 99.9%) meski bisa terjadi failover singkat beberapa detik.",
+    "answer": "Fault Tolerance dicapai lewat redundansi tanpa Single Point of Failure (SPOF), isolasi kegagalan (**Bulkhead Pattern**), timeout + retry + circuit breaker, dan replikasi lintas Availability Zone (AZ). Biaya Fault Tolerance penuh jauh lebih tinggi dari HA biasa, sehingga hanya diterapkan pada jalur kritikal (mis. payment, ledger, auth).",
+    "analogy": "Pesawat bermesin dua yang tetap bisa terbang mulus saat satu mesin mati itu **Fault Tolerant**; mobil dengan ban serep yang berhenti 10 menit untuk ganti ban lalu jalan lagi itu **High Availability**.",
+    "keyTakeaway": "Rancang sistem dengan asumsi komponen PASTI gagal: hilangkan SPOF, batasi blast radius dengan Bulkhead, dan isolasi jalur kritikal.",
+    "tags": [
+      "fault-tolerance",
+      "reliability",
+      "architecture"
+    ],
+    "source": "curated-syllabus-gap",
+    "trivia": {
+      "statement": "High Availability (HA) dan Fault Tolerance adalah dua istilah yang artinya 100% sama: keduanya menjamin nol milidetik gangguan saat terjadi kegagalan hardware.",
+      "isTrue": false,
+      "explanation": "Salah! HA mengizinkan gangguan sangat singkat saat failover (mis. beberapa detik dalam target 99.9%), sedangkan Fault Tolerance dirancang agar layanan terus berjalan tanpa gangguan."
+    }
+  },
+  {
+    "id": 359,
+    "part": 8,
+    "categoryId": "distributed-systems",
+    "level": "Mid",
+    "question": "Apa itu Service Discovery di arsitektur microservices, dan apa bedanya Client-Side vs Server-Side Discovery?",
+    "shortAnswer": "Service Discovery adalah mekanisme agar satu service bisa menemukan alamat IP/port dinamis dari instance service lain yang sehat tanpa hardcode IP. Di **Client-Side**, klien menanyakan registry lalu load-balance sendiri; di **Server-Side** (seperti Kubernetes Service / AWS ALB), klien cukup memanggil 1 alamat virtual dan router yang meneruskannya.",
+    "answer": "Di lingkungan cloud/container modern, IP pod atau container selalu berubah setiap kali autoscale atau restart. Service Registry (Consul, etcd, Kubernetes DNS/CoreDNS) terus memantau health check instance yang hidup dan mencoret instance yang mati secara otomatis.",
+    "analogy": "Service Registry seperti resepsionis hotel yang selalu tahu kamar mana yang sedang ditempati tamu—kamu cukup menyebut nama departemennya, tidak perlu menghafal nomor kamar yang terus berpindah.",
+    "keyTakeaway": "Jangan pernah hardcode IP antar-service di cloud; gunakan Service Discovery (Kubernetes DNS/Service atau Consul) yang terintegrasi health check.",
+    "tags": [
+      "service-discovery",
+      "microservices",
+      "distributed-systems"
+    ],
+    "source": "curated-syllabus-gap",
+    "trivia": {
+      "statement": "Pada Kubernetes, mekanisme `Service` dan CoreDNS merupakan contoh umum dari Server-Side Service Discovery.",
+      "isTrue": true,
+      "explanation": "Benar! Pod pemanggil cukup mengakses nama DNS Service (mis. `http://payment-svc`), lalu kube-proxy/IPVS meneruskan trafik ke pod backend yang sehat."
+    }
+  },
+  {
+    "id": 360,
+    "part": 7,
+    "categoryId": "system-design",
+    "level": "Senior",
+    "question": "Apa perbedaan Active-Passive vs Active-Active Failover, dan mengapa Split-Brain berbahaya saat failover?",
+    "shortAnswer": "**Active-Passive** menyiagakan node cadangan yang baru mengambil alih saat node utama mati (simpel, konsisten, tapi kapasitas standby menganggur); **Active-Active** melayani trafik di semua node/region sekaligus (kapasitas optimal & failover hampir instan, tapi sinkronisasi write jauh lebih rumit).",
+    "answer": "**Split-Brain** terjadi saat jaringan antar-node terputus sehingga dua node sama-sama merasa menjadi leader dan menerima write secara terpisah, menyebabkan data korup/konflik. Pencegahannya memakai **quorum** (jumlah node ganjil, mis. 3 atau 5) dan **fencing token** agar leader lama tidak lagi bisa menulis ke storage.",
+    "analogy": "Active-Passive seperti pilot utama dan co-pilot cadangan; Split-Brain seperti dua pilot yang komunikasi radionya putus lalu sama-sama menarik setir ke arah berlawanan.",
+    "keyTakeaway": "Gunakan cluster berjumlah ganjil (quorum) + fencing token untuk mencegah Split-Brain saat otomatis failover.",
+    "tags": [
+      "failover",
+      "high-availability",
+      "split-brain",
+      "distributed-systems"
+    ],
+    "source": "curated-syllabus-gap",
+    "trivia": {
+      "statement": "Cluster 2 node sangat ideal untuk automatic failover karena mudah mencapai mayoritas (quorum) tanpa risiko Split-Brain.",
+      "isTrue": false,
+      "explanation": "Salah! Cluster 2 node tidak punya mayoritas jika jaringan terputus (1 vs 1). Automatic failover membutuhkan minimal 3 node (atau 2 node + 1 arbiter/witness)."
+    }
+  },
+  {
+    "id": 361,
+    "part": 7,
+    "categoryId": "system-design",
+    "level": "Mid",
+    "question": "Apa itu Graceful Degradation, dan bagaimana contoh penerapannya di produksi?",
+    "shortAnswer": "Graceful Degradation adalah strategi mempertahankan fungsi inti aplikasi tetap hidup saat sebagian dependency bermasalah atau trafik melonjak, dengan menurunkan/mematikan fitur non-kritikal secara terkendali (fallback).",
+    "answer": "Contoh nyata di e-commerce: jika service rekomendasi ML atau review lambat/mati, halaman produk tetap tampil dengan daftar produk populer dari cache (stale cache) agar user tetap bisa **checkout**. Ini mencegah kegagalan fitur sekunder menjatuhkan seluruh aplikasi (cascading failure).",
+    "codeSnippet": "async function getRecommendations(userId: string) {\n  try {\n    return await fetchWithTimeout(mlServiceUrl, 300);\n  } catch {\n    // Graceful degradation: fallback ke daftar populer dari cache\n    return await redis.get('popular_items_fallback');\n  }\n}",
+    "codeLang": "typescript",
+    "analogy": "Saat listrik gedung padam, generator cadangan menyalakan lift darurat dan lampu koridor, sambil mematikan AC dan papan iklan LED agar gedung tetap aman beroperasi.",
+    "keyTakeaway": "Pisahkan fitur kritikal (checkout/auth) dari fitur opsional (rekomendasi/analitik), lalu siapkan timeout ketat + fallback untuk fitur opsional.",
+    "tags": [
+      "graceful-degradation",
+      "resilience",
+      "fallback",
+      "system-design"
+    ],
+    "source": "curated-syllabus-gap",
+    "trivia": {
+      "statement": "Graceful Degradation berarti mematikan seluruh aplikasi dengan halaman maintenance 503 segera setelah satu microservice non-kritikal mengalami timeout.",
+      "isTrue": false,
+      "explanation": "Salah! Justru sebaliknya: Graceful Degradation menjaga fitur inti tetap berjalan dengan mematikan atau memberi fallback pada fitur yang sedang bermasalah."
+    }
+  },
+  {
+    "id": 362,
+    "part": 5,
+    "categoryId": "database-sql",
+    "level": "Mid",
+    "question": "Apa itu RPO, RTO, dan Point-in-Time Recovery (PITR) pada strategi Backup & Restore database?",
+    "shortAnswer": "**RPO (Recovery Point Objective)** adalah batas maksimal kehilangan data yang bisa ditoleransi (mis. 5 menit); **RTO (Recovery Time Objective)** adalah batas maksimal lama downtime pemulihan; **PITR** menggabungkan full backup + arsip WAL/binlog agar DB bisa dikembalikan ke detik tepat sebelum insiden (mis. sebelum salah `DELETE`).",
+    "answer": "Aturan emas operasional: **backup yang tidak pernah diuji restore-nya sama dengan tidak punya backup**. Banyak tim baru sadar file backup-nya korup atau butuh 6 jam untuk restore saat insiden nyata terjadi. Selalu simpan salinan backup di region/akun terpisah (off-site) untuk melindungi dari ransomware atau salah hapus akun cloud.",
+    "analogy": "RPO = berapa menit terakhir ketikan yang rela hilang kalau laptop mati; RTO = berapa menit waktu yang kamu punya untuk menyalakan laptop cadangan; PITR = mesin waktu yang memutar ulang rekaman transaksi tepat 1 detik sebelum tombol hapus terpencet.",
+    "keyTakeaway": "Tentukan RPO & RTO sesuai kebutuhan bisnis, aktifkan PITR (WAL archiving) untuk DB produksi, dan lakukan latihan restore secara berkala.",
+    "tags": [
+      "backup",
+      "restore",
+      "pitr",
+      "rpo-rto",
+      "database"
+    ],
+    "source": "curated-syllabus-gap",
+    "trivia": {
+      "statement": "RPO (Recovery Point Objective) mengukur berapa lama waktu maksimal yang dibutuhkan untuk mengembalikan sistem agar online kembali.",
+      "isTrue": false,
+      "explanation": "Salah! Waktu pemulihan downtime adalah **RTO** (Recovery Time Objective), sedangkan **RPO** mengukur seberapa banyak data (dalam rentang waktu) yang boleh hilang."
+    }
+  },
+  {
+    "id": 363,
+    "part": 5,
+    "categoryId": "database-sql",
+    "level": "Mid",
+    "question": "Apa perbedaan model konsistensi ACID dan BASE pada database?",
+    "shortAnswer": "**ACID** (*Atomicity, Consistency, Isolation, Durability*) memprioritaskan kebenaran data yang ketat pada setiap transaksi (khas RDBMS/PostgreSQL); **BASE** (*Basically Available, Soft state, Eventual consistency*) memprioritaskan ketersediaan tinggi dan skala horizontal dengan mengizinkan data sinkron secara bertahap (khas banyak sistem NoSQL/terdistribusi).",
+    "answer": "Jangan memilih berdasarkan hype—pilih berdasarkan biaya kesalahan bisnis. Saldo dompet, inventaris tiket terbatas, dan ledger akuntansi butuh **ACID**. Jumlah *like*, *view counter*, feed sosial media, atau katalog produk lintas region cocok memakai **BASE** demi throughput tinggi dan latency rendah.",
+    "analogy": "ACID seperti transfer bank yang wajib langsung tercatat akurat di kedua rekening; BASE seperti papan skor jumlah penonton video yang boleh telat sinkron 1–2 detik antar-negara.",
+    "keyTakeaway": "Data uang & stok ketat → ACID; data analitik, counter, dan skala masif yang toleran delay singkat → BASE.",
+    "tags": [
+      "acid",
+      "base",
+      "consistency",
+      "database"
+    ],
+    "source": "curated-syllabus-gap",
+    "trivia": {
+      "statement": "Model BASE menjamin setiap pembacaan di seluruh node global selalu melihat data terbaru secara instan pada milidetik yang sama setelah write.",
+      "isTrue": false,
+      "explanation": "Salah! Huruf E pada BASE berarti **Eventual Consistency** — node akan konvergen ke nilai yang sama dalam waktu singkat, bukan selalu instan di setiap bacaan."
+    }
+  },
+  {
+    "id": 364,
+    "part": 7,
+    "categoryId": "system-design",
+    "level": "Mid",
+    "question": "Apa perbedaan Redis dan Memcached, dan kapan memilih masing-masing?",
+    "shortAnswer": "**Redis** kaya struktur data (String, Hash, List, Set, Sorted Set, Stream), mendukung persistence (RDB/AOF), replikasi, pub/sub, dan Lua scripting; **Memcached** murni key-value string di memori yang multithreaded, super sederhana, dan efisien untuk cache objek sederhana berskala besar.",
+    "answer": "Di hampir semua arsitektur modern, **Redis** adalah pilihan default karena fleksibilitasnya: bisa dipakai untuk cache, rate limiter (INCR/Sliding Window), leaderboard (Sorted Set), session store, hingga distributed lock. **Memcached** dipilih hanya jika kamu butuh cache key-value murni yang ringan dengan pemanfaatan banyak core CPU secara langsung per node.",
+    "analogy": "Memcached seperti loker penitipan barang super cepat yang cuma menyimpan kotak biasa; Redis seperti bengkel serbaguna dengan rak khusus untuk antrean, papan peringkat, dan catatan permanen.",
+    "keyTakeaway": "Default modern → **Redis** (butuh struktur data, TTL kaya, persistence, rate limiting); pure simple cache multithreaded → **Memcached**.",
+    "tags": [
+      "redis",
+      "memcached",
+      "caching",
+      "system-design"
+    ],
+    "source": "curated-syllabus-gap",
+    "trivia": {
+      "statement": "Memcached mendukung struktur data bawaan seperti Sorted Sets, Streams, dan disk persistence (AOF/RDB) seperti Redis.",
+      "isTrue": false,
+      "explanation": "Salah! Fitur-fitur tersebut adalah keunggulan **Redis**. Memcached hanya menyimpan key-value sederhana di RAM tanpa disk persistence bawaan."
+    }
+  },
+  {
+    "id": 365,
+    "part": 15,
+    "categoryId": "post-deploy-field-craft",
+    "level": "Mid",
+    "question": "Apa itu Hot, Warm, Cold, dan Archive Storage Tiering di Object Storage (S3/GCS)?",
+    "shortAnswer": "Storage Tiering memindahkan data secara otomatis berdasarkan frekuensi akses: **Hot/Standard** (sering diakses, biaya simpan mahal, akses instan/murah) → **Cold/Archive** (jarang diakses seperti log lama/audit, biaya simpan sangat murah, tapi ada biaya retrieval dan delay pemulihan).",
+    "answer": "Dengan **Lifecycle Policy** di S3/GCS, file upload atau log aplikasi bisa otomatis turun kelas setelah 30 hari ke Infrequent Access, 90 hari ke Cold/Glacier, dan dihapus setelah 7 tahun sesuai aturan kepatuhan—memangkas tagihan storage hingga 70–90% tanpa mengubah kode aplikasi.",
+    "analogy": "Hot = dokumen di meja kerjamu; Warm = di laci lemari kantor; Cold/Archive = di gudang arsip luar kota (sewa gudangnya super murah, tapi butuh waktu & ongkos kalau mendadak mau diambil lagi).",
+    "keyTakeaway": "Pasang Lifecycle Rules sejak awal untuk log, backup, dan arsip dokumen agar biaya cloud tidak membengkak diam-diam.",
+    "tags": [
+      "storage",
+      "s3",
+      "gcs",
+      "cost-optimization",
+      "hot-cold"
+    ],
+    "source": "curated-syllabus-gap",
+    "trivia": {
+      "statement": "Archive/Glacier storage memiliki biaya penyimpanan per GB paling murah, tetapi biaya dan waktu pengambilan data (retrieval) jauh lebih tinggi dibanding Standard/Hot storage.",
+      "isTrue": true,
+      "explanation": "Benar! Oleh karena itu Archive storage hanya cocok untuk data kepatuhan/audit/backup lama yang sangat jarang dibaca."
+    }
+  },
+  {
+    "id": 366,
+    "part": 11,
+    "categoryId": "cs-engineering-craft",
+    "level": "Senior",
+    "question": "Apa itu Bloom Filter, dan mengapa sangat berguna di database (LSM-Tree) serta caching?",
+    "shortAnswer": "Bloom Filter adalah struktur data probabilistik super hemat memori (bit array + beberapa fungsi hash) untuk mengecek keanggotaan set: jika menjawab **'TIDAK ADA' → 100% pasti tidak ada** (zero false negative); jika menjawab **'MUNGKIN ADA'** → bisa terjadi sedikit *false positive*.",
+    "answer": "Di database berbasis LSM-Tree (RocksDB, Cassandra) dan proteksi *Cache Penetration*, Bloom Filter dicek di RAM sebelum melakukan disk I/O mahal: jika key pasti tidak ada di SSTable/DB, langsung skip tanpa menyentuh disk! Catatan: Bloom Filter standar tidak mendukung operasi `delete` (butuh Counting Bloom Filter).",
+    "analogy": "Seperti daftar cek cepat di pintu masuk gedung: kalau namamu tidak lolos cek, kamu 100% pasti bukan tamu undangan; kalau lolos, satpam tetap memverifikasi KTP-mu di meja registrasi.",
+    "keyTakeaway": "Bloom Filter = super kecil di RAM, **0% false negative**, sedikit false positive → ideal untuk memblokir disk/DB lookup yang sia-sia.",
+    "tags": [
+      "bloom-filter",
+      "data-structures",
+      "database",
+      "caching"
+    ],
+    "source": "curated-syllabus-gap",
+    "trivia": {
+      "statement": "Bloom Filter dapat menghasilkan *false negative* (mengatakan suatu elemen tidak ada padahal sebenarnya sudah dimasukkan).",
+      "isTrue": false,
+      "explanation": "Salah! Bloom Filter menjamin **zero false negatives** (kalau jawab tidak ada, 100% pasti tidak ada). Yang mungkin terjadi adalah *false positive* (mengira ada padahal belum)."
+    }
+  },
+  {
+    "id": 367,
+    "part": 15,
+    "categoryId": "post-deploy-field-craft",
+    "level": "Mid",
+    "question": "Apa perbedaan Block Storage, File System (POSIX), dan Object Storage (S3/GCS)?",
+    "shortAnswer": "**Block Storage** (AWS EBS/NVMe) membagi disk jadi blok mentah ber-latency mikrodetik untuk OS & database; **File System** (ext4, NFS/EFS) menyusun file dalam hirarki folder + `inode` untuk akses POSIX bersama; **Object Storage** (S3/GCS) menyimpan objek utuh + metadata via HTTP dengan skala nyaris tak terbatas.",
+    "answer": "Di Linux, setiap file di File System direpresentasikan oleh **inode** (menyimpan ukuran, izin, pointer blok disk—bukan nama filenya). Jangan pernah menyimpan file upload pengguna (PDF/gambar) di disk lokal container (ephemeral) — simpan di Object Storage; dan jangan pernah menjalankan PostgreSQL langsung di atas Object Storage — gunakan Block Storage.",
+    "analogy": "Block Storage = lahan tanah mentah siap bangun fondasi (untuk DB); File System = lemari arsip berfolder (untuk shared files); Object Storage = layanan valet parkir yang mengembalikan barang berdasarkan nomor tiket/key (untuk media & backup).",
+    "keyTakeaway": "Database → Block Storage; shared POSIX folder → File System (NFS/EFS); upload user, media, backup, data lake → Object Storage (S3/GCS).",
+    "tags": [
+      "file-systems",
+      "block-storage",
+      "object-storage",
+      "linux"
+    ],
+    "source": "curated-syllabus-gap",
+    "trivia": {
+      "statement": "Object Storage seperti Amazon S3 sangat cocok dijadikan disk langsung untuk menjalankan database transaksi OLTP seperti PostgreSQL karena mendukung random byte-level write ber-latency mikrodetik.",
+      "isTrue": false,
+      "explanation": "Salah! Object Storage diakses lewat HTTP dan mengganti objek secara utuh (bukan random byte-level write). Database OLTP membutuhkan Block Storage (EBS/NVMe)."
+    }
+  },
+  {
+    "id": 368,
+    "part": 8,
+    "categoryId": "distributed-systems",
+    "level": "Senior",
+    "question": "Apa itu Service Mesh (seperti Istio/Linkerd + Envoy) dan masalah apa yang diselesaikannya?",
+    "shortAnswer": "Service Mesh adalah lapisan infrastruktur jaringan terdedikasi (umumnya memakai **sidecar proxy** seperti Envoy di samping tiap pod) yang menangani mTLS (enkripsi antar-service), retries, circuit breaking, traffic splitting (canary), dan distributed tracing secara seragam **tanpa mengubah kode aplikasi**.",
+    "answer": "Saat organisasi punya puluhan microservice lintas bahasa (Go, Python, Node.js), mengimplementasikan ulang retry, mTLS, dan metrics di setiap repo sangat rawan inkonsisten. Service Mesh memisahkan *Control Plane* (mengatur kebijakan) dan *Data Plane* (proxy yang menyalurkan trafik). Trade-off-nya: kompleksitas operasional & overhead CPU/RAM tambahan—tidak perlu dipakai untuk monolith atau tim kecil (< 10 service).",
+    "analogy": "Daripada setiap karyawan di gedung harus membeli walkie-talkie sendiri, mengenkripsi pembicaraan sendiri, dan mencatat log sendiri, gedung menyediakan operator jaringan standar di tiap meja.",
+    "keyTakeaway": "Service Mesh sangat kuat di skala puluhan microservices lintas bahasa (mTLS, canary, telemetry), tetapi over-engineering untuk tim/sistem kecil.",
+    "tags": [
+      "service-mesh",
+      "envoy",
+      "istio",
+      "microservices"
+    ],
+    "source": "curated-syllabus-gap",
+    "trivia": {
+      "statement": "Salah satu manfaat utama Service Mesh adalah menyediakan enkripsi mTLS, retry, dan observabilitas antar-service di level proxy tanpa perlu menulis ulang library tersebut di tiap bahasa pemrograman.",
+      "isTrue": true,
+      "explanation": "Benar! Sidecar proxy (seperti Envoy) mencegat trafik jaringan masuk/keluar sehingga kebijakan keamanan dan resiliensi berlaku seragam."
+    }
+  },
+  {
+    "id": 369,
+    "part": 8,
+    "categoryId": "distributed-systems",
+    "level": "Mid",
+    "question": "Apa itu pola Fan-out dan Fan-in di sistem terdistribusi (dan apa itu Celebrity Problem)?",
+    "shortAnswer": "**Fan-out** memecah/mendistribusikan 1 event atau request ke banyak worker/penerima secara paralel; **Fan-in** mengumpulkan dan menggabungkan hasil dari banyak worker kembali menjadi satu respons/output akhir.",
+    "answer": "Contoh terkenal di timeline sosial media: **Fan-out on Write (Push)** langsung menyalin postingan ke feed semua follower (baca super cepat, tapi hancur jika akun selebriti punya 10 juta follower — *Celebrity Problem*). Solusi produksi biasanya **Hybrid**: Fan-out on Write untuk user biasa, dan **Fan-out on Read (Pull)** untuk akun selebriti lalu digabung saat dibaca.",
+    "analogy": "Fan-out = mandor membagi 100 dokumen ke 10 staf OCR untuk diproses paralel; Fan-in = mandor mengumpulkan kembali hasil ekstraksi ke-10 staf tersebut menjadi 1 laporan lengkap.",
+    "keyTakeaway": "Fan-out/Fan-in mempercepat pemrosesan paralel; untuk kasus follower ekstrem (*Celebrity Problem*), pakai pendekatan Hybrid Push + Pull.",
+    "tags": [
+      "fan-out",
+      "fan-in",
+      "distributed-systems",
+      "system-design"
+    ],
+    "source": "curated-syllabus-gap",
+    "trivia": {
+      "statement": "Pada sistem feed sosial media, murni menggunakan Fan-out on Write untuk akun selebriti dengan jutaan follower dapat menyebabkan lonjakan write masif (Celebrity Problem).",
+      "isTrue": true,
+      "explanation": "Benar! Satu post dari akun berjuta-juta follower akan memicu jutaan operasi tulis serentak, sehingga sistem besar memakai pendekatan hybrid."
+    }
+  },
+  {
+    "id": 370,
+    "part": 6,
+    "categoryId": "auth-security",
+    "level": "Mid",
+    "question": "Apa saja 4 celah keamanan paling kritis di API Security (OWASP API Top 10) yang wajib dicegah?",
+    "shortAnswer": "(1) **BOLA / IDOR** (user A bisa membaca/mengubah data user B cukup dengan mengganti ID di URL), (2) **Broken Auth**, (3) **Mass Assignment / Excessive Data Exposure** (mengembalikan kolom sensitif atau mengizinkan klien menimpa field `isAdmin`), dan (4) **Unrestricted Resource Consumption** (tidak ada rate limit / batas ukuran payload).",
+    "answer": "Di setiap endpoint API, selalu terapkan 4 pagar wajib: validasi kepemilikan resource di server (`WHERE id = $1 AND owner_id = $2`), validasi skema input ketat (Zod/Pydantic) dengan allowlist field, serializer DTO khusus output (jangan langsung return raw DB model), dan rate limiting + payload limit.",
+    "codeSnippet": "// Mencegah BOLA/IDOR & Mass Assignment:\nconst parsed = UpdateProfileSchema.parse(req.body); // allowlist field saja!\nconst updated = await db.query(\n  'UPDATE docs SET title = $1 WHERE id = $2 AND owner_id = $3',\n  [parsed.title, req.params.id, req.user.id]\n);",
+    "codeLang": "typescript",
+    "analogy": "Autentikasi hanya mengecek apakah kamu punya tiket masuk gedung; Otorisasi (anti-BOLA) mengecek apakah kunci kamarmu benar-benar cocok dengan pintu nomor 402.",
+    "keyTakeaway": "Celah API #1 di dunia nyata adalah **BOLA/IDOR**: selalu verifikasi `owner_id` di server, jangan pernah percaya ID dari klien begitu saja.",
+    "tags": [
+      "api-security",
+      "owasp",
+      "bola",
+      "idor",
+      "security"
+    ],
+    "source": "curated-syllabus-gap",
+    "trivia": {
+      "statement": "Jika sebuah endpoint API sudah mengecek validitas token JWT, maka endpoint tersebut otomatis aman dari kerentanan BOLA/IDOR.",
+      "isTrue": false,
+      "explanation": "Salah! JWT hanya membuktikan identitas (*Authentication*), bukan apakah user tersebut berhak mengakses objek ID tertentu (*Authorization*)."
+    }
+  },
+  {
+    "id": 371,
+    "part": 8,
+    "categoryId": "distributed-systems",
+    "level": "Mid",
+    "question": "Bagaimana mekanisme Heartbeats mendeteksi kegagalan node di sistem terdistribusi, dan apa trade-off timeout-nya?",
+    "shortAnswer": "Node secara berkala mengirim sinyal ringan ('saya masih hidup') ke koordinator atau peer. Jika sinyal tidak diterima melewati batas timeout, node dianggap gagal (suspected dead) lalu trafik dialihkan atau failover dipicu.",
+    "answer": "Trade-off utamanya ada di angka timeout: terlalu pendek → memicu **false positive** (node sebenarnya cuma kena GC pause atau jitter jaringan singkat, tapi keburu di-failover sehingga bikin badai replikasi); terlalu panjang → deteksi kegagalan lambat sehingga user terdampak lebih lama. Sistem modern (seperti Akka/Cassandra) memakai **Phi Accrual Failure Detector** yang menghitung skor probabilitas kecurigaan secara adaptif.",
+    "analogy": "Seperti pos jaga yang meminta laporan radio tiap 5 menit—kalau 3 kali berturut-turut hening, barulah tim cadangan dikirim mengecek.",
+    "keyTakeaway": "Heartbeats mendeteksi liveness node; atur interval + timeout secara seimbang (atau pakai detektor adaptif) untuk menghindari false-positive failover.",
+    "tags": [
+      "heartbeats",
+      "failure-detection",
+      "distributed-systems",
+      "reliability"
+    ],
+    "source": "curated-syllabus-gap",
+    "trivia": {
+      "statement": "Membuat timeout heartbeat super pendek (mis. 50ms) selalu lebih baik karena kegagalan langsung terdeteksi tanpa efek samping.",
+      "isTrue": false,
+      "explanation": "Salah! Timeout terlalu pendek memicu false positive saat terjadi GC pause atau lonjakan latency jaringan sementara, yang justru memicu failover berantai."
+    }
+  },
+  {
+    "id": 372,
+    "part": 10,
+    "categoryId": "monitoring-prod",
+    "level": "Mid",
+    "question": "Apa perbedaan Load Testing, Stress Testing, dan Soak (Endurance) Testing?",
+    "shortAnswer": "**Load Testing** menguji performa sistem pada beban trafik normal & puncak yang diharapkan; **Stress Testing** mendorong beban jauh melampaui batas untuk mencari *breaking point* dan cara sistem pulih; **Soak Testing** menjalankan beban stabil selama berjam-jam untuk menangkap *memory leak* atau kehabisan connection pool.",
+    "answer": "Gunakan tools seperti **k6**, **Locust**, atau **Artillery** dengan skenario realistis (campuran endpoint read/write, think time, data unik—bukan menembak 1 URL cache yang sama terus-menerus). Pantau bukan hanya RPS, tetapi **P95/P99 latency**, error rate, CPU, DB connections, dan memory growth.",
+    "analogy": "Load test = uji jembatan dilalui macet jam pulang kantor; Stress test = tambah truk terus sampai tahu di tonase berapa jembatan mulai retak; Soak test = biarkan truk lewat nonstop 24 jam untuk melihat baut mana yang perlahan melonggar.",
+    "keyTakeaway": "Ukur P95/P99 dan error rate di bawah beban realistis—dan jalankan Soak Test sebelum rilis besar untuk menangkap memory/connection leak.",
+    "tags": [
+      "load-testing",
+      "stress-testing",
+      "k6",
+      "performance",
+      "reliability"
+    ],
+    "source": "curated-syllabus-gap",
+    "trivia": {
+      "statement": "Soak Testing (Endurance Testing) bertujuan menjalankan beban stabil dalam durasi panjang untuk mendeteksi masalah seperti memory leak atau kelelahan resource.",
+      "isTrue": true,
+      "explanation": "Benar! Banyak bug kebocoran memori atau file descriptor tidak muncul di uji 5 menit, tetapi baru terlihat setelah berjalan beberapa jam."
+    }
+  },
+  {
+    "id": 373,
+    "part": 10,
+    "categoryId": "monitoring-prod",
+    "level": "Senior",
+    "question": "Apa itu Error Budget dan bagaimana tim SRE menggunakannya untuk mengatur kecepatan rilis?",
+    "shortAnswer": "**Error Budget** adalah jatah downtime/error yang masih diperbolehkan oleh SLO (mis. SLO 99.9% dalam 30 hari = Error Budget **43,2 menit**). Selama budget masih tersisa, tim bebas merilis fitur cepat; jika budget habis, rilis fitur dibekukan sementara untuk fokus memperbaiki reliabilitas.",
+    "answer": "Error Budget menyelesaikan konflik klasik antara Product (ingin rilis cepat) dan Ops/SRE (ingin sistem stabil) dengan kesepakatan berbasis data. Tim SRE juga memasang **Burn Rate Alert**—memicu pager hanya ketika Error Budget terbakar terlalu cepat (mis. habis dalam hitungan jam), sehingga mengurangi *alert fatigue*.",
+    "analogy": "Error Budget seperti jatah anggaran bulanan: selama masih ada sisa, kamu boleh bereksperimen; begitu jatahnya habis di minggu ke-2, belanja fitur baru ditahan sampai bulan berikutnya.",
+    "keyTakeaway": "Error Budget = `100% - SLO`. Ini adalah alat objektif untuk menyeimbangkan kecepatan inovasi dengan kestabilan produksi.",
+    "tags": [
+      "error-budget",
+      "slo",
+      "sre",
+      "observability",
+      "reliability"
+    ],
+    "source": "curated-syllabus-gap",
+    "trivia": {
+      "statement": "Jika sebuah layanan memiliki SLO ketersediaan 99.9% dalam 30 hari, maka Error Budget-nya sekitar 43 menit downtime dalam sebulan.",
+      "isTrue": true,
+      "explanation": "Benar! 0.1% dari 30 hari (43.200 menit) adalah 43,2 menit. Selama gangguan di bawah angka tersebut, SLO masih terpenuhi."
+    }
   }
 ]
