@@ -1627,4 +1627,1257 @@ ORDER BY user_id ASC;`,
       },
     ],
   },
+
+  // =========================================================================
+  // TAMBAHAN SECTION 1: SQL UMUM & GENERAL (#17 - #23 → TOTAL 15 SOAL)
+  // =========================================================================
+  {
+    id: 17,
+    section: "general",
+    difficulty: "Easy",
+    title: "Pencarian Produk dengan LIKE & BETWEEN",
+    topics: ["LIKE", "BETWEEN", "WHERE"],
+    prompt:
+      "Tampilkan `name` dan `price` semua produk dari tabel `products` yang namanya mengandung kata `'pro'` (case-insensitive), harganya antara `50` sampai `200` (inklusif), dan `stock > 0`. Urutkan berdasarkan `price` naik, lalu `name` A–Z.",
+    expectedColumns: ["name", "price"],
+    orderSensitive: true,
+    schemaPreview: [
+      {
+        tableName: "products",
+        columns: [
+          { name: "id", type: "INT" },
+          { name: "name", type: "TEXT" },
+          { name: "price", type: "INT", note: "bisa NULL" },
+          { name: "stock", type: "INT" },
+        ],
+      },
+    ],
+    schemaSql: `
+      CREATE TABLE products (
+        id INT PRIMARY KEY,
+        name TEXT NOT NULL,
+        price INT,
+        stock INT NOT NULL
+      );
+    `,
+    starterSql: `SELECT name, price
+FROM products
+WHERE LOWER(name) LIKE '%pro%'
+  AND price BETWEEN 50 AND 200
+  AND stock > 0
+ORDER BY price ASC, name ASC;`,
+    solutionSql: `SELECT name, price
+FROM products
+WHERE LOWER(name) LIKE '%pro%'
+  AND price BETWEEN 50 AND 200
+  AND stock > 0
+ORDER BY price ASC, name ASC;`,
+    hints: [
+      "Gunakan `LOWER(name) LIKE '%pro%'` agar portable case-insensitive di berbagai engine SQL.",
+      "`BETWEEN 50 AND 200` bersifat inklusif (`>= 50 AND <= 200`).",
+    ],
+    edgeCases: [
+      "Harga pas `50` dan pas `200` wajib masuk.",
+      "Produk dengan `stock = 0` atau `price IS NULL` tidak boleh masuk.",
+    ],
+    approaches: [
+      {
+        title: "LOWER() + LIKE + BETWEEN",
+        sql: `SELECT name, price
+FROM products
+WHERE LOWER(name) LIKE '%pro%'
+  AND price BETWEEN 50 AND 200
+  AND stock > 0
+ORDER BY price ASC, name ASC;`,
+        explanation:
+          "Catatan performa: `LIKE '%pro%'` (wildcard di depan) tidak memakai B-Tree index biasa; di PostgreSQL produksi biasanya memakai trigram index (`pg_trgm`).",
+      },
+    ],
+    testCases: [
+      {
+        id: "main",
+        name: "Dataset Utama + Batas Inklusif",
+        description: "Cek batas 50 & 200, variasi huruf besar/kecil, stok 0, dan NULL.",
+        isEdgeCase: false,
+        seedSql: `
+          INSERT INTO products VALUES
+            (1, 'Mouse Pro', 50, 10),
+            (2, 'PRO Keyboard', 200, 5),
+            (3, 'Webcam Pro', 120, 0),
+            (4, 'Headset Basic', 100, 8),
+            (5, 'Mic Pro Mini', NULL, 4),
+            (6, 'Monitor Pro', 250, 3);
+        `,
+      },
+    ],
+  },
+  {
+    id: 18,
+    section: "general",
+    difficulty: "Easy",
+    title: "Pelanggan Unik & Total Order per Bulan (COUNT DISTINCT)",
+    topics: ["COUNT DISTINCT", "GROUP BY", "SUBSTR"],
+    prompt:
+      "Dari tabel `orders`, tampilkan `month` (`YYYY-MM`, 7 karakter pertama dari `order_date`), jumlah total order (`total_orders`), dan jumlah pelanggan unik (`unique_customers`) yang bertransaksi di bulan tersebut. Urutkan berdasarkan `month` naik.",
+    expectedColumns: ["month", "total_orders", "unique_customers"],
+    orderSensitive: true,
+    schemaPreview: [
+      {
+        tableName: "orders",
+        columns: [
+          { name: "id", type: "INT" },
+          { name: "customer_id", type: "INT" },
+          { name: "order_date", type: "TEXT", note: "YYYY-MM-DD" },
+        ],
+      },
+    ],
+    schemaSql: `
+      CREATE TABLE orders (
+        id INT PRIMARY KEY,
+        customer_id INT NOT NULL,
+        order_date TEXT NOT NULL
+      );
+    `,
+    starterSql: `SELECT
+  SUBSTR(order_date, 1, 7) AS month,
+  COUNT(*) AS total_orders,
+  ...
+FROM orders
+GROUP BY ...
+ORDER BY month ASC;`,
+    solutionSql: `SELECT
+  SUBSTR(order_date, 1, 7) AS month,
+  COUNT(*) AS total_orders,
+  COUNT(DISTINCT customer_id) AS unique_customers
+FROM orders
+GROUP BY SUBSTR(order_date, 1, 7)
+ORDER BY month ASC;`,
+    hints: [
+      "Ambil format `YYYY-MM` dengan `SUBSTR(order_date, 1, 7)` (di PostgreSQL bisa juga `TO_CHAR(order_date, 'YYYY-MM')` atau `DATE_TRUNC`).",
+      "Gunakan `COUNT(DISTINCT customer_id)` untuk menghitung pelanggan unik.",
+    ],
+    edgeCases: [
+      "Jika 1 pelanggan melakukan 3 order di bulan yang sama, `total_orders` = 3 sedangkan `unique_customers` = 1.",
+    ],
+    approaches: [
+      {
+        title: "SUBSTR + COUNT(*) + COUNT(DISTINCT)",
+        sql: `SELECT
+  SUBSTR(order_date, 1, 7) AS month,
+  COUNT(*) AS total_orders,
+  COUNT(DISTINCT customer_id) AS unique_customers
+FROM orders
+GROUP BY SUBSTR(order_date, 1, 7)
+ORDER BY month ASC;`,
+        explanation:
+          "Sangat sering dipakai untuk metrik MAU (Monthly Active Users) dan frekuensi belanja per bulan.",
+      },
+    ],
+    testCases: [
+      {
+        id: "main",
+        name: "Dataset Utama (Repeat Buyer)",
+        description: "Customer 1 beli 3x di 2026-01 → total_orders 4, unique_customers 2.",
+        isEdgeCase: false,
+        seedSql: `
+          INSERT INTO orders VALUES
+            (1, 1, '2026-01-02'),
+            (2, 1, '2026-01-10'),
+            (3, 1, '2026-01-25'),
+            (4, 2, '2026-01-15'),
+            (5, 2, '2026-02-01');
+        `,
+      },
+    ],
+  },
+  {
+    id: 19,
+    section: "general",
+    difficulty: "Easy",
+    title: "Self-Join: Karyawan Bergaji Lebih Tinggi dari Manajernya",
+    topics: ["SELF JOIN", "INNER JOIN", "NULL"],
+    prompt:
+      "Tampilkan `employee_name` dari semua karyawan di tabel `employees` yang memiliki gaji **lebih besar secara ketat (`>`)** daripada gaji manajernya (`manager_id` merujuk ke `id` di tabel yang sama). Urutkan berdasarkan `employee_name` A–Z.",
+    expectedColumns: ["employee_name"],
+    orderSensitive: true,
+    schemaPreview: [
+      {
+        tableName: "employees",
+        columns: [
+          { name: "id", type: "INT" },
+          { name: "name", type: "TEXT" },
+          { name: "salary", type: "INT", note: "bisa NULL" },
+          { name: "manager_id", type: "INT", note: "NULL untuk CEO" },
+        ],
+      },
+    ],
+    schemaSql: `
+      CREATE TABLE employees (
+        id INT PRIMARY KEY,
+        name TEXT NOT NULL,
+        salary INT,
+        manager_id INT
+      );
+    `,
+    starterSql: `SELECT e.name AS employee_name
+FROM employees e
+JOIN employees m ON ...
+WHERE ...
+ORDER BY e.name ASC;`,
+    solutionSql: `SELECT e.name AS employee_name
+FROM employees e
+JOIN employees m ON e.manager_id = m.id
+WHERE e.salary > m.salary
+ORDER BY e.name ASC;`,
+    hints: [
+      "Join tabel `employees` ke dirinya sendiri dengan 2 alias berbeda: `e` (karyawan) dan `m` (manajer).",
+      "Hubungkan `e.manager_id = m.id`, lalu bandingkan `e.salary > m.salary`.",
+    ],
+    edgeCases: [
+      "CEO (`manager_id IS NULL`) otomatis tidak masuk pada `INNER JOIN`.",
+      "Jika gaji karyawan dan manajer sama persis, tidak masuk (`>` bukan `>=`).",
+      "Jika gaji manajer `NULL`, perbandingan `e.salary > NULL` bernilai UNKNOWN sehingga aman tereliminasi.",
+    ],
+    approaches: [
+      {
+        title: "Self-Join (e.manager_id = m.id)",
+        sql: `SELECT e.name AS employee_name
+FROM employees e
+JOIN employees m ON e.manager_id = m.id
+WHERE e.salary > m.salary
+ORDER BY e.name ASC;`,
+        explanation:
+          "Soal interview SQL klasik (LeetCode #181) untuk menguji pemahaman Self-Join.",
+      },
+    ],
+    testCases: [
+      {
+        id: "main",
+        name: "Dataset Utama + CEO & Gaji Seri",
+        description: "Budi > manajernya Ani; Citra = Ani (tidak masuk); Eka manajernya bergaji NULL.",
+        isEdgeCase: false,
+        seedSql: `
+          INSERT INTO employees VALUES
+            (1, 'Ani', 100, NULL),
+            (2, 'Budi', 120, 1),
+            (3, 'Citra', 100, 1),
+            (4, 'Deni', NULL, NULL),
+            (5, 'Eka', 90, 4);
+        `,
+      },
+    ],
+  },
+  {
+    id: 20,
+    section: "general",
+    difficulty: "Medium",
+    title: "Gabungkan Email Unik dari 2 Tabel (UNION)",
+    topics: ["UNION", "IS NOT NULL", "Deduplication"],
+    prompt:
+      "Gabungkan seluruh `email` yang **unik** dari tabel `customers` dan `leads`. Abaikan baris dengan `email IS NULL`. Urutkan hasil berdasarkan `email` A–Z.",
+    expectedColumns: ["email"],
+    orderSensitive: true,
+    schemaPreview: [
+      {
+        tableName: "customers",
+        columns: [
+          { name: "id", type: "INT" },
+          { name: "email", type: "TEXT", note: "bisa NULL" },
+        ],
+      },
+      {
+        tableName: "leads",
+        columns: [
+          { name: "id", type: "INT" },
+          { name: "email", type: "TEXT", note: "bisa NULL" },
+        ],
+      },
+    ],
+    schemaSql: `
+      CREATE TABLE customers (id INT PRIMARY KEY, email TEXT);
+      CREATE TABLE leads (id INT PRIMARY KEY, email TEXT);
+    `,
+    starterSql: `SELECT email FROM customers WHERE ...
+UNION
+SELECT email FROM leads WHERE ...
+ORDER BY email ASC;`,
+    solutionSql: `SELECT email FROM customers WHERE email IS NOT NULL
+UNION
+SELECT email FROM leads WHERE email IS NOT NULL
+ORDER BY email ASC;`,
+    hints: [
+      "`UNION` (tanpa `ALL`) otomatis menghilangkan duplikat antar kedua tabel.",
+      "Tetap tambahkan `WHERE email IS NOT NULL` di kedua cabang `SELECT`.",
+    ],
+    edgeCases: [
+      "Tanpa `WHERE email IS NOT NULL`, `UNION` akan memasukkan 1 baris `NULL` ke hasil akhir.",
+      "`ORDER BY` pada query `UNION` diletakkan paling akhir untuk mengurutkan hasil gabungan.",
+    ],
+    approaches: [
+      {
+        title: "UNION dengan Filter IS NOT NULL",
+        sql: `SELECT email FROM customers WHERE email IS NOT NULL
+UNION
+SELECT email FROM leads WHERE email IS NOT NULL
+ORDER BY email ASC;`,
+        explanation:
+          "Menyaring `NULL` di tiap cabang mencegah `NULL` ikut masuk hasil gabungan.",
+      },
+    ],
+    testCases: [
+      {
+        id: "main",
+        name: "Dataset Utama + Duplikat & NULL",
+        description: "Ada email yang sama di kedua tabel dan ada nilai NULL di keduanya.",
+        isEdgeCase: false,
+        seedSql: `
+          INSERT INTO customers VALUES (1, 'a@x.com'), (2, 'b@x.com'), (3, NULL);
+          INSERT INTO leads VALUES (1, 'b@x.com'), (2, 'c@x.com'), (3, NULL);
+        `,
+      },
+    ],
+  },
+  {
+    id: 21,
+    section: "general",
+    difficulty: "Medium",
+    title: "Produk Terlaris yang Belum Pernah Diretur",
+    topics: ["JOIN", "NOT EXISTS", "SUM", "GROUP BY"],
+    prompt:
+      "Hitung total kuantitas terjual (`total_qty`) per `product_name` dari `products` dan `order_items`, HANYA untuk produk yang **tidak pernah muncul** di tabel `returns` (hati-hati: `returns.product_id` bisa `NULL`). Urutkan dari `total_qty` terbesar, lalu `product_name` A–Z.",
+    expectedColumns: ["product_name", "total_qty"],
+    orderSensitive: true,
+    schemaPreview: [
+      {
+        tableName: "products",
+        columns: [
+          { name: "id", type: "INT" },
+          { name: "name", type: "TEXT" },
+        ],
+      },
+      {
+        tableName: "order_items",
+        columns: [
+          { name: "id", type: "INT" },
+          { name: "product_id", type: "INT" },
+          { name: "qty", type: "INT" },
+        ],
+      },
+      {
+        tableName: "returns",
+        columns: [
+          { name: "id", type: "INT" },
+          { name: "product_id", type: "INT", note: "bisa NULL" },
+        ],
+      },
+    ],
+    schemaSql: `
+      CREATE TABLE products (id INT PRIMARY KEY, name TEXT NOT NULL);
+      CREATE TABLE order_items (id INT PRIMARY KEY, product_id INT NOT NULL, qty INT NOT NULL);
+      CREATE TABLE returns (id INT PRIMARY KEY, product_id INT);
+    `,
+    starterSql: `SELECT p.name AS product_name, SUM(oi.qty) AS total_qty
+FROM products p
+JOIN order_items oi ON ...
+WHERE NOT EXISTS (...)
+GROUP BY p.id, p.name
+ORDER BY total_qty DESC, product_name ASC;`,
+    solutionSql: `SELECT p.name AS product_name, SUM(oi.qty) AS total_qty
+FROM products p
+JOIN order_items oi ON oi.product_id = p.id
+WHERE NOT EXISTS (
+  SELECT 1 FROM returns r WHERE r.product_id = p.id
+)
+GROUP BY p.id, p.name
+ORDER BY total_qty DESC, product_name ASC;`,
+    hints: [
+      "Gunakan `NOT EXISTS` (bukan `NOT IN`) karena `returns.product_id` bisa mengandung `NULL`.",
+    ],
+    edgeCases: [
+      "Baris `NULL` di tabel `returns` akan merusak `NOT IN`, tetapi aman di `NOT EXISTS`.",
+    ],
+    approaches: [
+      {
+        title: "JOIN + NOT EXISTS + GROUP BY",
+        sql: `SELECT p.name AS product_name, SUM(oi.qty) AS total_qty
+FROM products p
+JOIN order_items oi ON oi.product_id = p.id
+WHERE NOT EXISTS (
+  SELECT 1 FROM returns r WHERE r.product_id = p.id
+)
+GROUP BY p.id, p.name
+ORDER BY total_qty DESC, product_name ASC;`,
+        explanation:
+          "Menggabungkan agregasi penjualan dengan anti-join yang kebal terhadap NULL.",
+      },
+    ],
+    testCases: [
+      {
+        id: "main",
+        name: "Dataset Utama + NULL di returns",
+        description: "Produk 2 diretur, ada baris NULL di returns → produk 1 & 3 harus tetap muncul.",
+        isEdgeCase: false,
+        seedSql: `
+          INSERT INTO products VALUES (1, 'Laptop'), (2, 'Charger'), (3, 'Mouse');
+          INSERT INTO order_items VALUES (1, 1, 2), (2, 1, 3), (3, 2, 10), (4, 3, 4);
+          INSERT INTO returns VALUES (1, 2), (2, NULL);
+        `,
+      },
+    ],
+  },
+  {
+    id: 22,
+    section: "general",
+    difficulty: "Medium",
+    title: "Conversion Rate Aman dari Division-by-Zero (NULLIF)",
+    topics: ["NULLIF", "ROUND", "Arithmetic"],
+    prompt:
+      "Dari tabel `campaigns`, tampilkan `name` dan `conversion_pct` = persentase `(conversions * 100.0 / clicks)` dibulatkan 2 desimal (`ROUND(..., 2)`). Jika `clicks = 0`, hasilnya harus `NULL` (tidak boleh error / crash!). Urutkan berdasarkan `name` A–Z.",
+    expectedColumns: ["name", "conversion_pct"],
+    orderSensitive: true,
+    schemaPreview: [
+      {
+        tableName: "campaigns",
+        columns: [
+          { name: "id", type: "INT" },
+          { name: "name", type: "TEXT" },
+          { name: "clicks", type: "INT", note: "bisa 0!" },
+          { name: "conversions", type: "INT" },
+        ],
+      },
+    ],
+    schemaSql: `
+      CREATE TABLE campaigns (
+        id INT PRIMARY KEY,
+        name TEXT NOT NULL,
+        clicks INT NOT NULL,
+        conversions INT NOT NULL
+      );
+    `,
+    starterSql: `SELECT
+  name,
+  ROUND(conversions * 100.0 / NULLIF(clicks, 0), 2) AS conversion_pct
+FROM campaigns
+ORDER BY name ASC;`,
+    solutionSql: `SELECT
+  name,
+  ROUND(conversions * 100.0 / NULLIF(clicks, 0), 2) AS conversion_pct
+FROM campaigns
+ORDER BY name ASC;`,
+    hints: [
+      "Bungkus penyebut dengan `NULLIF(clicks, 0)` agar angka `0` berubah jadi `NULL`.",
+      "Kalikan dengan `100.0` (bukan integer `100`) agar tidak terjadi integer division truncation (mis. `1 / 4 = 0`).",
+    ],
+    edgeCases: [
+      "Integer division trap: di SQLite dan PostgreSQL, `1 * 100 / 3` menghasilkan `33`, bukan `33.33`! Wajib pakai `100.0` atau `CAST(... AS REAL)`.",
+      "Campaign dengan `clicks = 0` menghasilkan `NULL` tanpa error di semua engine SQL.",
+    ],
+    approaches: [
+      {
+        title: "Floating-Point Multiply + NULLIF(clicks, 0)",
+        sql: `SELECT
+  name,
+  ROUND(conversions * 100.0 / NULLIF(clicks, 0), 2) AS conversion_pct
+FROM campaigns
+ORDER BY name ASC;`,
+        explanation:
+          "Pola standar industri untuk rasio/persentase yang aman dari integer division dan division-by-zero.",
+      },
+    ],
+    testCases: [
+      {
+        id: "main",
+        name: "Dataset Utama + clicks = 0 & Pecahan",
+        description: "Menguji pembagian pecahan (1/3 = 33.33) dan clicks = 0 (NULL).",
+        isEdgeCase: false,
+        seedSql: `
+          INSERT INTO campaigns VALUES
+            (1, 'Ads A', 3, 1),
+            (2, 'Ads B', 0, 0),
+            (3, 'Ads C', 200, 50);
+        `,
+      },
+    ],
+  },
+  {
+    id: 23,
+    section: "general",
+    difficulty: "Medium",
+    title: "3-Way JOIN: Detail Nilai Baris Order",
+    topics: ["Multi-JOIN", "Arithmetic", "ORDER BY"],
+    prompt:
+      "Gabungkan tabel `orders`, `customers`, dan `products` untuk menampilkan `order_id`, `customer_name`, `product_name`, dan `line_total` (`qty * unit_price`) hanya untuk order berstatus `'completed'`. Urutkan berdasarkan `order_id` naik.",
+    expectedColumns: ["order_id", "customer_name", "product_name", "line_total"],
+    orderSensitive: true,
+    schemaPreview: [
+      {
+        tableName: "customers",
+        columns: [
+          { name: "id", type: "INT" },
+          { name: "name", type: "TEXT" },
+        ],
+      },
+      {
+        tableName: "products",
+        columns: [
+          { name: "id", type: "INT" },
+          { name: "name", type: "TEXT" },
+          { name: "unit_price", type: "INT" },
+        ],
+      },
+      {
+        tableName: "orders",
+        columns: [
+          { name: "id", type: "INT" },
+          { name: "customer_id", type: "INT" },
+          { name: "product_id", type: "INT" },
+          { name: "qty", type: "INT" },
+          { name: "status", type: "TEXT" },
+        ],
+      },
+    ],
+    schemaSql: `
+      CREATE TABLE customers (id INT PRIMARY KEY, name TEXT NOT NULL);
+      CREATE TABLE products (id INT PRIMARY KEY, name TEXT NOT NULL, unit_price INT NOT NULL);
+      CREATE TABLE orders (id INT PRIMARY KEY, customer_id INT NOT NULL, product_id INT NOT NULL, qty INT NOT NULL, status TEXT NOT NULL);
+    `,
+    starterSql: `SELECT
+  o.id AS order_id,
+  c.name AS customer_name,
+  p.name AS product_name,
+  ... AS line_total
+FROM orders o
+JOIN customers c ON ...
+JOIN products p ON ...
+WHERE ...
+ORDER BY o.id ASC;`,
+    solutionSql: `SELECT
+  o.id AS order_id,
+  c.name AS customer_name,
+  p.name AS product_name,
+  o.qty * p.unit_price AS line_total
+FROM orders o
+JOIN customers c ON c.id = o.customer_id
+JOIN products p ON p.id = o.product_id
+WHERE o.status = 'completed'
+ORDER BY o.id ASC;`,
+    hints: [
+      "Gunakan alias jelas (`o`, `c`, `p`) dan beri nama alias kolom output persis seperti yang diminta.",
+    ],
+    edgeCases: [
+      "Kedua tabel `customers` dan `products` punya kolom bernama `name`, jadi wajib diberi prefix alias (`c.name`, `p.name`) agar tidak ambiguous.",
+    ],
+    approaches: [
+      {
+        title: "3-Way INNER JOIN",
+        sql: `SELECT
+  o.id AS order_id,
+  c.name AS customer_name,
+  p.name AS product_name,
+  o.qty * p.unit_price AS line_total
+FROM orders o
+JOIN customers c ON c.id = o.customer_id
+JOIN products p ON p.id = o.product_id
+WHERE o.status = 'completed'
+ORDER BY o.id ASC;`,
+        explanation: "Pola fundamental relasional saat menggabungkan tabel transaksi dengan tabel master.",
+      },
+    ],
+    testCases: [
+      {
+        id: "main",
+        name: "Dataset Utama",
+        description: "Filter hanya status completed dan hitung qty * unit_price.",
+        isEdgeCase: false,
+        seedSql: `
+          INSERT INTO customers VALUES (1, 'Dina'), (2, 'Fajar');
+          INSERT INTO products VALUES (10, 'Buku', 50), (20, 'Pena', 10);
+          INSERT INTO orders VALUES
+            (100, 1, 10, 2, 'completed'),
+            (101, 2, 20, 5, 'cancelled'),
+            (102, 2, 10, 3, 'completed');
+        `,
+      },
+    ],
+  },
+
+  // =========================================================================
+  // TAMBAHAN SECTION 2: SQL ADVANCED & EDGE CASES (#24 - #30 → TOTAL 15 SOAL)
+  // =========================================================================
+  {
+    id: 24,
+    section: "advanced",
+    difficulty: "Medium",
+    title: "Gaji Di Atas Rata-Rata Departemennya (AVG OVER PARTITION)",
+    topics: ["Window AVG", "PARTITION BY", "Correlated Subquery"],
+    prompt:
+      "Tampilkan `department`, `name`, dan `salary` karyawan yang gajinya **lebih besar secara ketat (`>`)** daripada rata-rata gaji di departemennya sendiri (abaikan gaji `NULL`). Urutkan berdasarkan `department` A–Z, lalu `salary` DESC.",
+    expectedColumns: ["department", "name", "salary"],
+    orderSensitive: true,
+    schemaPreview: [
+      {
+        tableName: "employees",
+        columns: [
+          { name: "id", type: "INT" },
+          { name: "name", type: "TEXT" },
+          { name: "department", type: "TEXT" },
+          { name: "salary", type: "INT", note: "bisa NULL" },
+        ],
+      },
+    ],
+    schemaSql: `
+      CREATE TABLE employees (
+        id INT PRIMARY KEY,
+        name TEXT NOT NULL,
+        department TEXT NOT NULL,
+        salary INT
+      );
+    `,
+    starterSql: `WITH with_avg AS (
+  SELECT
+    department,
+    name,
+    salary,
+    AVG(salary) OVER (PARTITION BY department) AS dept_avg
+  FROM employees
+  WHERE salary IS NOT NULL
+)
+SELECT department, name, salary
+FROM with_avg
+WHERE ...
+ORDER BY department ASC, salary DESC;`,
+    solutionSql: `WITH with_avg AS (
+  SELECT
+    department,
+    name,
+    salary,
+    AVG(salary) OVER (PARTITION BY department) AS dept_avg
+  FROM employees
+  WHERE salary IS NOT NULL
+)
+SELECT department, name, salary
+FROM with_avg
+WHERE salary > dept_avg
+ORDER BY department ASC, salary DESC;`,
+    hints: [
+      "Pakai `AVG(salary) OVER (PARTITION BY department)` di CTE, lalu filter `salary > dept_avg` di luar CTE.",
+    ],
+    edgeCases: [
+      "Departemen yang hanya berisi 1 orang punya `salary = dept_avg` → tidak masuk karena harus strictly `>`.",
+      "Karyawan dengan `salary IS NULL` tidak boleh menurunkan rata-rata departemen.",
+    ],
+    approaches: [
+      {
+        title: "Window Function AVG() OVER (PARTITION BY)",
+        sql: `WITH with_avg AS (
+  SELECT
+    department,
+    name,
+    salary,
+    AVG(salary) OVER (PARTITION BY department) AS dept_avg
+  FROM employees
+  WHERE salary IS NOT NULL
+)
+SELECT department, name, salary
+FROM with_avg
+WHERE salary > dept_avg
+ORDER BY department ASC, salary DESC;`,
+        explanation:
+          "Lebih bersih dan sering lebih cepat dibanding correlated subquery karena hanya memindai tabel satu kali.",
+      },
+    ],
+    testCases: [
+      {
+        id: "main",
+        name: "Dataset Utama + Dept 1 Orang & NULL",
+        description: "Eng avg = 150 (Budi 200 masuk); HR cuma 1 orang (tidak masuk).",
+        isEdgeCase: false,
+        seedSql: `
+          INSERT INTO employees VALUES
+            (1, 'Ani', 'Eng', 100),
+            (2, 'Budi', 'Eng', 200),
+            (3, 'Citra', 'Eng', NULL),
+            (4, 'Deni', 'HR', 150),
+            (5, 'Eka', 'Sales', 80),
+            (6, 'Fajar', 'Sales', 120);
+        `,
+      },
+    ],
+  },
+  {
+    id: 25,
+    section: "advanced",
+    difficulty: "Medium",
+    title: "Moving Average 3 Hari Pendapatan (ROWS BETWEEN)",
+    topics: ["Window Frame", "ROWS BETWEEN", "AVG", "CTE"],
+    prompt:
+      "Hitung pendapatan harian (`daily_rev`) dan rata-rata bergerak 3 hari terakhir (`ma_3d`, dibulatkan 2 desimal dengan `ROUND(..., 2)`) dari tabel `orders`. Jika ada beberapa order di tanggal yang sama, gabungkan dulu per tanggal! Untuk 2 hari pertama, hitung rata-rata dari baris yang tersedia. Urutkan berdasarkan `order_date` naik.",
+    expectedColumns: ["order_date", "daily_rev", "ma_3d"],
+    orderSensitive: true,
+    schemaPreview: [
+      {
+        tableName: "orders",
+        columns: [
+          { name: "id", type: "INT" },
+          { name: "order_date", type: "TEXT" },
+          { name: "amount", type: "INT" },
+        ],
+      },
+    ],
+    schemaSql: `
+      CREATE TABLE orders (
+        id INT PRIMARY KEY,
+        order_date TEXT NOT NULL,
+        amount INT NOT NULL
+      );
+    `,
+    starterSql: `WITH daily AS (
+  SELECT order_date, SUM(amount) AS daily_rev
+  FROM orders
+  GROUP BY order_date
+)
+SELECT
+  order_date,
+  daily_rev,
+  ROUND(
+    AVG(daily_rev) OVER (
+      ORDER BY order_date ASC
+      ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+    ),
+    2
+  ) AS ma_3d
+FROM daily
+ORDER BY order_date ASC;`,
+    solutionSql: `WITH daily AS (
+  SELECT order_date, SUM(amount) AS daily_rev
+  FROM orders
+  GROUP BY order_date
+)
+SELECT
+  order_date,
+  daily_rev,
+  ROUND(
+    AVG(daily_rev) OVER (
+      ORDER BY order_date ASC
+      ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+    ),
+    2
+  ) AS ma_3d
+FROM daily
+ORDER BY order_date ASC;`,
+    hints: [
+      "Agregasikan per tanggal di CTE terlebih dahulu.",
+      "Gunakan frame eksplisit `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` (2 baris sebelum + baris sekarang = 3 baris).",
+    ],
+    edgeCases: [
+      "Multiple orders di tanggal yang sama wajib di-`GROUP BY order_date` dulu sebelum window function.",
+      "Batas `2 PRECEDING` (bukan `3 PRECEDING`!) karena `CURRENT ROW` ikut dihitung jadi total 3 baris.",
+    ],
+    approaches: [
+      {
+        title: "CTE + ROWS BETWEEN 2 PRECEDING AND CURRENT ROW",
+        sql: `WITH daily AS (
+  SELECT order_date, SUM(amount) AS daily_rev
+  FROM orders
+  GROUP BY order_date
+)
+SELECT
+  order_date,
+  daily_rev,
+  ROUND(
+    AVG(daily_rev) OVER (
+      ORDER BY order_date ASC
+      ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+    ),
+    2
+  ) AS ma_3d
+FROM daily
+ORDER BY order_date ASC;`,
+        explanation:
+          "Klasik di soal Data Analytics & Product Engineering untuk menghaluskan grafik harian.",
+      },
+    ],
+    testCases: [
+      {
+        id: "main",
+        name: "Dataset Utama (4 Hari + Duplicate Date)",
+        description: "Hari 1 punya 2 order (total 100); hari 2 (200) → 150; hari 3 (300) → 200; hari 4 (100) → 200.",
+        isEdgeCase: false,
+        seedSql: `
+          INSERT INTO orders VALUES
+            (1, '2026-01-01', 40),
+            (2, '2026-01-01', 60),
+            (3, '2026-01-02', 200),
+            (4, '2026-01-03', 300),
+            (5, '2026-01-04', 100);
+        `,
+      },
+    ],
+  },
+  {
+    id: 26,
+    section: "advanced",
+    difficulty: "Hard",
+    title: "Median Gaji Perusahaan (Jumlah Ganjil & Genap!)",
+    topics: ["ROW_NUMBER", "COUNT OVER", "Median", "Edge Cases"],
+    prompt:
+      "Hitung nilai **median** gaji (`median_salary`, dibulatkan 2 desimal dengan `ROUND(..., 2)`) dari tabel `employees`, mengabaikan gaji `NULL`. Query harus bekerja benar baik ketika jumlah karyawan **ganjil** maupun **genap** (rata-rata 2 nilai tengah)!",
+    expectedColumns: ["median_salary"],
+    orderSensitive: false,
+    schemaPreview: [
+      {
+        tableName: "employees",
+        columns: [
+          { name: "id", type: "INT" },
+          { name: "salary", type: "INT", note: "bisa NULL" },
+        ],
+      },
+    ],
+    schemaSql: `
+      CREATE TABLE employees (
+        id INT PRIMARY KEY,
+        salary INT
+      );
+    `,
+    starterSql: `WITH ordered AS (
+  SELECT
+    salary,
+    ROW_NUMBER() OVER (ORDER BY salary ASC) AS rn,
+    COUNT(*) OVER () AS cnt
+  FROM employees
+  WHERE salary IS NOT NULL
+)
+SELECT ROUND(AVG(salary * 1.0), 2) AS median_salary
+FROM ordered
+WHERE ...;`,
+    solutionSql: `WITH ordered AS (
+  SELECT
+    salary,
+    ROW_NUMBER() OVER (ORDER BY salary ASC) AS rn,
+    COUNT(*) OVER () AS cnt
+  FROM employees
+  WHERE salary IS NOT NULL
+)
+SELECT ROUND(AVG(salary * 1.0), 2) AS median_salary
+FROM ordered
+WHERE rn IN ((cnt + 1) / 2, (cnt + 2) / 2);`,
+    hints: [
+      "Trik sakti integer division: untuk `cnt = 5` (ganjil), `(5+1)/2 = 3` dan `(5+2)/2 = 3` (ambil tepat baris ke-3). Untuk `cnt = 4` (genap), `(4+1)/2 = 2` dan `(4+2)/2 = 3` (ambil baris ke-2 & ke-3 lalu `AVG`)!",
+      "Pastikan filter `WHERE salary IS NOT NULL` agar `cnt` dan `rn` tidak tercemar `NULL`.",
+    ],
+    edgeCases: [
+      "Jumlah baris ganjil vs genap harus sama-sama lulus.",
+      "Di PostgreSQL kamu bisa pakai `PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary)`, tapi trik `ROW_NUMBER()` + `COUNT() OVER ()` ini portable di SQLite, MySQL, dan Postgres!",
+    ],
+    approaches: [
+      {
+        title: "Portable Median via ROW_NUMBER() + COUNT() OVER ()",
+        sql: `WITH ordered AS (
+  SELECT
+    salary,
+    ROW_NUMBER() OVER (ORDER BY salary ASC) AS rn,
+    COUNT(*) OVER () AS cnt
+  FROM employees
+  WHERE salary IS NOT NULL
+)
+SELECT ROUND(AVG(salary * 1.0), 2) AS median_salary
+FROM ordered
+WHERE rn IN ((cnt + 1) / 2, (cnt + 2) / 2);`,
+        explanation:
+          "Salah satu trik SQL paling elegan untuk interview karena bekerja di semua engine SQL modern tanpa fungsi khusus.",
+      },
+    ],
+    testCases: [
+      {
+        id: "main-odd",
+        name: "Ganjil (100, 200, 500)",
+        description: "3 karyawan → median 200.",
+        isEdgeCase: false,
+        seedSql: `
+          INSERT INTO employees VALUES (1, 500), (2, 100), (3, 200);
+        `,
+      },
+      {
+        id: "edge-even-with-null",
+        name: "Edge Case: Genap + NULL (100, 200, 300, 600, NULL)",
+        description: "4 baris non-NULL → rata-rata (200 + 300)/2 = 250.",
+        isEdgeCase: true,
+        seedSql: `
+          INSERT INTO employees VALUES (1, 100), (2, 600), (3, 200), (4, 300), (5, NULL);
+        `,
+      },
+    ],
+  },
+  {
+    id: 27,
+    section: "advanced",
+    difficulty: "Hard",
+    title: "Day-1 User Retention (Cohort Analysis)",
+    topics: ["LEFT JOIN", "DATE", "COUNT DISTINCT", "Cohort"],
+    prompt:
+      "Dari tabel `users` (`user_id`, `signup_date`) dan `events` (`user_id`, `event_date`), hitung untuk setiap `signup_date`: jumlah pendaftar (`signups`) dan jumlah user unik yang aktif tepat **1 hari setelah mendaftar** (`retained_d1`, yaitu `event_date = date(signup_date, '+1 day')`). Urutkan berdasarkan `signup_date` naik.",
+    expectedColumns: ["signup_date", "signups", "retained_d1"],
+    orderSensitive: true,
+    schemaPreview: [
+      {
+        tableName: "users",
+        columns: [
+          { name: "user_id", type: "INT" },
+          { name: "signup_date", type: "TEXT", note: "YYYY-MM-DD" },
+        ],
+      },
+      {
+        tableName: "events",
+        columns: [
+          { name: "id", type: "INT" },
+          { name: "user_id", type: "INT" },
+          { name: "event_date", type: "TEXT", note: "YYYY-MM-DD" },
+        ],
+      },
+    ],
+    schemaSql: `
+      CREATE TABLE users (user_id INT PRIMARY KEY, signup_date TEXT NOT NULL);
+      CREATE TABLE events (id INT PRIMARY KEY, user_id INT NOT NULL, event_date TEXT NOT NULL);
+    `,
+    starterSql: `SELECT
+  u.signup_date,
+  COUNT(DISTINCT u.user_id) AS signups,
+  COUNT(DISTINCT e.user_id) AS retained_d1
+FROM users u
+LEFT JOIN events e
+  ON e.user_id = u.user_id
+  AND e.event_date = date(u.signup_date, '+1 day')
+GROUP BY u.signup_date
+ORDER BY u.signup_date ASC;`,
+    solutionSql: `SELECT
+  u.signup_date,
+  COUNT(DISTINCT u.user_id) AS signups,
+  COUNT(DISTINCT e.user_id) AS retained_d1
+FROM users u
+LEFT JOIN events e
+  ON e.user_id = u.user_id
+  AND e.event_date = date(u.signup_date, '+1 day')
+GROUP BY u.signup_date
+ORDER BY u.signup_date ASC;`,
+    hints: [
+      "Gunakan `LEFT JOIN` dengan kondisi tanggal H+1 (`e.event_date = date(u.signup_date, '+1 day')`) di klausa `ON`.",
+      "Pakai `COUNT(DISTINCT ...)` pada KEDUA kolom agar user yang melakukan banyak event di H+1 tidak terhitung ganda!",
+    ],
+    edgeCases: [
+      "User yang melakukan 5 event di H+1 hanya boleh dihitung `1` pada `retained_d1` DAN `1` pada `signups` (fan-out join trap!).",
+      "Tanggal daftar yang 0 user kembali di H+1 tetap harus tampil dengan `retained_d1 = 0`.",
+    ],
+    approaches: [
+      {
+        title: "LEFT JOIN H+1 + COUNT(DISTINCT)",
+        sql: `SELECT
+  u.signup_date,
+  COUNT(DISTINCT u.user_id) AS signups,
+  COUNT(DISTINCT e.user_id) AS retained_d1
+FROM users u
+LEFT JOIN events e
+  ON e.user_id = u.user_id
+  AND e.event_date = date(u.signup_date, '+1 day')
+GROUP BY u.signup_date
+ORDER BY u.signup_date ASC;`,
+        explanation:
+          "Pertanyaan klasik Product Analytics / Data Engineer interview. `COUNT(DISTINCT)` melindungi dari fan-out join.",
+      },
+    ],
+    testCases: [
+      {
+        id: "main",
+        name: "Dataset Utama + Multi-Event H+1 & 0 Retention",
+        description: "User 1 bikin 2 event di H+1 (hitung 1); cohort 2026-01-02 punya 0 retention.",
+        isEdgeCase: false,
+        seedSql: `
+          INSERT INTO users VALUES
+            (1, '2026-01-01'),
+            (2, '2026-01-01'),
+            (3, '2026-01-02');
+          INSERT INTO events VALUES
+            (1, 1, '2026-01-02'),
+            (2, 1, '2026-01-02'),
+            (3, 2, '2026-01-05'),
+            (4, 3, '2026-01-02');
+        `,
+      },
+    ],
+  },
+  {
+    id: 28,
+    section: "advanced",
+    difficulty: "Hard",
+    title: "Pelanggan yang Membeli SEMUA Produk (Relational Division)",
+    topics: ["GROUP BY", "HAVING", "COUNT DISTINCT", "Subquery"],
+    prompt:
+      "Cari `customer_id` yang telah membeli **semua** produk yang ada di tabel `products`. Hati-hati: seorang pelanggan bisa membeli produk yang sama berkali-kali! Urutkan berdasarkan `customer_id` naik.",
+    expectedColumns: ["customer_id"],
+    orderSensitive: true,
+    schemaPreview: [
+      {
+        tableName: "products",
+        columns: [{ name: "product_id", type: "INT" }],
+      },
+      {
+        tableName: "purchases",
+        columns: [
+          { name: "id", type: "INT" },
+          { name: "customer_id", type: "INT" },
+          { name: "product_id", type: "INT" },
+        ],
+      },
+    ],
+    schemaSql: `
+      CREATE TABLE products (product_id INT PRIMARY KEY);
+      CREATE TABLE purchases (id INT PRIMARY KEY, customer_id INT NOT NULL, product_id INT NOT NULL);
+    `,
+    starterSql: `SELECT customer_id
+FROM purchases
+WHERE product_id IN (SELECT product_id FROM products)
+GROUP BY customer_id
+HAVING COUNT(DISTINCT product_id) = (SELECT COUNT(*) FROM products)
+ORDER BY customer_id ASC;`,
+    solutionSql: `SELECT customer_id
+FROM purchases
+WHERE product_id IN (SELECT product_id FROM products)
+GROUP BY customer_id
+HAVING COUNT(DISTINCT product_id) = (SELECT COUNT(*) FROM products)
+ORDER BY customer_id ASC;`,
+    hints: [
+      "Gunakan `HAVING COUNT(DISTINCT product_id) = (SELECT COUNT(*) FROM products)`.",
+      "Tambahkan `WHERE product_id IN (SELECT product_id FROM products)` agar produk yang sudah dihapus/tidak ada di katalog tidak ikut menambah hitungan.",
+    ],
+    edgeCases: [
+      "Pelanggan yang membeli produk #1 sebanyak 3x punya `COUNT(*) = 3`, tetapi `COUNT(DISTINCT product_id) = 1` — wajib `DISTINCT`!",
+    ],
+    approaches: [
+      {
+        title: "GROUP BY + HAVING COUNT(DISTINCT) = Total Products",
+        sql: `SELECT customer_id
+FROM purchases
+WHERE product_id IN (SELECT product_id FROM products)
+GROUP BY customer_id
+HAVING COUNT(DISTINCT product_id) = (SELECT COUNT(*) FROM products)
+ORDER BY customer_id ASC;`,
+        explanation:
+          "Versi terkenal dari LeetCode #1045 (Customers Who Bought All Products).",
+      },
+    ],
+    testCases: [
+      {
+        id: "main",
+        name: "Dataset Utama + Pembelian Produk Sama Berulang",
+        description: "Customer 1 beli produk 1 & 2 (semua); Customer 2 beli produk 1 dua kali (bukan semua!).",
+        isEdgeCase: false,
+        seedSql: `
+          INSERT INTO products VALUES (1), (2);
+          INSERT INTO purchases VALUES
+            (1, 1, 1),
+            (2, 1, 2),
+            (3, 2, 1),
+            (4, 2, 1),
+            (5, 3, 2);
+        `,
+      },
+    ],
+  },
+  {
+    id: 29,
+    section: "advanced",
+    difficulty: "Hard",
+    title: "Status Order Pertama & Terakhir per User",
+    topics: ["ROW_NUMBER", "CASE WHEN", "Window Functions"],
+    prompt:
+      "Untuk setiap `user_id` di tabel `orders`, tampilkan status order paling awal (`first_status`) dan status order paling akhir (`last_status`) berdasarkan `created_at` (tie-breaker `id ASC` untuk pertama, `id DESC` untuk terakhir). Urutkan berdasarkan `user_id` naik.",
+    expectedColumns: ["user_id", "first_status", "last_status"],
+    orderSensitive: true,
+    schemaPreview: [
+      {
+        tableName: "orders",
+        columns: [
+          { name: "id", type: "INT" },
+          { name: "user_id", type: "INT" },
+          { name: "status", type: "TEXT" },
+          { name: "created_at", type: "TEXT" },
+        ],
+      },
+    ],
+    schemaSql: `
+      CREATE TABLE orders (
+        id INT PRIMARY KEY,
+        user_id INT NOT NULL,
+        status TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+    `,
+    starterSql: `WITH ranked AS (
+  SELECT
+    user_id,
+    status,
+    ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at ASC, id ASC) AS rn_first,
+    ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at DESC, id DESC) AS rn_last
+  FROM orders
+)
+SELECT
+  user_id,
+  MAX(CASE WHEN rn_first = 1 THEN status END) AS first_status,
+  MAX(CASE WHEN rn_last = 1 THEN status END) AS last_status
+FROM ranked
+GROUP BY user_id
+ORDER BY user_id ASC;`,
+    solutionSql: `WITH ranked AS (
+  SELECT
+    user_id,
+    status,
+    ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at ASC, id ASC) AS rn_first,
+    ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at DESC, id DESC) AS rn_last
+  FROM orders
+)
+SELECT
+  user_id,
+  MAX(CASE WHEN rn_first = 1 THEN status END) AS first_status,
+  MAX(CASE WHEN rn_last = 1 THEN status END) AS last_status
+FROM ranked
+GROUP BY user_id
+ORDER BY user_id ASC;`,
+    hints: [
+      "Hitung dua `ROW_NUMBER()`: satu urut `ASC` (`rn_first`) dan satu urut `DESC` (`rn_last`), lalu gabungkan menjadi 1 baris per user dengan `MAX(CASE WHEN ...)`.",
+    ],
+    edgeCases: [
+      "User yang hanya punya 1 order memiliki `rn_first = 1` dan `rn_last = 1` sekaligus → `first_status` dan `last_status` bernilai sama.",
+      "Lebih aman daripada `LAST_VALUE()` yang sering menjebak karena default frame `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`!",
+    ],
+    approaches: [
+      {
+        title: "Dual ROW_NUMBER() + Conditional MAX()",
+        sql: `WITH ranked AS (
+  SELECT
+    user_id,
+    status,
+    ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at ASC, id ASC) AS rn_first,
+    ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at DESC, id DESC) AS rn_last
+  FROM orders
+)
+SELECT
+  user_id,
+  MAX(CASE WHEN rn_first = 1 THEN status END) AS first_status,
+  MAX(CASE WHEN rn_last = 1 THEN status END) AS last_status
+FROM ranked
+GROUP BY user_id
+ORDER BY user_id ASC;`,
+        explanation:
+          "Menghindari jebakan frame default `LAST_VALUE()` dan selalu deterministik berkat tie-breaker `id`.",
+      },
+    ],
+    testCases: [
+      {
+        id: "main",
+        name: "Dataset Utama + User 1 Order",
+        description: "User 1 punya 3 order; User 2 hanya punya 1 order.",
+        isEdgeCase: false,
+        seedSql: `
+          INSERT INTO orders VALUES
+            (1, 1, 'failed', '2026-01-01 08:00:00'),
+            (2, 1, 'paid',   '2026-01-02 09:00:00'),
+            (3, 1, 'refunded','2026-01-03 10:00:00'),
+            (4, 2, 'paid',   '2026-01-01 12:00:00');
+        `,
+      },
+    ],
+  },
+  {
+    id: 30,
+    section: "advanced",
+    difficulty: "Hard",
+    title: "Deteksi Anomali Transaksi (> 2x Rata-Rata User Sendiri)",
+    topics: ["Window AVG", "PARTITION BY", "Fraud Detection"],
+    prompt:
+      "Dalam sistem deteksi fraud, temukan semua transaksi (`tx_id`, `user_id`, `amount`) yang nilainya **lebih dari 2 kali** rata-rata seluruh transaksi milik user tersebut (`amount > 2 * avg_user_amount`). Urutkan berdasarkan `tx_id` naik.",
+    expectedColumns: ["tx_id", "user_id", "amount"],
+    orderSensitive: true,
+    schemaPreview: [
+      {
+        tableName: "transactions",
+        columns: [
+          { name: "tx_id", type: "INT" },
+          { name: "user_id", type: "INT" },
+          { name: "amount", type: "INT" },
+        ],
+      },
+    ],
+    schemaSql: `
+      CREATE TABLE transactions (
+        tx_id INT PRIMARY KEY,
+        user_id INT NOT NULL,
+        amount INT NOT NULL
+      );
+    `,
+    starterSql: `WITH stats AS (
+  SELECT
+    tx_id,
+    user_id,
+    amount,
+    AVG(amount) OVER (PARTITION BY user_id) AS avg_amount
+  FROM transactions
+)
+SELECT tx_id, user_id, amount
+FROM stats
+WHERE ...
+ORDER BY tx_id ASC;`,
+    solutionSql: `WITH stats AS (
+  SELECT
+    tx_id,
+    user_id,
+    amount,
+    AVG(amount) OVER (PARTITION BY user_id) AS avg_amount
+  FROM transactions
+)
+SELECT tx_id, user_id, amount
+FROM stats
+WHERE amount > 2 * avg_amount
+ORDER BY tx_id ASC;`,
+    hints: [
+      "Hitung `AVG(amount) OVER (PARTITION BY user_id)` di CTE, lalu filter `amount > 2 * avg_amount`.",
+    ],
+    edgeCases: [
+      "User yang hanya punya 1 transaksi tidak mungkin memiliki `amount > 2 * amount` (aman tidak terdeteksi false positive).",
+      "Batas strictly lebih dari 2x (`>` bukan `>=`).",
+    ],
+    approaches: [
+      {
+        title: "Window AVG() OVER (PARTITION BY user_id)",
+        sql: `WITH stats AS (
+  SELECT
+    tx_id,
+    user_id,
+    amount,
+    AVG(amount) OVER (PARTITION BY user_id) AS avg_amount
+  FROM transactions
+)
+SELECT tx_id, user_id, amount
+FROM stats
+WHERE amount > 2 * avg_amount
+ORDER BY tx_id ASC;`,
+        explanation:
+          "Pola analitik risiko/fraud nyata (mirip Risk Intelligence System!) untuk mendeteksi outlier per entitas dalam satu pass.",
+      },
+    ],
+    testCases: [
+      {
+        id: "main",
+        name: "Dataset Utama + Single-Tx User",
+        description: "User 1 avg = (100+100+100+900)/4 = 300 → tx 900 (>600) anomali; User 2 hanya 1 tx (aman).",
+        isEdgeCase: false,
+        seedSql: `
+          INSERT INTO transactions VALUES
+            (1, 1, 100),
+            (2, 1, 100),
+            (3, 1, 100),
+            (4, 1, 900),
+            (5, 2, 5000);
+        `,
+      },
+    ],
+  },
 ];

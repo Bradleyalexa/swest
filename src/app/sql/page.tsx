@@ -13,6 +13,7 @@ import {
   Circle,
   Copy,
   Database,
+  FileCode2,
   Lightbulb,
   Loader2,
   Play,
@@ -165,8 +166,7 @@ export default function SqlDojoPage() {
   const activeProblem: SqlProblem =
     sectionProblems.find((p) => p.id === selectedId) ?? sectionProblems[0];
 
-  const currentSql =
-    codeByProblem[activeProblem.id] ?? activeProblem.starterSql;
+  const currentSql = codeByProblem[activeProblem.id] ?? "";
 
   const selectProblem = (prob: SqlProblem) => {
     setSection(prob.section);
@@ -625,19 +625,34 @@ export default function SqlDojoPage() {
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
                   onClick={() => {
                     setCodeByProblem((prev) => ({
                       ...prev,
                       [activeProblem.id]: activeProblem.starterSql,
                     }));
+                  }}
+                  title="Isi editor dengan kerangka template SQL (opsional)"
+                  className="h-8 px-2.5 rounded-lg border border-[var(--hairline)] bg-[var(--surface)] text-xs text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <FileCode2 className="w-3.5 h-3.5" />
+                  <span>Template</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setCodeByProblem((prev) => ({
+                      ...prev,
+                      [activeProblem.id]: "",
+                    }));
                     setEvaluation(null);
                   }}
+                  title="Kosongkan editor"
                   className="h-8 px-2.5 rounded-lg border border-[var(--hairline)] bg-[var(--surface)] text-xs text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-1 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Reset</span>
+                  <span>Clear</span>
                 </button>
 
                 <button
@@ -679,7 +694,7 @@ export default function SqlDojoPage() {
               }}
               spellCheck={false}
               rows={11}
-              placeholder="Tulis query SQL kamu di sini..."
+              placeholder="-- Tulis query SQL dari nol di sini (atau klik tombol 'Template' di atas jika butuh kerangka)..."
               className="w-full p-4 bg-[var(--paper)] font-mono text-xs sm:text-[13px] leading-relaxed text-[var(--ink)] focus:outline-none resize-y"
             />
           </div>
