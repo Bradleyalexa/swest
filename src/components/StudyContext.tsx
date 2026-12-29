@@ -1,11 +1,27 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  useRef,
+} from "react";
 import { StudyProgress } from "@/data/types";
 import { mergeStudyProgress } from "@/lib/sync";
+import {
+  PROGRESS_CHANGED_EVENT,
+  applyMergedSatelliteStores,
+  buildLocalCloudSnapshot,
+  mergeCloudSnapshots,
+} from "@/lib/cloudProfile";
+import type { CloudProfileSnapshot } from "@/app/api/profile/sync/route";
 
 const STORAGE_KEY = "swestudy_progress_v1";
 const THEME_KEY = "swestudy_theme_v1";
+const PUSH_DEBOUNCE_MS = 4_000;
+const FOCUS_PULL_COOLDOWN_MS = 30_000;
 
 const DEFAULT_PROGRESS: StudyProgress = {
   seenIds: [],
@@ -20,10 +36,22 @@ const DEFAULT_PROGRESS: StudyProgress = {
   lastStudiedDate: null,
 };
 
+export interface CloudSyncState {
+  authenticated: boolean;
+  blobConfigured: boolean;
+  syncing: boolean;
+  lastSyncedAt: number | null;
+  error: string | null;
+}
+
 interface StudyContextValue {
   progress: StudyProgress;
   hydrated: boolean;
   darkMode: boolean;
+  cloudSync: CloudSyncState;
+  loginPersonalAccount: (pin: string) => Promise<{ ok: boolean; error?: string }>;
+  logoutPersonalAccount: () => Promise<void>;
+  syncNow: () => Promise<void>;
   toggleDarkMode: () => void;
   isSeen: (id: number) => boolean;
   markSeen: (id: number) => void;
@@ -61,6 +89,154 @@ export function StudyProvider({ children }: { children: React.ReactNode }) {
   const [progress, setProgress] = useState<StudyProgress>(DEFAULT_PROGRESS);
   const [hydrated, setHydrated] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
+  const [cloudSync, setCloudSync] = useState<CloudSyncState>({
+    authenticated: false,
+    blobConfigured: false,
+    syncing: false,
+    lastSyncedAt: null,
+    error: null,
+  });
+
+  const progressRef = useRef<StudyProgress>(DEFAULT_PROGRESS);
+  const authRef = useRef<{ authenticated: boolean; blobConfigured: boolean }>({
+    authenticated: false,
+    blobConfigured: false,
+  });
+  const pushTimerRef = useRef<number | null>(null);
+  const lastPullAtRef = useRef<number>(0);
+  const syncInFlightRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    progressRef.current = progress;
+  }, [progress]);
+
+  useEffect(() => {
+    authRef.current = {
+      authenticated: cloudSync.authenticated,
+      blobConfigured: cloudSync.blobConfigured,
+    };
+  }, [cloudSync.authenticated, cloudSync.blobConfigured]);
+
+  const pushSnapshotToCloud = useCallback(async (snapshot: CloudProfileSnapshot) => {
+    if (!authRef.current.authenticated || !authRef.current.blobConfigured) return;
+    setCloudSync((prev) => ({ ...prev, syncing: true, error: null }));
+    try {
+      const res = await fetch("/api/profile/sync", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profile: snapshot }),
+      });
+      if (res.status === 401) {
+        setCloudSync((prev) => ({
+          ...prev,
+          authenticated: false,
+          syncing: false,
+        }));
+        return;
+      }
+      if (!res.ok) {
+        throw new Error("Gagal menyimpan progress ke cloud.");
+      }
+      const data = (await res.json()) as { updatedAt?: number };
+      setCloudSync((prev) => ({
+        ...prev,
+        syncing: false,
+        lastSyncedAt: data.updatedAt ?? Date.now(),
+        error: null,
+      }));
+    } catch (err) {
+      setCloudSync((prev) => ({
+        ...prev,
+        syncing: false,
+        error: err instanceof Error ? err.message : "Gagal sync ke cloud.",
+      }));
+    }
+  }, []);
+
+  const scheduleDebouncedPush = useCallback(() => {
+    if (!authRef.current.authenticated || !authRef.current.blobConfigured) return;
+    if (pushTimerRef.current !== null) {
+      window.clearTimeout(pushTimerRef.current);
+    }
+    pushTimerRef.current = window.setTimeout(() => {
+      pushTimerRef.current = null;
+      const snapshot = buildLocalCloudSnapshot(progressRef.current);
+      void pushSnapshotToCloud(snapshot);
+    }, PUSH_DEBOUNCE_MS);
+  }, [pushSnapshotToCloud]);
+
+  const pullAndMergeCloud = useCallback(
+    async (pushAfterMerge: boolean) => {
+      if (!authRef.current.authenticated || !authRef.current.blobConfigured) return;
+      if (syncInFlightRef.current) return;
+      syncInFlightRef.current = true;
+      lastPullAtRef.current = Date.now();
+      setCloudSync((prev) => ({ ...prev, syncing: true, error: null }));
+
+      try {
+        const res = await fetch("/api/profile/sync", { cache: "no-store" });
+        if (res.status === 401) {
+          setCloudSync((prev) => ({
+            ...prev,
+            authenticated: false,
+            syncing: false,
+          }));
+          return;
+        }
+        if (!res.ok) {
+          throw new Error("Gagal mengambil progress dari cloud.");
+        }
+        const data = (await res.json()) as { profile: CloudProfileSnapshot | null };
+        const localSnap = buildLocalCloudSnapshot(progressRef.current);
+        const merged = mergeCloudSnapshots(localSnap, data.profile);
+
+        // Apply merged progress locally
+        progressRef.current = merged.progress;
+        setProgress(merged.progress);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged.progress));
+        } catch {
+          // ignore
+        }
+        applyMergedSatelliteStores(merged);
+
+        // Push merged result back if requested or if remote was empty
+        if (pushAfterMerge || !data.profile) {
+          const putRes = await fetch("/api/profile/sync", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ profile: merged }),
+          });
+          if (putRes.ok) {
+            const putData = (await putRes.json()) as { updatedAt?: number };
+            setCloudSync((prev) => ({
+              ...prev,
+              syncing: false,
+              lastSyncedAt: putData.updatedAt ?? Date.now(),
+              error: null,
+            }));
+            return;
+          }
+        }
+
+        setCloudSync((prev) => ({
+          ...prev,
+          syncing: false,
+          lastSyncedAt: Date.now(),
+          error: null,
+        }));
+      } catch (err) {
+        setCloudSync((prev) => ({
+          ...prev,
+          syncing: false,
+          error: err instanceof Error ? err.message : "Gagal sync cloud.",
+        }));
+      } finally {
+        syncInFlightRef.current = false;
+      }
+    },
+    []
+  );
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -89,17 +265,142 @@ export function StudyProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const persist = useCallback((updater: (prev: StudyProgress) => StudyProgress) => {
-    setProgress((prev) => {
-      const next = updater(prev);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore quota errors
+  const persist = useCallback(
+    (updater: (prev: StudyProgress) => StudyProgress) => {
+      setProgress((prev) => {
+        const next = updater(prev);
+        progressRef.current = next;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // Ignore quota errors
+        }
+        return next;
+      });
+      scheduleDebouncedPush();
+    },
+    [scheduleDebouncedPush]
+  );
+
+  // Check existing 30-day PIN session cookie on mount & auto-pull if logged in
+  useEffect(() => {
+    if (!hydrated) return;
+    let active = true;
+    fetch("/api/vault/auth", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data: { authenticated?: boolean; blobConfigured?: boolean }) => {
+        if (!active) return;
+        const authed = Boolean(data.authenticated);
+        const hasBlob = Boolean(data.blobConfigured);
+        authRef.current = { authenticated: authed, blobConfigured: hasBlob };
+        setCloudSync((prev) => ({
+          ...prev,
+          authenticated: authed,
+          blobConfigured: hasBlob,
+        }));
+        if (authed && hasBlob) {
+          void pullAndMergeCloud(false);
+        }
+      })
+      .catch(() => {
+        // Ignore offline/network errors silently
+      });
+    return () => {
+      active = false;
+    };
+  }, [hydrated, pullAndMergeCloud]);
+
+  // Listen to satellite store updates (DSA, SQL, Interview Q&A) + tab-focus pull
+  useEffect(() => {
+    if (!hydrated) return;
+
+    const onLocalSatelliteChanged = () => {
+      scheduleDebouncedPush();
+    };
+
+    const onTabFocus = () => {
+      if (document.visibilityState !== "visible") return;
+      if (!authRef.current.authenticated || !authRef.current.blobConfigured) return;
+      if (Date.now() - lastPullAtRef.current < FOCUS_PULL_COOLDOWN_MS) return;
+      void pullAndMergeCloud(false);
+    };
+
+    window.addEventListener(PROGRESS_CHANGED_EVENT, onLocalSatelliteChanged);
+    document.addEventListener("visibilitychange", onTabFocus);
+    window.addEventListener("focus", onTabFocus);
+    window.addEventListener("online", onTabFocus);
+
+    return () => {
+      window.removeEventListener(PROGRESS_CHANGED_EVENT, onLocalSatelliteChanged);
+      document.removeEventListener("visibilitychange", onTabFocus);
+      window.removeEventListener("focus", onTabFocus);
+      window.removeEventListener("online", onTabFocus);
+      if (pushTimerRef.current !== null) {
+        window.clearTimeout(pushTimerRef.current);
       }
-      return next;
-    });
+    };
+  }, [hydrated, scheduleDebouncedPush, pullAndMergeCloud]);
+
+  const loginPersonalAccount = useCallback(
+    async (pin: string): Promise<{ ok: boolean; error?: string }> => {
+      try {
+        const res = await fetch("/api/vault/auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          blobConfigured?: boolean;
+          error?: string;
+        };
+        if (!res.ok || !data.ok) {
+          return { ok: false, error: data.error || "PIN salah." };
+        }
+        const hasBlob = Boolean(data.blobConfigured);
+        authRef.current = { authenticated: true, blobConfigured: hasBlob };
+        setCloudSync((prev) => ({
+          ...prev,
+          authenticated: true,
+          blobConfigured: hasBlob,
+          error: null,
+        }));
+        if (hasBlob) {
+          await pullAndMergeCloud(true);
+        }
+        return { ok: true };
+      } catch {
+        return { ok: false, error: "Gagal terhubung ke server." };
+      }
+    },
+    [pullAndMergeCloud]
+  );
+
+  const logoutPersonalAccount = useCallback(async () => {
+    try {
+      await fetch("/api/vault/auth", { method: "DELETE" });
+    } catch {
+      // ignore
+    }
+    authRef.current = {
+      ...authRef.current,
+      authenticated: false,
+    };
+    setCloudSync((prev) => ({
+      ...prev,
+      authenticated: false,
+      syncing: false,
+      error: null,
+    }));
   }, []);
+
+  const syncNow = useCallback(async () => {
+    if (pushTimerRef.current !== null) {
+      window.clearTimeout(pushTimerRef.current);
+      pushTimerRef.current = null;
+    }
+    await pullAndMergeCloud(true);
+  }, [pullAndMergeCloud]);
 
   const toggleDarkMode = useCallback(() => {
     setDarkMode((prev) => {
@@ -267,6 +568,10 @@ export function StudyProvider({ children }: { children: React.ReactNode }) {
         progress,
         hydrated,
         darkMode,
+        cloudSync,
+        loginPersonalAccount,
+        logoutPersonalAccount,
+        syncNow,
         toggleDarkMode,
         isSeen,
         markSeen,

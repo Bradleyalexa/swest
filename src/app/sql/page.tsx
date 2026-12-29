@@ -34,6 +34,10 @@ import {
   SqlTableResult,
   evaluateSqlProblem,
 } from "@/lib/sqlRunner";
+import {
+  CLOUD_PULLED_EVENT,
+  notifyLocalProgressChanged,
+} from "@/lib/cloudProfile";
 
 const SQL_SOLVED_STORAGE_KEY = "swest_sql_solved_v1";
 
@@ -131,18 +135,23 @@ export default function SqlDojoPage() {
   const [copiedSolutionIdx, setCopiedSolutionIdx] = useState<number | null>(null);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(SQL_SOLVED_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          setSolvedIds(parsed.filter((n) => typeof n === "number"));
+    const readLocal = () => {
+      try {
+        const raw = localStorage.getItem(SQL_SOLVED_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            setSolvedIds(parsed.filter((n) => typeof n === "number"));
+          }
         }
+      } catch {
+        // ignore
       }
-    } catch {
-      // ignore
-    }
-    setHydrated(true);
+      setHydrated(true);
+    };
+    readLocal();
+    window.addEventListener(CLOUD_PULLED_EVENT, readLocal);
+    return () => window.removeEventListener(CLOUD_PULLED_EVENT, readLocal);
   }, []);
 
   const markSolved = useCallback((id: number) => {
@@ -154,6 +163,7 @@ export default function SqlDojoPage() {
       } catch {
         // ignore
       }
+      notifyLocalProgressChanged();
       return next;
     });
   }, []);

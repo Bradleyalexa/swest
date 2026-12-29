@@ -17,6 +17,10 @@ import {
   X,
 } from "lucide-react";
 import { DSA_PATTERNS, DSA_PROBLEMS, DsaPattern } from "@/data/dsa";
+import {
+  CLOUD_PULLED_EVENT,
+  notifyLocalProgressChanged,
+} from "@/lib/cloudProfile";
 
 const DSA_STORAGE_KEY = "swest_dsa_progress_v1";
 
@@ -59,9 +63,9 @@ function DsaDojoContent() {
   const [drillScore, setDrillScore] = useState(0);
   const [drillTotal, setDrillTotal] = useState(0);
 
-  // Separate localStorage persistence (completely isolated from SWE study progress)
+  // Separate localStorage persistence + sync with Personal Cloud Profile
   useEffect(() => {
-    queueMicrotask(() => {
+    const readLocal = () => {
       try {
         const raw = localStorage.getItem(DSA_STORAGE_KEY);
         if (raw) {
@@ -75,7 +79,10 @@ function DsaDojoContent() {
       } finally {
         setHydrated(true);
       }
-    });
+    };
+    queueMicrotask(readLocal);
+    window.addEventListener(CLOUD_PULLED_EVENT, readLocal);
+    return () => window.removeEventListener(CLOUD_PULLED_EVENT, readLocal);
   }, []);
 
   const persistSolved = (next: number[]) => {
@@ -85,6 +92,7 @@ function DsaDojoContent() {
     } catch {
       // ignore
     }
+    notifyLocalProgressChanged();
   };
 
   const toggleSolved = (id: number) => {

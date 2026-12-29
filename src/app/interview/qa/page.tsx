@@ -32,6 +32,10 @@ import {
   STORY_ANCHORS,
   StoryTag,
 } from "@/data/interviewQa";
+import {
+  CLOUD_PULLED_EVENT,
+  notifyLocalProgressChanged,
+} from "@/lib/cloudProfile";
 
 const STORAGE_KEY = "swest_interview_qa_practiced_v1";
 
@@ -56,20 +60,25 @@ export default function InterviewQaPage() {
   const [speakingId, setSpeakingId] = useState<number | null>(null);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          setPracticedIds(parsed.filter((n) => typeof n === "number"));
+    const readLocal = () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            setPracticedIds(parsed.filter((n) => typeof n === "number"));
+          }
         }
+      } catch {
+        // Ignore storage read errors
       }
-    } catch {
-      // Ignore storage read errors
-    }
-    setHydrated(true);
+      setHydrated(true);
+    };
+    readLocal();
+    window.addEventListener(CLOUD_PULLED_EVENT, readLocal);
 
     return () => {
+      window.removeEventListener(CLOUD_PULLED_EVENT, readLocal);
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -86,6 +95,7 @@ export default function InterviewQaPage() {
       } catch {
         // Ignore storage write errors
       }
+      notifyLocalProgressChanged();
       return next;
     });
   };

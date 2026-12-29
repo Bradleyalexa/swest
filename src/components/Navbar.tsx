@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useStudy } from "./StudyContext";
 import { QuickSearch } from "./QuickSearch";
+import { AccountSyncButton } from "./AccountSyncButton";
 import { KNOWLEDGE_ITEMS, getRankForXp } from "@/lib/knowledge";
 
 const NAV_ITEMS = [
@@ -164,6 +165,8 @@ export function Navbar() {
                 </div>
               </>
             )}
+
+            <AccountSyncButton />
 
             <Link
               href="/vault"

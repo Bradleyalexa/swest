@@ -2,7 +2,7 @@ import crypto from "crypto";
 import { cookies } from "next/headers";
 
 export const VAULT_COOKIE_NAME = "swest_vault_auth";
-const SESSION_MAX_AGE_SECONDS = 60 * 60 * 12; // 12 hours
+const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days (personal device session)
 
 export interface CloudVaultItem {
   id: string;
