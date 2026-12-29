@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   CheckCircle2,
   Cloud,
@@ -124,15 +125,17 @@ export function AccountSyncButton() {
         </span>
       </button>
 
-      {open && (
-        <div
-          onClick={() => setOpen(false)}
-          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
-        >
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl border border-[var(--hairline)] bg-[var(--surface)] p-5 sm:p-6 space-y-5 card-stack"
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
           >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-2xl border border-[var(--hairline)] bg-[var(--surface)] p-5 sm:p-6 space-y-5 card-stack my-auto"
+            >
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold">
@@ -342,8 +345,9 @@ export function AccountSyncButton() {
               </div>
             )}
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </>
   );
 }
