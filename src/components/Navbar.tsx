@@ -46,20 +46,20 @@ export function Navbar() {
     <>
       {/* Top Bar — Slim, editorial, hairline */}
       <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[var(--paper)]/90 backdrop-blur-md">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 lg:gap-4">
           {/* Editorial Wordmark */}
-          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+          <Link href="/" className="flex items-center gap-2 group shrink-0">
             <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] group-hover:scale-110 transition-transform" />
             <span className="font-mono font-bold tracking-tight text-sm uppercase text-[var(--ink)]">
               SWEST
             </span>
-            <span className="hidden sm:inline font-mono text-[11px] text-[var(--ink-muted)] border-l border-[var(--hairline)] pl-2.5">
+            <span className="hidden xl:inline font-mono text-[11px] text-[var(--ink-muted)] border-l border-[var(--hairline)] pl-2.5 whitespace-nowrap">
               SWE Field Manual
             </span>
           </Link>
 
           {/* Desktop Navigation — minimal underline tabs */}
-          <nav className="hidden md:flex items-center gap-1 h-full">
+          <nav className="hidden md:flex items-center gap-0.5 lg:gap-1 h-full min-w-0">
             {DESKTOP_NAV_ITEMS.map((item) => {
               const active =
                 item.href === "/" || item.href === "/interview"
@@ -69,7 +69,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative h-full px-3.5 flex items-center text-[13px] font-medium transition-colors ${
+                  className={`relative h-full px-2 lg:px-3 flex items-center text-[12.5px] lg:text-[13px] font-medium whitespace-nowrap transition-colors ${
                     active
                       ? "text-[var(--ink)]"
                       : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
@@ -77,7 +77,7 @@ export function Navbar() {
                 >
                   {item.label}
                   {active && (
-                    <span className="absolute bottom-0 inset-x-3 h-[2px] bg-[var(--accent)] rounded-full" />
+                    <span className="absolute bottom-0 inset-x-2 h-[2px] bg-[var(--accent)] rounded-full" />
                   )}
                 </Link>
               );
@@ -85,7 +85,7 @@ export function Navbar() {
           </nav>
 
           {/* Compact Metrics & Theme Toggle */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             {/* Global Keyword Search (Cmd+K) */}
             <QuickSearch />
 
@@ -122,7 +122,7 @@ export function Navbar() {
                 <Link
                   href="/cards"
                   title="Kartu yang sudah dilihat"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--hairline)] bg-[var(--surface)] text-[11px] font-mono tabular-nums text-[var(--ink)] hover:border-[var(--ink-muted)] transition-colors"
+                  className="hidden xl:inline-flex items-center gap-1.5 px-2.5 h-8 rounded-md border border-[var(--hairline)] bg-[var(--surface)] text-[11px] font-mono tabular-nums text-[var(--ink)] hover:border-[var(--ink-muted)] transition-colors whitespace-nowrap"
                 >
                   <Eye className="w-3.5 h-3.5 text-[#1f6e4a] dark:text-[#34a874]" />
                   <span>
@@ -132,7 +132,7 @@ export function Navbar() {
 
                 <div
                   title={`Rank: ${rank.title}`}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--hairline)] bg-[var(--surface)] text-[11px] font-mono tabular-nums text-[var(--ink)]"
+                  className="hidden 2xl:inline-flex items-center gap-1.5 px-2.5 h-8 rounded-md border border-[var(--hairline)] bg-[var(--surface)] text-[11px] font-mono tabular-nums text-[var(--ink)] whitespace-nowrap"
                 >
                   <Flame className="w-3.5 h-3.5 text-[var(--accent)]" />
                   <span>{progress.xp} XP</span>
