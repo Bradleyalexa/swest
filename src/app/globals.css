@@ -30,6 +30,13 @@
   --accent-hover: #eb7c5c;
 }
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
 body {
   background-color: var(--paper);
   color: var(--ink);

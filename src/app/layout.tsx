@@ -50,7 +50,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-[var(--paper)] text-[var(--ink)] transition-colors selection:bg-[#c84b28]/20 selection:text-[#c84b28]">
         <StudyProvider>
           <Navbar />
-          <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-24 md:pb-12">
+          <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-24 md:pb-12 overflow-x-clip">
             {children}
           </main>
           <footer className="hidden md:block border-t border-[var(--hairline)] py-6 text-center font-mono text-[11px] tracking-wide text-[var(--ink-muted)]">

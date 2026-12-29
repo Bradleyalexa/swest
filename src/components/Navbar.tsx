@@ -89,11 +89,11 @@ export function Navbar() {
             {/* Global Keyword Search (Cmd+K) */}
             <QuickSearch />
 
-            {/* Separate Portal Door for DSA Dojo */}
+            {/* Separate Portal Door for DSA Dojo (Desktop) */}
             <Link
               href="/dsa"
               title="Pintu terpisah: DSA & Algo Dojo (Python Live Coding)"
-              className={`inline-flex items-center gap-1 px-2 sm:px-2.5 h-8 rounded-md border text-[11px] font-mono font-semibold transition-colors ${
+              className={`hidden md:inline-flex items-center gap-1 px-2.5 h-8 rounded-md border text-[11px] font-mono font-semibold transition-colors ${
                 pathname.startsWith("/dsa")
                   ? "border-[var(--accent)] bg-[var(--accent)] text-white"
                   : "border-[var(--accent)]/40 bg-[var(--surface)] text-[var(--accent)] hover:border-[var(--accent)]"
@@ -103,11 +103,11 @@ export function Navbar() {
               <span>DSA</span>
             </Link>
 
-            {/* Separate Portal Door for SQL Dojo */}
+            {/* Separate Portal Door for SQL Dojo (Desktop) */}
             <Link
               href="/sql"
               title="SQL Query Practice Dojo (Live SQLite Checker + Edge Cases)"
-              className={`inline-flex items-center gap-1 px-2 sm:px-2.5 h-8 rounded-md border text-[11px] font-mono font-semibold transition-colors ${
+              className={`hidden md:inline-flex items-center gap-1 px-2.5 h-8 rounded-md border text-[11px] font-mono font-semibold transition-colors ${
                 pathname.startsWith("/sql")
                   ? "border-[var(--accent)] bg-[var(--accent)] text-white"
                   : "border-[var(--accent)]/40 bg-[var(--surface)] text-[var(--accent)] hover:border-[var(--accent)]"
@@ -115,32 +115,6 @@ export function Navbar() {
             >
               <Database className="w-3.5 h-3.5" />
               <span>SQL</span>
-            </Link>
-
-            <Link
-              href="/interview"
-              title="Interview Playbook (micro1, Hello Interview, FDE)"
-              className={`md:hidden inline-flex items-center gap-1 px-2 h-8 rounded-md border text-[11px] font-mono font-medium transition-colors ${
-                pathname === "/interview"
-                  ? "border-[var(--accent)] bg-[var(--accent)]/12 text-[var(--accent)]"
-                  : "border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink)]"
-              }`}
-            >
-              <Mic className="w-3.5 h-3.5 text-[var(--accent)]" />
-              <span>Prep</span>
-            </Link>
-
-            <Link
-              href="/interview/qa"
-              title="Bank Pertanyaan Umum Interview (20 Q&A)"
-              className={`md:hidden inline-flex items-center gap-1 px-2 h-8 rounded-md border text-[11px] font-mono font-medium transition-colors ${
-                pathname.startsWith("/interview/qa")
-                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                  : "border-[var(--accent)]/40 bg-[var(--surface)] text-[var(--accent)]"
-              }`}
-            >
-              <MessageSquareQuote className="w-3.5 h-3.5" />
-              <span>Q&amp;A</span>
             </Link>
 
             {hydrated && (
@@ -184,10 +158,63 @@ export function Navbar() {
             <button
               onClick={toggleDarkMode}
               aria-label="Ubah tema terang/gelap"
-              className="w-9 h-9 rounded-md border border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)] flex items-center justify-center transition-colors cursor-pointer active:scale-95"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-md border border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)] flex items-center justify-center transition-colors cursor-pointer active:scale-95"
             >
               {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
+          </div>
+        </div>
+
+        {/* Mobile Quick Portal Sub-Bar (zero horizontal overflow) */}
+        <div className="md:hidden border-t border-[var(--hairline)]/70 px-3 py-1.5">
+          <div className="grid grid-cols-4 gap-1.5">
+            <Link
+              href="/dsa"
+              className={`h-8 rounded-md border text-[11px] font-mono font-semibold inline-flex items-center justify-center gap-1 transition-colors ${
+                pathname.startsWith("/dsa")
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                  : "border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink)]"
+              }`}
+            >
+              <Code2 className="w-3.5 h-3.5 text-current" />
+              <span>DSA</span>
+            </Link>
+
+            <Link
+              href="/sql"
+              className={`h-8 rounded-md border text-[11px] font-mono font-semibold inline-flex items-center justify-center gap-1 transition-colors ${
+                pathname.startsWith("/sql")
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                  : "border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink)]"
+              }`}
+            >
+              <Database className="w-3.5 h-3.5 text-current" />
+              <span>SQL</span>
+            </Link>
+
+            <Link
+              href="/interview"
+              className={`h-8 rounded-md border text-[11px] font-mono font-semibold inline-flex items-center justify-center gap-1 transition-colors ${
+                pathname === "/interview"
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                  : "border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink)]"
+              }`}
+            >
+              <Mic className="w-3.5 h-3.5 text-current" />
+              <span>Prep</span>
+            </Link>
+
+            <Link
+              href="/interview/qa"
+              className={`h-8 rounded-md border text-[11px] font-mono font-semibold inline-flex items-center justify-center gap-1 transition-colors ${
+                pathname.startsWith("/interview/qa")
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                  : "border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink)]"
+              }`}
+            >
+              <MessageSquareQuote className="w-3.5 h-3.5 text-current" />
+              <span>Q&amp;A</span>
+            </Link>
           </div>
         </div>
       </header>
