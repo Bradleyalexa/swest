@@ -39,6 +39,8 @@ const DEFAULT_PROGRESS: StudyProgress = {
 export interface CloudSyncState {
   authenticated: boolean;
   blobConfigured: boolean;
+  /** Jumlah digit PIN di server, untuk menggambar kotak PIN */
+  pinLength: number;
   syncing: boolean;
   lastSyncedAt: number | null;
   error: string | null;
@@ -92,6 +94,7 @@ export function StudyProvider({ children }: { children: React.ReactNode }) {
   const [cloudSync, setCloudSync] = useState<CloudSyncState>({
     authenticated: false,
     blobConfigured: false,
+    pinLength: 6,
     syncing: false,
     lastSyncedAt: null,
     error: null,
@@ -288,7 +291,7 @@ export function StudyProvider({ children }: { children: React.ReactNode }) {
     let active = true;
     fetch("/api/vault/auth", { cache: "no-store" })
       .then((r) => r.json())
-      .then((data: { authenticated?: boolean; blobConfigured?: boolean }) => {
+      .then((data: { authenticated?: boolean; blobConfigured?: boolean; pinLength?: number }) => {
         if (!active) return;
         const authed = Boolean(data.authenticated);
         const hasBlob = Boolean(data.blobConfigured);
@@ -297,6 +300,7 @@ export function StudyProvider({ children }: { children: React.ReactNode }) {
           ...prev,
           authenticated: authed,
           blobConfigured: hasBlob,
+          pinLength: data.pinLength ?? prev.pinLength,
         }));
         if (authed && hasBlob) {
           void pullAndMergeCloud(false);

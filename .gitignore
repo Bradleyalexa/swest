@@ -42,3 +42,7 @@ next-env.d.ts
 
 # Local DSA source notes/PDFs (structured into src/data/dsa.ts)
 belajarDSA/
+
+# Data lokal terenkripsi & ekspor Job Tracker (jangan pernah di-commit)
+.data/
+job-tracker*.csv

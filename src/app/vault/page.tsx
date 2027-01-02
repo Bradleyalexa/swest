@@ -87,6 +87,7 @@ export default function PersonalVaultPage() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [unlocked, setUnlocked] = useState(false);
   const [blobConfigured, setBlobConfigured] = useState(false);
+  const [pinLength, setPinLength] = useState(6);
 
   // PIN gate state
   const [pinInput, setPinInput] = useState("");
@@ -192,8 +193,9 @@ export default function PersonalVaultPage() {
     let active = true;
     fetch("/api/vault/auth", { cache: "no-store" })
       .then((res) => res.json())
-      .then((data: { authenticated?: boolean; blobConfigured?: boolean }) => {
+      .then((data: { authenticated?: boolean; blobConfigured?: boolean; pinLength?: number }) => {
         if (!active) return;
+        if (data.pinLength) setPinLength(data.pinLength);
         const isAuthed = Boolean(data.authenticated);
         const hasBlob = Boolean(data.blobConfigured);
         setUnlocked(isAuthed);
@@ -341,15 +343,15 @@ export default function PersonalVaultPage() {
       if (pinVerifying) return;
       setPinError(null);
       setPinInput((prev) => {
-        if (prev.length >= 4) return prev;
+        if (prev.length >= pinLength) return prev;
         const next = prev + digit;
-        if (next.length === 4) {
+        if (next.length === pinLength) {
           void verifyPinWithServer(next);
         }
         return next;
       });
     },
-    [pinVerifying, verifyPinWithServer]
+    [pinVerifying, verifyPinWithServer, pinLength]
   );
 
   const backspacePin = useCallback(() => {
@@ -711,22 +713,24 @@ export default function PersonalVaultPage() {
               Personal Vault • {blobConfigured ? "Vercel Blob Sync" : "Local Fallback"}
             </p>
             <h1 className="font-editorial text-2xl text-[var(--ink)]">
-              Masukkan PIN 4 Digit
+              Masukkan PIN {pinLength} Digit
             </h1>
             <p className="text-xs text-[var(--ink-muted)]">
               PIN diverifikasi di server dengan cookie terenkripsi (HttpOnly).
             </p>
           </div>
 
-          {/* 4 PIN Dots */}
+          {/* PIN Dots */}
           <div className="space-y-2">
-            <div className="flex items-center justify-center gap-3.5 py-2">
-              {[0, 1, 2, 3].map((idx) => {
+            <div className="flex items-center justify-center gap-2 py-2">
+              {Array.from({ length: pinLength }, (_, idx) => {
                 const filled = idx < pinInput.length;
                 return (
                   <div
                     key={idx}
-                    className={`w-11 h-12 rounded-xl border-2 flex items-center justify-center transition-all ${
+                    className={`${
+                      pinLength > 6 ? "w-8" : "w-10"
+                    } h-12 rounded-xl border-2 flex items-center justify-center transition-all ${
                       pinError
                         ? "border-[#c84b28] bg-[#c84b28]/10"
                         : filled

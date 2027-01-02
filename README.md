@@ -21,6 +21,22 @@ Web app interaktif untuk belajar Software Engineering dari level **Junior, Mid, 
   - Rank dinamis (`Intern Engineer` → `Principal Architect`), XP, Streak harian, progres `Seen` per topik, "Konsep Hari Ini", dan dukungan **Light / Dark Mode**.
   - Semua progres tersimpan otomatis di `localStorage` browser.
 
+- **Job Tracker (`/vault/jobs`, pribadi, satu PIN dengan Vault)**
+  - Ubah status, tanggal apply, dan catatan langsung di daftar. Cari per role dan pengalaman, impor/ekspor CSV.
+  - Data dienkripsi (AES-256-GCM) di server sebelum disimpan ke Vercel Blob, dan tidak pernah masuk repo atau bundle browser.
+
+## Akun pribadi: Environment Variables
+
+`/vault`, `/vault/jobs`, dan sinkron progress memakai satu login PIN. Buat nilainya dengan `node scripts/generate-secrets.mjs`, lalu isi di Vercel:
+
+| Nama | Fungsi |
+|---|---|
+| `VAULT_PIN` | PIN login, 6 sampai 8 digit. Mengganti PIN membuat semua perangkat logout. |
+| `VAULT_SESSION_SECRET` | Menandatangani sesi login 30 hari. |
+| `JOBS_DATA_KEY` | Kunci enkripsi Job Tracker. **Kalau hilang atau diganti, data lama tidak bisa dibuka**, jadi simpan salinannya. |
+
+Salah PIN dibatasi 5 kali per 15 menit dan 20 kali per hari. Saat `npm run dev` tanpa environment, PIN-nya `000000` dan data disimpan di `.data/`.
+
 ## Tech Stack
 
 - **Next.js 16** (App Router, TypeScript)

@@ -28,6 +28,7 @@ export function AccountSyncButton() {
     syncNow,
   } = useStudy();
 
+  const pinLength = cloudSync.pinLength;
   const [open, setOpen] = useState(false);
   const [pinInput, setPinInput] = useState("");
   const [verifying, setVerifying] = useState(false);
@@ -54,15 +55,15 @@ export function AccountSyncButton() {
       if (verifying) return;
       setPinError(null);
       setPinInput((prev) => {
-        if (prev.length >= 4) return prev;
+        if (prev.length >= pinLength) return prev;
         const next = prev + d;
-        if (next.length === 4) {
+        if (next.length === pinLength) {
           void submitPin(next);
         }
         return next;
       });
     },
-    [verifying, submitPin]
+    [verifying, submitPin, pinLength]
   );
 
   const popDigit = useCallback(() => {
@@ -120,7 +121,7 @@ export function AccountSyncButton() {
         ) : (
           <UserRound className="w-3.5 h-3.5" />
         )}
-        <span className="hidden sm:inline">
+        <span className="hidden sm:inline md:hidden lg:inline">
           {cloudSync.authenticated ? "Alex" : "Sync"}
         </span>
       </button>
@@ -156,18 +157,20 @@ export function AccountSyncButton() {
             {!cloudSync.authenticated ? (
               <div className="space-y-4">
                 <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-                  Masukkan PIN 4 digit sekali di HP dan sekali di laptop. Sesi aktif <strong>30 hari</strong> — semua progress Cards, Cases, DSA, SQL Dojo, dan Q&amp;A otomatis sinkron via Vercel Blob.
+                  Masukkan PIN {pinLength} digit sekali di HP dan sekali di laptop. Sesi aktif <strong>30 hari</strong> — semua progress Cards, Cases, DSA, SQL Dojo, dan Q&amp;A otomatis sinkron via Vercel Blob.
                 </p>
 
-                {/* 4 PIN Dots */}
+                {/* PIN Dots */}
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-center gap-3 py-1">
-                    {[0, 1, 2, 3].map((i) => {
+                  <div className="flex items-center justify-center gap-2 py-1">
+                    {Array.from({ length: pinLength }, (_, i) => {
                       const filled = i < pinInput.length;
                       return (
                         <div
                           key={i}
-                          className={`w-10 h-11 rounded-xl border-2 flex items-center justify-center transition-all ${
+                          className={`${
+                            pinLength > 6 ? "w-8" : "w-10"
+                          } h-11 rounded-xl border-2 flex items-center justify-center transition-all ${
                             pinError
                               ? "border-[#c84b28] bg-[#c84b28]/10"
                               : filled

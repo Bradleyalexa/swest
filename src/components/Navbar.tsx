@@ -53,9 +53,6 @@ export function Navbar() {
             <span className="font-mono font-bold tracking-tight text-sm uppercase text-[var(--ink)]">
               SWEST
             </span>
-            <span className="hidden xl:inline font-mono text-[11px] text-[var(--ink-muted)] border-l border-[var(--hairline)] pl-2.5 whitespace-nowrap">
-              SWE Field Manual
-            </span>
           </Link>
 
           {/* Desktop Navigation — minimal underline tabs */}
@@ -69,7 +66,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative h-full px-2 lg:px-3 flex items-center text-[12.5px] lg:text-[13px] font-medium whitespace-nowrap transition-colors ${
+                  className={`relative h-full px-1.5 lg:px-3 2xl:px-2 flex items-center text-[12.5px] lg:text-[13px] font-medium whitespace-nowrap transition-colors ${
                     active
                       ? "text-[var(--ink)]"
                       : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
@@ -92,6 +89,7 @@ export function Navbar() {
             {/* Separate Portal Door for DSA Dojo (Desktop) */}
             <Link
               href="/dsa"
+              aria-label="DSA"
               title="Pintu terpisah: DSA & Algo Dojo (Python Live Coding)"
               className={`hidden md:inline-flex items-center gap-1 px-2.5 h-8 rounded-md border text-[11px] font-mono font-semibold transition-colors ${
                 pathname.startsWith("/dsa")
@@ -100,12 +98,13 @@ export function Navbar() {
               }`}
             >
               <Code2 className="w-3.5 h-3.5" />
-              <span>DSA</span>
+              <span className="hidden lg:inline">DSA</span>
             </Link>
 
             {/* Separate Portal Door for SQL Dojo (Desktop) */}
             <Link
               href="/sql"
+              aria-label="SQL"
               title="SQL Query Practice Dojo (Live SQLite Checker + Edge Cases)"
               className={`hidden md:inline-flex items-center gap-1 px-2.5 h-8 rounded-md border text-[11px] font-mono font-semibold transition-colors ${
                 pathname.startsWith("/sql")
@@ -114,7 +113,7 @@ export function Navbar() {
               }`}
             >
               <Database className="w-3.5 h-3.5" />
-              <span>SQL</span>
+              <span className="hidden lg:inline">SQL</span>
             </Link>
 
             {hydrated && (
@@ -144,8 +143,8 @@ export function Navbar() {
 
             <Link
               href="/vault"
-              title="Personal Vault (PIN Locked)"
-              aria-label="Personal Vault"
+              title="Vault & Job Tracker (PIN)"
+              aria-label="Vault dan Job Tracker"
               className={`w-8 h-8 sm:w-9 sm:h-9 rounded-md border flex items-center justify-center transition-colors ${
                 pathname.startsWith("/vault")
                   ? "border-[var(--accent)] bg-[var(--accent)] text-white"
